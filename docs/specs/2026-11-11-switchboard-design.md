@@ -57,6 +57,10 @@ The cost is that the writer depends on the settings file shape, which is documen
 | Does the change unload the mod? | No. The mod stayed loaded (its command stayed listed) until a reload. |
 | Can a mod reload plugins? | Not in the Desktop app. `$.command.run({ command: 'reload-plugins' })` resolved with the text "/reload-plugins isn't available over a remote connection in this session." and did not reload. The same text answers the command typed by hand there. Not yet checked in a terminal session (see 8). |
 | Does a pane work in the Desktop app? | Yes. `$.ui.open` resolved `{ isPlaced: true }`, and the pane stayed placed across a hot reload of the mod. |
+| Does `/reload-plugins` work outside the Desktop app? | Yes. In `claude -p` it replied "Reloaded: 37 plugins · …". |
+| Does a reload re-run an unchanged mod's `session.start`? | No. It ran once. The typings say a reload re-runs `session.start` for changed modules only, so a mod cannot detect its own reload that way. |
+| How fast is a user-scope write seen? | 1267 ms until `$.settings.read({ source: 'user' })` returned a new key. The file was restored byte for byte afterwards. |
+| Can a hooks module import a sibling file, and a test import a pure function? | Yes. `claude plugin validate` and `claude plugin test` both pass. |
 
 ## 4. Units
 
@@ -105,13 +109,16 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
 
 ### 4.4 `apply.ts` — put the change into effect
 
-1. Add the mod id to `pending` in `$.state` and set `reloadRequested` in `$.state`.
-2. Call `$.command.run({ command: 'reload-plugins' })`. Its text is not parsed: a refusal and a
-   success are told apart only by whether the reload happens.
-3. On `session.start`, when `reloadRequested` is set, clear it and clear `pending`. A real reload
-   re-runs the switchboard's `session.start`; a refused one does not. So the marker clears exactly
-   when a reload happened.
+1. Add the mod id to `pending` in `$.state`.
+2. Call `$.command.run({ command: 'reload-plugins', args: '' })`.
+3. When the reply's text starts with `Reloaded:`, clear `pending`: the reload applied every write so
+   far. Any other reply (the Desktop refusal, changed wording) or a rejection keeps `pending`. Read
+   this way, the reply can only err toward a stale marker that lasts until the next session, never
+   toward hiding a change that has not taken effect.
 4. `pending` lives in `$.state`, which is per session, so a new session starts with no markers.
+
+A reload does not re-run an unchanged mod's `session.start` (3.1), so the switchboard cannot detect
+its own reload. The reply text is the only signal.
 
 ### 4.5 `pane.tsx` — the pane
 
@@ -173,8 +180,7 @@ Test-first, per unit.
   - a press writes the expected text;
   - a project press asks first, and Cancel writes nothing;
   - locked and `self` rows have no Buttons;
-  - after a refused reload the marker shows, and after `session.start` with `reloadRequested` it
-    clears.
+  - after a refused reload the marker shows, and after a `Reloaded:` reply it clears.
 - **Live checks, recorded in the PR:**
   - Desktop: switch a mod off at local scope, see the marker, open a new session and see it off.
   - Terminal: the same switch clears the marker through `/reload-plugins`.
@@ -184,20 +190,18 @@ Test-first, per unit.
 `claude plugin validate`, so mod tests (including `session-id-mod`'s) run locally only. Adding them
 to CI is a separate issue.
 
-## 8. Open items the plan verifies first
+## 8. Open items (resolved 2026-11-11)
 
-1. A successful `/reload-plugins` in a terminal session re-runs the switchboard's `session.start`.
-   If it does not, 4.4 step 3 needs another signal, and this spec is revised before implementation
-   continues.
-2. The time until a user-scope write shows in `$.settings.read`. The spike measured only local scope
-   (under 5 s). The 10 s verify window is revised if user scope is slower.
+1. ~~A successful `/reload-plugins` re-runs the switchboard's `session.start`.~~ It does not (3.1).
+   Section 4.4 now clears the marker on a `Reloaded:` reply.
+2. User-scope latency: 1267 ms, inside the 10 s verify window, which stands.
 
 ## 9. Packaging
 
 - `plugins/switchboard/` holds:
   - `.claude-plugin/plugin.json` (`name`, `version: 0.1.0`, `description`, `types`);
   - `hooks/hooks.json` and `hooks/register.tsx`, plus the five unit files;
-  - `types/index.d.ts`, declaring `pending` and `reloadRequested` under `PluginState`;
+  - `types/index.d.ts`, declaring `pending` and `errors` under `PluginState`;
   - `tests/`, `README.md` and `CHANGELOG.md`.
 - `.claude-plugin/marketplace.json` gets an entry. `release-please-config.json` and
   `.release-please-manifest.json` get the plugin's entries.

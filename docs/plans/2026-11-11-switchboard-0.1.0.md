@@ -69,7 +69,7 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 - Create: `plugins/switchboard/.claude-plugin/plugin.json`: `name`, `version` `0.1.0`, `description` `"A /mods pane that turns each installed mod on or off at user, project and local scope."`, `author`, `homepage`, `license`, and `"types": "./types/index.d.ts"`.
 - Create: `plugins/switchboard/hooks/hooks.json`: `{ "modules": ["./register.tsx"] }`
 - Create: `plugins/switchboard/hooks/register.tsx` (an empty `register` for now)
-- Create: `plugins/switchboard/types/index.d.ts` (`PluginState['switchboard']` with `pending: string[]` and `reloadRequested: boolean`)
+- Create: `plugins/switchboard/types/index.d.ts` (`PluginState['switchboard']` with `pending: string[]`)
 - Create: `plugins/switchboard/hooks/scopes.ts`
 - Test: `plugins/switchboard/tests/scopes.test.ts`
 - Modify: `.gitignore`: add `plugins/*/.claude-plugin/types/`
@@ -164,22 +164,20 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 
 **Files:**
 - Create: `plugins/switchboard/hooks/apply.ts`
-- Modify: `plugins/switchboard/hooks/register.tsx` (the `session.start` hook calls `clearAfterReload`)
 - Test: `plugins/switchboard/tests/apply.test.ts`
 
 **Interfaces:**
 - Produces:
-  - atoms `pending` (`string[]`, initially `[]`) and `reloadRequested` (`boolean`, initially `false`), keyed under plugin `switchboard`, with shape tag `'switchboard-1'`.
-  - `requestApply($, id: string): Promise<void>`. It adds `id` to `pending` (no duplicates), sets `reloadRequested` to `true`, then calls `$.command.run({ command: 'reload-plugins', args: '' })`. A rejection is caught and ignored, since `pending` already says so.
-  - `clearAfterReload($): Promise<void>`. When `reloadRequested` is true, it sets `pending` to `[]` and `reloadRequested` to `false`. Otherwise it does nothing.
+  - atom `pending` (`string[]`, initially `[]`), keyed under plugin `switchboard`, with shape tag `'switchboard-1'`.
+  - `requestApply($, id: string): Promise<void>`. It adds `id` to `pending` (no duplicates), then calls `$.command.run({ command: 'reload-plugins', args: '' })`. When the reply's `text` starts with `Reloaded:`, it sets `pending` to `[]`. Any other reply, or a rejection (caught), leaves `pending` as it is.
 
 - [ ] **Step 1: Write the failing tests:**
   - `refused reload leaves pending`: the `command.run` stand-in answers `{ text: "/reload-plugins isn't available over a remote connection in this session." }`. Then `pending` is `['a@m']`.
-  - `restart after reload clears pending`: after `requestApply`, raise `$.session.start(...)`. `pending` is `[]` and `reloadRequested` is `false`.
-  - `start without a request keeps state`: `pending` seeded `['a@m']` and `reloadRequested` false, then `session.start`, leaves `['a@m']`.
+  - `Reloaded reply clears all pending`: `pending` seeded `['b@m']`; the stand-in answers `{ text: 'Reloaded: 3 plugins · 2 skills' }`. After `requestApply($, 'a@m')`, `pending` is `[]`.
   - `rejected command.run still leaves pending`.
+  - `no duplicate ids`: two refused applies of `a@m` give `['a@m']`.
 - [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement** `apply.ts` and wire `clearAfterReload` into `session.start`, before `next(e)` returns.
+- [ ] **Step 3: Implement** `apply.ts`.
 - [ ] **Step 4: Run.** Expected: PASS.
 - [ ] **Step 5: Commit**: `feat(switchboard): apply by reload, else mark pending (#211)`.
 
