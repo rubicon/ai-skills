@@ -111,8 +111,9 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
 
 1. Add the mod id to `pending` in `$.state`.
 2. Call `$.command.run({ command: 'reload-plugins', args: '' })`.
-3. When the reply's text starts with `Reloaded:`, clear `pending`: the reload applied every write so
-   far. Any other reply (the Desktop refusal, changed wording) or a rejection keeps `pending`. Read
+3. When the reply's text starts with `Reloaded:`, clear only the ids that were pending before this
+   reload's `command.run`: the reload applied every write made up to that point. A mod switched while
+   the reload was in flight stays pending. Any other reply (the Desktop refusal, changed wording) or a rejection keeps `pending`. Read
    this way, the reply can only err toward a stale marker that lasts until the next session, never
    toward hiding a change that has not taken effect.
 4. `pending` lives in `$.state`, which is per session, so a new session starts with no markers.
@@ -144,11 +145,13 @@ switchboard         ON   (user)       this mod; switch it with /plugin
 
 ## 5. Data flow of one press
 
-1. The pane computes the next value from the scope's current value.
-2. Project scope only: `$.ui.ask("This writes .claude/settings.json, which is committed to git (it
+1. One busy guard covers every press. It is taken at the start of the press, before the project
+   dialog, and released when the press ends. A press made while any write is in progress, on any mod,
+   is refused, and the refused row shows `busy`.
+2. The pane computes the next value from the scope's current value.
+3. Project scope only: `$.ui.ask("This writes .claude/settings.json, which is committed to git (it
    will be created if missing). Write it?", { header: "Switchboard", options: ["Write", "Cancel"] })`.
    Anything other than `Write` stops here and writes nothing.
-3. A write already in progress refuses the press; the row shows `busy`.
 4. `writer.write`, then verify (4.3).
 5. `apply` (4.4).
 6. Re-read and redraw.
