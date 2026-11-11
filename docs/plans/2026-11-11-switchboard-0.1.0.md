@@ -20,7 +20,7 @@ and `claude plugin test` / `claude plugin validate`.
 
 - Plugin folder: `plugins/switchboard/`. Plugin name `switchboard`. Starting version `0.1.0`. License `MIT`. Author `Dax Davis`. Homepage `https://github.com/rubicon/ai-skills`.
 - Command `mods`; pane id `mods`; pane title `Mods`.
-- Settings files: user `<HOME>/.claude/settings.json`; project `<cwd>/.claude/settings.json`; local `<cwd>/.claude/settings.local.json`.
+- Settings files: user `<HOME>/.claude/settings.json`; project `<cwd>/.claude/settings.json`; local `<cwd>/.claude/settings.local.json`. (Superseded at implementation: see spec 4.3.)
 - Precedence: `policy` > `flag` > `local` > `project` > `user`.
 - Verify: poll every `500` ms for up to `10000` ms.
 - Project-scope confirm: question `This writes .claude/settings.json, which is committed to git (it will be created if missing). Write it?`, header `Switchboard`, options `Write` and `Cancel`.
@@ -109,7 +109,7 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 - Produces:
   - `editEnabled(text: string, id: string, value: boolean | undefined): string`. It throws `Error('invalid JSON')` or `Error('not a JSON object')`.
   - `settingsPath(scope: Scope, cwd: string, home: string): string`
-  - `writeScope($, scope: Scope, id: string, value: boolean | undefined): Promise<void>`. `cwd` comes from the session, `home` from `await $.env.get('HOME')`, and a missing file counts as `''`.
+  - `writeScope($, scope: Scope, id: string, value: boolean | undefined): Promise<void>`. `cwd` comes from the session, `home` from `await $.env.get('HOME')`, and a missing file counts as `''`. (Superseded at implementation: see spec 4.3.)
   - `verifyScope($, scope: Scope, id: string, value: boolean | undefined): Promise<{ ok: true } | { ok: false; reads: unknown }>`, which polls 500 ms for up to 10000 ms with `$.clock.sleep`.
 
 - [ ] **Step 1: Write the failing tests:**
@@ -119,7 +119,7 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
   - `empty text becomes a new object`: `''` gives `{\n  "enabledPlugins": {\n    "a@m": true\n  }\n}\n`.
   - `no trailing newline stays without one`.
   - `invalid JSON throws`, and `array throws 'not a JSON object'`.
-  - `settingsPath` for each scope, with cwd `/work/app` and home `/home/u`.
+  - `settingsPath` for each scope, with cwd `/work/app` and home `/home/u`. (Superseded at implementation: see spec 4.3.)
   - `verifyScope times out`: the `settings.read` stand-in never returns the value. Advance the mocked clock 10000 ms; the result is `{ ok: false, reads: <stand-in value> }`.
 - [ ] **Step 2: Run** `claude plugin test plugins/switchboard`. Expected: FAIL.
 - [ ] **Step 3: Implement** the four functions in `hooks/writer.ts`. `editEnabled` uses `JSON.parse` and `JSON.stringify(obj, null, 2)`; assigning to an existing key keeps the insertion order.
@@ -169,11 +169,11 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 **Interfaces:**
 - Produces:
   - atom `pending` (`string[]`, initially `[]`), keyed under plugin `switchboard`, with shape tag `'switchboard-1'`.
-  - `requestApply($, id: string): Promise<void>`. It adds `id` to `pending` (no duplicates), then calls `$.command.run({ command: 'reload-plugins', args: '' })`. When the reply's `text` starts with `Reloaded:`, it sets `pending` to `[]`. Any other reply, or a rejection (caught), leaves `pending` as it is.
+  - `requestApply($, id: string): Promise<void>`. It adds `id` to `pending` (no duplicates), then calls `$.command.run({ command: 'reload-plugins', args: '' })`. When the reply's `text` starts with `Reloaded:`, it sets `pending` to `[]`. Any other reply, or a rejection (caught), leaves `pending` as it is. (Superseded at implementation: see spec 4.4.)
 
 - [ ] **Step 1: Write the failing tests:**
   - `refused reload leaves pending`: the `command.run` stand-in answers `{ text: "/reload-plugins isn't available over a remote connection in this session." }`. Then `pending` is `['a@m']`.
-  - `Reloaded reply clears all pending`: `pending` seeded `['b@m']`; the stand-in answers `{ text: 'Reloaded: 3 plugins · 2 skills' }`. After `requestApply($, 'a@m')`, `pending` is `[]`.
+  - `Reloaded reply clears all pending`: `pending` seeded `['b@m']`; the stand-in answers `{ text: 'Reloaded: 3 plugins · 2 skills' }`. After `requestApply($, 'a@m')`, `pending` is `[]`. (Superseded at implementation: see spec 4.4.)
   - `rejected command.run still leaves pending`.
   - `no duplicate ids`: two refused applies of `a@m` give `['a@m']`.
 - [ ] **Step 2: Run.** Expected: FAIL.
@@ -194,7 +194,7 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 **Interfaces:**
 - Consumes everything above.
 - Produces:
-  - `press($, id: string, scope: Scope): Promise<void>`. It runs spec section 5 in order: next value, then the project confirm, then a `busy` guard (a module-level `Set<string>` of ids in flight), then `writeScope`, then `verifyScope`, then `requestApply` (only when verified), then `$.ui.invalidate('ui.render')`.
+  - `press($, id: string, scope: Scope): Promise<void>`. It runs spec section 5 in order: next value, then the project confirm, then a `busy` guard (a module-level `Set<string>` of ids in flight), then `writeScope`, then `verifyScope`, then `requestApply` (only when verified), then `$.ui.invalidate('ui.render')`. (Superseded at implementation: see spec 5.)
   - A row error lives in the atom `errors` (`Record<string, string>`), with the error message or the verify-failure text, and is cleared on that id's next successful press.
   - Button keys: `<id>:<scope>` for the scope buttons, `refresh` for Refresh.
 - `register.tsx`:

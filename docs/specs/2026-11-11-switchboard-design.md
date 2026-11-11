@@ -57,7 +57,7 @@ The cost is that the writer depends on the settings file shape, which is documen
 | Does the change unload the mod? | No. The mod stayed loaded (its command stayed listed) until a reload. |
 | Can a mod reload plugins? | Not in the Desktop app. `$.command.run({ command: 'reload-plugins' })` resolved with the text "/reload-plugins isn't available over a remote connection in this session." and did not reload. The same text answers the command typed by hand there. Not yet checked in a terminal session (see 8). |
 | Does a pane work in the Desktop app? | Yes. `$.ui.open` resolved `{ isPlaced: true }`, and the pane stayed placed across a hot reload of the mod. |
-| Does `/reload-plugins` work outside the Desktop app? | Yes. In `claude -p` it replied "Reloaded: 37 plugins · …". |
+| Does `/reload-plugins` work outside the Desktop app? | Yes. In `claude -p` it replied "Reloaded: N plugins · …". |
 | Does a reload re-run an unchanged mod's `session.start`? | No. It ran once. The typings say a reload re-runs `session.start` for changed modules only, so a mod cannot detect its own reload that way. |
 | How fast is a user-scope write seen? | 1267 ms until `$.settings.read({ source: 'user' })` returned a new key. The file was restored byte for byte afterwards. |
 | Can a hooks module import a sibling file, and a test import a pure function? | Yes. `claude plugin validate` and `claude plugin test` both pass. |
@@ -68,8 +68,8 @@ Each unit is its own file under `hooks/`, with one job, and is testable alone.
 
 ### 4.1 `inventory.ts` — which mods exist
 
-- Reads `~/.claude/plugins/installed_plugins.json` (`{ version, plugins: { "<name>@<marketplace>":
-  [{ scope, installPath, version, ... }] } }`).
+- Reads `<config dir>/plugins/installed_plugins.json` (config dir: see 4.3), shaped
+  `{ version, plugins: { "<name>@<marketplace>": [{ scope, installPath, version, ... }] } }`.
 - An entry is a mod when `<installPath>/hooks/hooks.json` parses and its `modules` is a non-empty
   array.
 - Adds every key ending in `@builtin` found in `enabledPlugins` at any scope.
@@ -86,7 +86,7 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
 - `user`, `project`, `local`: `on`, `off` or `unset`, from `enabledPlugins[id]` (`true`, `false`,
   absent).
 - `effective`: `enabledPlugins[id]` from the merged `$.settings.read()`, shown `on` or `off`. When
-  no scope has an entry, it is `not set` and the pane shows `–`. The switchboard does not guess
+  no scope has an entry, it is `not set` and the pane shows `not set`. The switchboard does not guess
   what the engine does with a plugin that has no entry.
 - `decidedBy`: the highest-precedence scope that has an entry, by `policy` > `flag` > `local` >
   `project` > `user`. When none has an entry, it is absent.
@@ -94,11 +94,26 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
 
 ### 4.3 `writer.ts` — change one key
 
-- Target file per scope: user `~/.claude/settings.json`; project `<cwd>/.claude/settings.json`; local
-  `<cwd>/.claude/settings.local.json`. `<cwd>` is the session's working directory, and the home
-  directory comes from `await $.env.get('HOME')`.
+- Config base: `await $.env.get('CLAUDE_CONFIG_DIR')` when set and non-empty, else
+  `<await $.env.get('HOME')>/.claude`. The writer and the inventory share one helper for it. When
+  neither yields a base, the user-scope write rejects with `HOME is not set` before any write, and
+  `loadInventory` returns `{ error: 'HOME is not set' }`.
+- Target file per scope:
+  - user: `<config base>/settings.json`.
+  - project: `<root>/.claude/settings.json`, where `<root>` is `await $.session.root()`. Claude Code
+    reads the shared project file from the session's primary working directory, not from a
+    subdirectory the session happens to be in.
+  - local: `<top-level>/.claude/settings.local.json`, where `<top-level>` is the output of
+    `git rev-parse --show-toplevel` run through `$.process.run` with `<root>` as its working
+    directory. Claude Code keeps the local file at the repository root when a session starts in a
+    subdirectory of a git repository. When git is missing, exits non-zero, prints nothing, or the
+    top-level is the home directory, the local file is `<root>/.claude/settings.local.json`.
+    (Claude Code's Windows and ownership-check exceptions are out of scope.) Source:
+    https://code.claude.com/docs/en/settings.
+  - The pane header shows the last segment of `<root>` as the project name.
 - `editEnabled(text, id, value)` is pure: `value` is `true`, `false` or `undefined` (remove the key).
   - It parses `text`; empty text counts as `{}`. Anything that is not a JSON object is an error.
+  - An `enabledPlugins` that is present but not an object (a string, array, `null` or number) is an error: `enabledPlugins is not an object`. Nothing is written.
   - It creates `enabledPlugins` when missing. Removing the last key leaves `enabledPlugins: {}`.
   - It keeps every other key and the key order, writes with 2-space indent, and keeps the original
     trailing newline (adds one when the text was empty).
@@ -113,9 +128,9 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
 2. Call `$.command.run({ command: 'reload-plugins', args: '' })`.
 3. When the reply's text starts with `Reloaded:`, clear only the ids that were pending before this
    reload's `command.run`: the reload applied every write made up to that point. A mod switched while
-   the reload was in flight stays pending. Any other reply (the Desktop refusal, changed wording) or a rejection keeps `pending`. Read
-   this way, the reply can only err toward a stale marker that lasts until the next session, never
-   toward hiding a change that has not taken effect.
+   the reload was in flight stays pending. Any other reply (the Desktop refusal, changed wording) or
+   a rejection keeps `pending`. Read this way, the reply can only err toward a stale marker that
+   lasts until the next session, never toward hiding a change that has not taken effect.
 4. `pending` lives in `$.state`, which is per session, so a new session starts with no markers.
 
 A reload does not re-run an unchanged mod's `session.start` (3.1), so the switchboard cannot detect
@@ -162,9 +177,10 @@ switchboard         ON   (user)       this mod; switch it with /plugin
 - No retries in a loop and no silent fallback.
 - An inventory failure replaces the list with one line saying what could not be read.
 
-**Known risk:** Claude Code also writes `~/.claude/settings.json` (for example `pluginConfigs`). The
-read and write are milliseconds apart, and the verify step catches a lost write. The mod API offers
-no file lock.
+**Known risk:** Claude Code also writes the user `settings.json` (for example `pluginConfigs`). The
+read and write are milliseconds apart. The verify step detects Claude Code overwriting the
+switchboard's key afterwards, but it cannot detect the switchboard overwriting a key another writer
+changed between the switchboard's read and its write. The mod API offers no file lock.
 
 ## 7. Testing
 
