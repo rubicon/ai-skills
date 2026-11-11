@@ -1,8 +1,12 @@
-import { atom, update } from 'claude-code'
+import { atom, read, update } from 'claude-code'
 
 export const pending = atom({ plugin: 'switchboard', key: 'pending' } as const, [], {
   shape: 'switchboard-1',
 })
+
+export function readPending($: any): Promise<string[]> {
+  return read($, pending)
+}
 
 export async function requestApply($: any, id: string): Promise<void> {
   const before = await update($, pending, list => (list.includes(id) ? list : [...list, id]))
