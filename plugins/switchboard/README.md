@@ -11,7 +11,7 @@ A mod is an installed plugin whose `hooks/hooks.json` names `modules`.
 /plugin install switchboard@rubicon
 ```
 
-Requires a Claude Code release that runs mods (2.1.294 or later). Start a new session after installing so the mod loads, then type `/mods`.
+Requires a Claude Code release that runs mods. Tested on Claude Code 2.1.321; not run on earlier versions. Start a new session after installing so the mod loads, then type `/mods`.
 
 ## Usage
 
@@ -26,7 +26,7 @@ switchboard         ON   (user)       this mod; switch it with /plugin
 ```
 
 - The word after the name is the effective result. `not set` means no scope has an entry for that mod; the pane does not guess what Claude Code does then.
-- The bracketed word is the scope that decides the result.
+- The word in parentheses is the scope that decides the result.
 - Each scope button shows that scope's value (`on`, `off`, or `–` for unset). Pressing it cycles unset, then on, then off, then unset.
 - Rows are ordered mods by name, then built-in entries by name, then switchboard itself.
 - The pane reads when it opens, after each press, and on Refresh. It does not poll.
