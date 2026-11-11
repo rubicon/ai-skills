@@ -40,15 +40,25 @@ test('settingsPath for each scope', async () => {
   expect(settingsPath('local', '/work/app', '/home/user')).toBe('/work/app/.claude/settings.local.json')
 })
 
-const fakeEngine = (files: Record<string, string>, settings: unknown, sleep: (ms: number) => Promise<void>) => ({
+const writes: string[] = []
+
+const fakeEngine = (
+  files: Record<string, string>,
+  settings: unknown,
+  sleep: (ms: number) => Promise<void>,
+  readError?: Error,
+) => ({
   session: { cwd: async () => '/work/app' },
   env: { get: async (name: string) => (name === 'HOME' ? '/home/user' : undefined) },
   fs: {
+    exists: async (path: string) => path in files,
     read: async (path: string) => {
-      if (!(path in files)) throw new Error('ENOENT')
+      if (readError) throw readError
+      if (!(path in files)) throw new Error('failed: ENOENT')
       return files[path]
     },
     write: async (path: string, text: string) => {
+      writes.push(path)
       files[path] = text
     },
   },
@@ -69,6 +79,15 @@ test('writeScope treats a missing file as empty', async () => {
   const files: Record<string, string> = {}
   await writeScope(fakeEngine(files, {}, async () => {}), 'user', 'a@m', false)
   expect(files['/home/user/.claude/settings.json']).toBe('{\n  "enabledPlugins": {\n    "a@m": false\n  }\n}\n')
+})
+
+test('writeScope rethrows a read error that is not a missing file', async () => {
+  writes.length = 0
+  const files = { '/work/app/.claude/settings.json': '{"model":"x"}\n' }
+  const $ = fakeEngine(files, {}, async () => {}, new Error('failed: EACCES'))
+  await expect(writeScope($, 'project', 'a@m', true)).rejects.toThrow('EACCES')
+  expect(writes).toEqual([])
+  expect(files['/work/app/.claude/settings.json']).toBe('{"model":"x"}\n')
 })
 
 test('verifyScope times out', async (_$, on) => {

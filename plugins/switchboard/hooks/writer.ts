@@ -41,12 +41,7 @@ export async function writeScope(
   const cwd: string = await $.session.cwd()
   const home: string = await $.env.get('HOME')
   const path = settingsPath(scope, cwd, home)
-  let text = ''
-  try {
-    text = await $.fs.read(path)
-  } catch {
-    text = ''
-  }
+  const text: string = (await $.fs.exists(path)) ? await $.fs.read(path) : ''
   await $.fs.write(path, editEnabled(text, id, value))
 }
 
