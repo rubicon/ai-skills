@@ -1,0 +1,17 @@
+import { atom, update } from 'claude-code'
+
+export const pending = atom({ plugin: 'switchboard', key: 'pending' } as const, [], {
+  shape: 'switchboard-1',
+})
+
+export async function requestApply($: any, id: string): Promise<void> {
+  await update($, pending, list => (list.includes(id) ? list : [...list, id]))
+  try {
+    const reply = await $.command.run({ command: 'reload-plugins', args: '' })
+    if (typeof reply?.text === 'string' && reply.text.startsWith('Reloaded:')) {
+      await update($, pending, () => [])
+    }
+  } catch {
+    // the reload did not run; the id stays pending
+  }
+}
