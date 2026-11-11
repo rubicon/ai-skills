@@ -76,7 +76,13 @@ export async function loadInventory($: any): Promise<{ rows: ModRow[] } | { erro
   const entries: { id: string; hooksJson: string | null }[] = []
   for (const { id, installPath } of registry) {
     const path = `${installPath}/hooks/hooks.json`
-    entries.push({ id, hooksJson: (await $.fs.exists(path)) ? await $.fs.read(path) : null })
+    let hooksJson: string | null = null
+    try {
+      if (await $.fs.exists(path)) hooksJson = await $.fs.read(path)
+    } catch {
+      hooksJson = null
+    }
+    entries.push({ id, hooksJson })
   }
   const layers = {} as Layers
   for (const source of SOURCES) layers[source] = (await $.settings.read({ source }))?.enabledPlugins ?? {}

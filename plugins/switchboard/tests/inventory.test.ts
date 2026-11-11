@@ -83,12 +83,13 @@ test('order', async () => {
   expect(rows.map(r => r.name)).toEqual(['a', 'b', 'c', 'switchboard'])
 })
 
-const fakeEngine = (files: Record<string, string>) => ({
+const fakeEngine = (files: Record<string, string>, unreadable: string[] = []) => ({
   plugin: { name: 'switchboard' },
   env: { get: async (name: string) => (name === 'HOME' ? '/home/user' : undefined) },
   fs: {
-    exists: async (path: string) => path in files,
+    exists: async (path: string) => path in files || unreadable.includes(path),
     read: async (path: string) => {
+      if (unreadable.includes(path)) throw new Error('failed: EACCES')
       if (!(path in files)) throw new Error('failed: ENOENT')
       return files[path]
     },
@@ -120,4 +121,20 @@ test('loadInventory reads registry, hooks.json files and layers', async () => {
 test('loadInventory reports an unreadable registry', async () => {
   const files = { '/home/user/.claude/plugins/installed_plugins.json': '{}' }
   expect(await loadInventory(fakeEngine(files))).toEqual({ error: 'installed_plugins.json could not be read' })
+})
+
+test('loadInventory skips a hooks.json that exists but cannot be read', async () => {
+  const files = {
+    '/home/user/.claude/plugins/installed_plugins.json': JSON.stringify({
+      plugins: { 'a@m': [{ installPath: '/p/a' }], 'bad@m': [{ installPath: '/p/bad' }] },
+    }),
+    '/p/a/hooks/hooks.json': MOD,
+  }
+  const result = await loadInventory(fakeEngine(files, ['/p/bad/hooks/hooks.json']))
+  expect(result).toEqual({
+    rows: [
+      { id: 'a@m', name: 'a', kind: 'mod' },
+      { id: 'c@builtin', name: 'c', kind: 'builtin' },
+    ],
+  })
 })
