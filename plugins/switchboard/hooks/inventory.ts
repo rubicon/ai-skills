@@ -1,3 +1,4 @@
+import { configBase } from './paths'
 import type { Layers, Source } from './scopes'
 
 export type ModRow = { id: string; name: string; kind: 'mod' | 'builtin' | 'self' }
@@ -63,8 +64,13 @@ export function buildInventory(
 }
 
 export async function loadInventory($: any): Promise<{ rows: ModRow[] } | { error: string }> {
-  const home: string = await $.env.get('HOME')
-  const registryPath = `${home}/.claude/plugins/installed_plugins.json`
+  let base: string
+  try {
+    base = await configBase($)
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+  const registryPath = `${base}/plugins/installed_plugins.json`
   let registry: { id: string; installPath: string }[]
   try {
     registry = parseRegistry(

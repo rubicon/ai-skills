@@ -83,9 +83,13 @@ test('order', async () => {
   expect(rows.map(r => r.name)).toEqual(['a', 'b', 'c', 'switchboard'])
 })
 
-const fakeEngine = (files: Record<string, string>, unreadable: string[] = []) => ({
+const fakeEngine = (
+  files: Record<string, string>,
+  unreadable: string[] = [],
+  env: Record<string, string | undefined> = { HOME: '/home/user' },
+) => ({
   plugin: { name: 'switchboard' },
-  env: { get: async (name: string) => (name === 'HOME' ? '/home/user' : undefined) },
+  env: { get: async (name: string) => env[name] },
   fs: {
     exists: async (path: string) => path in files || unreadable.includes(path),
     read: async (path: string) => {
@@ -137,4 +141,22 @@ test('loadInventory skips a hooks.json that exists but cannot be read', async ()
       { id: 'c@builtin', name: 'c', kind: 'builtin' },
     ],
   })
+})
+
+test('loadInventory reads the registry under CLAUDE_CONFIG_DIR when it is set', async () => {
+  const files = {
+    '/cfg/claude/plugins/installed_plugins.json': JSON.stringify({ plugins: { 'a@m': [{ installPath: '/p/a' }] } }),
+    '/p/a/hooks/hooks.json': MOD,
+  }
+  const result = await loadInventory(fakeEngine(files, [], { HOME: '/home/user', CLAUDE_CONFIG_DIR: '/cfg/claude' }))
+  expect(result).toEqual({
+    rows: [
+      { id: 'a@m', name: 'a', kind: 'mod' },
+      { id: 'c@builtin', name: 'c', kind: 'builtin' },
+    ],
+  })
+})
+
+test('loadInventory reports HOME is not set when no base exists', async () => {
+  expect(await loadInventory(fakeEngine({}, [], {}))).toEqual({ error: 'HOME is not set' })
 })

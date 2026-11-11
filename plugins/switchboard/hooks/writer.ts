@@ -1,3 +1,4 @@
+import { settingsPath } from './paths'
 import type { Scope } from './scopes'
 
 const POLL_MS = 500
@@ -17,19 +18,14 @@ export function editEnabled(text: string, id: string, value: boolean | undefined
   }
   const obj = root as Record<string, unknown>
   const current = obj.enabledPlugins
-  const enabled: Record<string, unknown> =
-    typeof current === 'object' && current !== null && !Array.isArray(current)
-      ? { ...(current as Record<string, unknown>) }
-      : {}
+  if ('enabledPlugins' in obj && (typeof current !== 'object' || current === null || Array.isArray(current))) {
+    throw new Error('enabledPlugins is not an object')
+  }
+  const enabled: Record<string, unknown> = { ...((current as Record<string, unknown> | undefined) ?? {}) }
   if (value === undefined) delete enabled[id]
   else enabled[id] = value
   obj.enabledPlugins = enabled
   return JSON.stringify(obj, null, 2) + (text === '' || text.endsWith('\n') ? '\n' : '')
-}
-
-export function settingsPath(scope: Scope, cwd: string, home: string): string {
-  if (scope === 'user') return `${home}/.claude/settings.json`
-  return `${cwd}/.claude/${scope === 'project' ? 'settings.json' : 'settings.local.json'}`
 }
 
 export async function writeScope(
@@ -38,9 +34,7 @@ export async function writeScope(
   id: string,
   value: boolean | undefined,
 ): Promise<void> {
-  const cwd: string = await $.session.cwd()
-  const home: string = await $.env.get('HOME')
-  const path = settingsPath(scope, cwd, home)
+  const path = await settingsPath($, scope)
   const text: string = (await $.fs.exists(path)) ? await $.fs.read(path) : ''
   await $.fs.write(path, editEnabled(text, id, value))
 }

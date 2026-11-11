@@ -1,12 +1,13 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 const HOME = '/home/user'
-const CWD = '/work/app'
+const CWD = '/work/app/sub'
+const ROOT = '/work/app'
 const REGISTRY = `${HOME}/.claude/plugins/installed_plugins.json`
 const PATHS = {
   user: `${HOME}/.claude/settings.json`,
-  project: `${CWD}/.claude/settings.json`,
-  local: `${CWD}/.claude/settings.local.json`,
+  project: `${ROOT}/.claude/settings.json`,
+  local: `${ROOT}/.claude/settings.local.json`,
 } as const
 const ASK = 'This writes .claude/settings.json, which is committed to git (it will be created if missing). Write it?'
 
@@ -38,6 +39,8 @@ type World = {
   answer: string
   reloadReply: string
   stale: boolean
+  top?: string
+  gitCalls: { argv: readonly string[]; init: unknown }[]
   gate?: Promise<void>
   clock: ReturnType<typeof mock.clock>
 }
@@ -66,6 +69,7 @@ function stage(on: Kit[1], over: Partial<World> = {}): World {
     writes: [],
     asks: [],
     reloads: 0,
+    gitCalls: [],
     opened: [],
     registered: [],
     answer: 'Write',
@@ -74,9 +78,19 @@ function stage(on: Kit[1], over: Partial<World> = {}): World {
     clock: mock.clock(on),
     ...over,
   }
-  const scopeOf = (path: string) => (Object.keys(PATHS) as (keyof typeof PATHS)[]).find(s => PATHS[s] === path)
+  const pathOf = (scope: keyof typeof PATHS) =>
+    scope === 'local' && world.top ? `${world.top}/.claude/settings.local.json` : PATHS[scope]
+  const scopeOf = (path: string) => (Object.keys(PATHS) as (keyof typeof PATHS)[]).find(s => pathOf(s) === path)
 
   on('session.cwd', () => ({ value: CWD }))
+  on('session.root', () => ({ value: ROOT }))
+  on('process.run', (_, e) => {
+    world.gitCalls.push({ argv: e.argv, init: e.init })
+    const ok = world.top !== undefined
+    return {
+      value: { exitCode: ok ? 0 : 128, stdout: ok ? `${world.top}\n` : '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
+    }
+  })
   on('env.get', (_, e) => ({ value: e.name === 'HOME' ? HOME : undefined }))
   on('fs.exists', (_, e) => ({ value: world.files.has(e.path) }))
   on('fs.read', (_, e) => {
@@ -375,4 +389,24 @@ test('the mods command opens the pane', async ($, on) => {
   const reply = await $.command.run({ command: 'mods', args: '' })
   expect(reply.text).toBe('Mods pane opened.')
   expect(world.opened).toEqual([{ id: 'mods', title: 'Mods' }])
+})
+
+test('the project file and the header come from the session root, not the cwd', async ($, on) => {
+  const world = stage(on)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const text = await page(ui)
+  expect(text).toContain('project: app')
+  expect(text).not.toContain('project: sub')
+  await ui.press({ key: 'alpha-band@m:project' })
+  expect(world.writes.map(w => w.path)).toEqual([`${ROOT}/.claude/settings.json`])
+  await ui.unmount()
+})
+
+test('the local file is at the git top-level when git answers', async ($, on) => {
+  const world = stage(on, { top: '/work' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'alpha-band@m:local' })
+  expect(world.writes.map(w => w.path)).toEqual(['/work/.claude/settings.local.json'])
+  expect(world.gitCalls).toEqual([{ argv: ['git', 'rev-parse', '--show-toplevel'], init: { cwd: ROOT } }])
+  await ui.unmount()
 })

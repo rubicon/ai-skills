@@ -84,11 +84,11 @@ export async function renderPane($: any, e: any) {
       Refresh
     </Button>
   )
-  const cwd: string = await $.session.cwd()
+  const root: string = await $.session.root()
   const header = (
     <Box flexDirection="row" columnGap={2}>
       <Text bold>Mods</Text>
-      <Text dimColor>project: {cwd.split('/').filter(Boolean).pop() ?? cwd}</Text>
+      <Text dimColor>project: {root.split('/').filter(Boolean).pop() ?? root}</Text>
       {refresh}
     </Box>
   )
