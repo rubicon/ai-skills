@@ -66,3 +66,25 @@ test('reload is requested with no args', async () => {
   await requestApply($, 'a@m')
   expect(calls).toEqual([{ command: 'reload-plugins', args: '' }])
 })
+
+test('an id added while a reload is in flight stays pending', async () => {
+  let release!: () => void
+  const gate = new Promise<void>(resolve => {
+    release = resolve
+  })
+  let calls = 0
+  const $ = fakeEngine(async () => {
+    calls += 1
+    if (calls === 1) {
+      await gate
+      return { text: 'Reloaded: 3 plugins · 2 skills' }
+    }
+    return { text: "/reload-plugins isn't available over a remote connection in this session." }
+  })
+  const first = requestApply($, 'a@m')
+  await new Promise(resolve => setTimeout(resolve, 0))
+  await requestApply($, 'b@m')
+  release()
+  await first
+  expect(await read($, pending)).toEqual(['b@m'])
+})
