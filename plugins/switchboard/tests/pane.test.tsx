@@ -38,10 +38,11 @@ type World = {
   answer: string
   reloadReply: string
   stale: boolean
+  gate?: Promise<void>
   clock: ReturnType<typeof mock.clock>
 }
 
-const modNames = ['alpha-band', 'managed-mod', 'switchboard']
+const modNames = ['alpha-band', 'beta-guard', 'managed-mod', 'switchboard']
 
 // The hooks beneath the plugin stand for the engine: files, settings, the
 // session, the question dialog and /reload-plugins.
@@ -96,8 +97,9 @@ function stage(on: Kit[1], over: Partial<World> = {}): World {
     const merged = { ...world.layers.user, ...world.layers.project, ...world.layers.local, ...world.layers.flag, ...world.layers.policy }
     return { value: { enabledPlugins: merged } }
   })
-  on('tool.call', (_, e) => {
+  on('tool.call', async (_, e) => {
     world.asks.push(JSON.stringify(e))
+    if (world.gate) await world.gate
     const question = (e as any).questions?.[0]?.question ?? ''
     return { result: { questions: [], answers: { [question]: world.answer } } } as any
   })
@@ -229,6 +231,40 @@ test('second press while busy writes nothing', async ($, on) => {
   const second = ui.press({ key: 'alpha-band@m:local' })
   await Promise.all([first, second])
   expect(world.writes.length).toBe(1)
+  await ui.unmount()
+})
+
+test('presses on two mods while a write is in flight write once', async ($, on) => {
+  const world = stage(on, { stale: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const first = ui.press({ key: 'alpha-band@m:local' })
+  await world.clock.advance(500)
+  const second = ui.press({ key: 'beta-guard@m:local' })
+  await world.clock.settle()
+  expect(world.writes.length).toBe(1)
+  expect(world.writes[0].text).toContain('alpha-band@m')
+  expect(await row(ui, 'beta-guard@m')).toContain('busy')
+  for (let i = 0; i < 25; i++) await world.clock.advance(500)
+  await Promise.all([first, second])
+  expect(await row(ui, 'beta-guard@m')).not.toContain('busy')
+  await ui.unmount()
+})
+
+test('second project press while the dialog is open asks once', async ($, on) => {
+  let release = () => {}
+  const world = stage(on, { gate: new Promise<void>(resolve => (release = resolve)) })
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const first = ui.press({ key: 'alpha-band@m:project' })
+  await world.clock.settle()
+  const second = ui.press({ key: 'beta-guard@m:project' })
+  await world.clock.settle()
+  expect(world.asks.length).toBe(1)
+  expect(await row(ui, 'beta-guard@m')).toContain('busy')
+  release()
+  await Promise.all([first, second])
+  expect(world.writes.length).toBe(1)
+  expect(world.writes[0].text).toContain('alpha-band@m')
+  expect(await row(ui, 'beta-guard@m')).not.toContain('busy')
   await ui.unmount()
 })
 

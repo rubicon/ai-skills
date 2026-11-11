@@ -18,8 +18,9 @@ export const errors = atom({ plugin: 'switchboard', key: 'errors' } as const, {}
   shape: 'switchboard-1',
 })
 
-// The ids with a write in flight: a second press on the same mod waits for the first.
-const busy = new Set<string>()
+// One press at a time, for every mod: two writes to one settings file would read the same text and the later would drop the earlier. `holder` is the mod being pressed (its dialog open or its write in flight); `refused` are the ids pressed meanwhile, shown as busy.
+let holder: string | undefined
+const refused = new Set<string>()
 
 const scopeValue = (v: unknown): ScopeValue => (v === true ? 'on' : v === false ? 'off' : 'unset')
 const readsAs = (v: unknown): string => (v === true ? 'on' : v === false ? 'off' : v === undefined ? 'unset' : JSON.stringify(v))
@@ -34,8 +35,13 @@ async function setError($: any, id: string, message: string | undefined): Promis
 }
 
 export async function press($: any, id: string, scope: Scope): Promise<void> {
-  if (busy.has(id)) return
-  let held = false
+  if (holder !== undefined) {
+    refused.add(id)
+    $.ui.invalidate('ui.render')
+    return
+  }
+  holder = id
+  $.ui.invalidate('ui.render')
   try {
     const current = scopeValue((await $.settings.read({ source: scope }))?.enabledPlugins?.[id])
     const next = nextValue(current)
@@ -43,10 +49,6 @@ export async function press($: any, id: string, scope: Scope): Promise<void> {
       const answer = await $.ui.ask(ASK, { header: 'Switchboard', options: ['Write', 'Cancel'] })
       if (answer !== 'Write') return
     }
-    if (busy.has(id)) return
-    busy.add(id)
-    held = true
-    $.ui.invalidate('ui.render')
     const value = next === 'on' ? true : next === 'off' ? false : undefined
     await writeScope($, scope, id, value)
     const verified = await verifyScope($, scope, id, value)
@@ -63,7 +65,8 @@ export async function press($: any, id: string, scope: Scope): Promise<void> {
       // the row cannot show it; nothing may escape the press
     }
   } finally {
-    if (held) busy.delete(id)
+    holder = undefined
+    refused.clear()
     $.ui.invalidate('ui.render')
   }
 }
@@ -142,7 +145,7 @@ export async function renderPane($: any, e: any) {
             )}
             {modRow.kind === 'builtin' && <Text dimColor>built-in</Text>}
             {waiting.includes(modRow.id) && <Text dimColor>takes effect next session</Text>}
-            {busy.has(modRow.id) && <Text dimColor>busy</Text>}
+            {(holder === modRow.id || refused.has(modRow.id)) && <Text dimColor>busy</Text>}
             {failed[modRow.id] !== undefined && <Text color="error">{failed[modRow.id]}</Text>}
           </Box>
         )
