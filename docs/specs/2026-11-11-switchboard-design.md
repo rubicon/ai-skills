@@ -1,5 +1,6 @@
-# switchboard design
+# breaker-box-mod design
 
+- Renamed from switchboard to breaker-box-mod on 2026-11-11, before the first release.
 - Status: design approved; spec awaiting review.
 - Issue: https://github.com/rubicon/ai-skills/issues/211
 - Date: 2026-11-11
@@ -11,7 +12,7 @@ single place to see every installed mod and turn each one on or off. Existing sw
 only the mods that read the switchboard's own switch file, so a mod written by anyone else cannot be
 switched.
 
-`switchboard` is a mod that lists every installed mod and switches it through Claude Code's own
+`breaker-box-mod` is a mod that lists every installed mod and switches it through Claude Code's own
 `enabledPlugins` setting, separately at user, project and local scope, showing which scope decides
 the result.
 
@@ -19,7 +20,7 @@ the result.
 
 **0.1.0** (this issue):
 
-- One mod, `plugins/switchboard/`, with one command, `/mods`, which opens a pane titled **Mods**.
+- One mod, `plugins/breaker-box-mod/`, with one command, `/mods`, which opens a pane titled **Mods**.
 - Lists mods and `@builtin` entries; shows per-scope values and the effective result; switches a
   scope by editing one key; applies the change by reload where the surface allows it.
 
@@ -34,7 +35,7 @@ the result.
 
 ## 3. Approach
 
-The switchboard reads and writes the settings files itself (`$.fs`), rather than calling the
+The breaker-box-mod reads and writes the settings files itself (`$.fs`), rather than calling the
 `claude plugin enable|disable` CLI. Reasons:
 
 - No dependency on locating the `claude` binary from a mod's process, which a Desktop-launched
@@ -73,7 +74,7 @@ Each unit is its own file under `hooks/`, with one job, and is testable alone.
 - An entry is a mod when `<installPath>/hooks/hooks.json` parses and its `modules` is a non-empty
   array.
 - Adds every key ending in `@builtin` found in `enabledPlugins` at any scope.
-- Marks the switchboard's own id as `self`.
+- Marks the breaker-box-mod's own id as `self`.
 - The registry file is undocumented. When it is missing or does not parse, `inventory` returns an
   error that the pane shows as such. It never guesses a list.
 - An entry whose `hooks/hooks.json` is missing or unparseable is not a mod. It is skipped, not
@@ -86,7 +87,7 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
 - `user`, `project`, `local`: `on`, `off` or `unset`, from `enabledPlugins[id]` (`true`, `false`,
   absent).
 - `effective`: `enabledPlugins[id]` from the merged `$.settings.read()`, shown `on` or `off`. When
-  no scope has an entry, it is `not set` and the pane shows `not set`. The switchboard does not guess
+  no scope has an entry, it is `not set` and the pane shows `not set`. The breaker-box-mod does not guess
   what the engine does with a plugin that has no entry.
 - `decidedBy`: the highest-precedence scope that has an entry, by `policy` > `flag` > `local` >
   `project` > `user`. When none has an entry, it is absent.
@@ -133,7 +134,7 @@ Input: the five scope objects from `$.settings.read({ source })` and a mod id. O
    lasts until the next session, never toward hiding a change that has not taken effect.
 4. `pending` lives in `$.state`, which is per session, so a new session starts with no markers.
 
-A reload does not re-run an unchanged mod's `session.start` (3.1), so the switchboard cannot detect
+A reload does not re-run an unchanged mod's `session.start` (3.1), so the breaker-box-mod cannot detect
 its own reload. The reply text is the only signal.
 
 ### 4.5 `pane.tsx` — the pane
@@ -145,7 +146,7 @@ alpha-band          ON   (user)       User [on]   Project [ – ]   Local [ – 
 beta-guard          OFF  (local)      User [on]   Project [ – ]   Local [off]   takes effect next session
 gamma-tips          ON   (user)       User [on]   Project [ – ]   Local [ – ]   built-in
 managed-mod         ON   (policy)     locked: set by policy
-switchboard         ON   (user)       this mod; switch it with /plugin
+breaker-box-mod         ON   (user)       this mod; switch it with /plugin
 ```
 
 - Columns: name, effective result, deciding scope in brackets, then one Button per scope. `–` is
@@ -165,7 +166,7 @@ switchboard         ON   (user)       this mod; switch it with /plugin
    is refused, and the refused row shows `busy`.
 2. The pane computes the next value from the scope's current value.
 3. Project scope only: `$.ui.ask("This writes .claude/settings.json, which is committed to git (it
-   will be created if missing). Write it?", { header: "Switchboard", options: ["Write", "Cancel"] })`.
+   will be created if missing). Write it?", { header: "Breaker Box", options: ["Write", "Cancel"] })`.
    Anything other than `Write` stops here and writes nothing.
 4. `writer.write`, then verify (4.3).
 5. `apply` (4.4).
@@ -179,8 +180,8 @@ switchboard         ON   (user)       this mod; switch it with /plugin
 
 **Known risk:** Claude Code also writes the user `settings.json` (for example `pluginConfigs`). The
 read and write are milliseconds apart. The verify step detects Claude Code overwriting the
-switchboard's key afterwards, but it cannot detect the switchboard overwriting a key another writer
-changed between the switchboard's read and its write. The mod API offers no file lock.
+breaker-box-mod's key afterwards, but it cannot detect the breaker-box-mod overwriting a key another writer
+changed between the breaker-box-mod's read and its write. The mod API offers no file lock.
 
 ## 7. Testing
 
@@ -211,13 +212,13 @@ to CI is a separate issue.
 
 ## 8. Open items (resolved 2026-11-11)
 
-1. ~~A successful `/reload-plugins` re-runs the switchboard's `session.start`.~~ It does not (3.1).
+1. ~~A successful `/reload-plugins` re-runs the breaker-box-mod's `session.start`.~~ It does not (3.1).
    Section 4.4 now clears the marker on a `Reloaded:` reply.
 2. User-scope latency: 1267 ms, inside the 10 s verify window, which stands.
 
 ## 9. Packaging
 
-- `plugins/switchboard/` holds:
+- `plugins/breaker-box-mod/` holds:
   - `.claude-plugin/plugin.json` (`name`, `version: 0.1.0`, `description`, `types`);
   - `hooks/hooks.json` and `hooks/register.tsx`, plus the five unit files;
   - `types/index.d.ts`, declaring `pending` and `errors` under `PluginState`;

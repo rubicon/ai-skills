@@ -1,5 +1,5 @@
 {
-  "name": "switchboard",
+  "name": "breaker-box-mod",
   "version": "0.1.0",
   "description": "A /mods pane that turns each installed mod on or off at user, project and local scope.",
   "author": {

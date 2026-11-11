@@ -1,6 +1,6 @@
 declare module 'claude-code' {
   interface PluginState {
-    switchboard: {
+    'breaker-box-mod': {
       pending: Shaped<string[]>
       errors: Shaped<Record<string, string>>
     }

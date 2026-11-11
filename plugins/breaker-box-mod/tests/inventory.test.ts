@@ -6,7 +6,7 @@ const empty = (): Layers => ({ user: {}, project: {}, local: {}, flag: {}, polic
 const MOD = '{"modules":["./register.tsx"]}'
 
 test('modules found is a mod', async () => {
-  expect(buildInventory([{ id: 'a@m', hooksJson: MOD }], empty(), 'switchboard')).toEqual([
+  expect(buildInventory([{ id: 'a@m', hooksJson: MOD }], empty(), 'breaker-box-mod')).toEqual([
     { id: 'a@m', name: 'a', kind: 'mod' },
   ])
 })
@@ -15,33 +15,33 @@ test('no modules key is not a mod', async () => {
   expect(isModHooks('{"hooks":{}}')).toBe(false)
   expect(isModHooks('{"modules":[]}')).toBe(false)
   expect(isModHooks('{nope')).toBe(false)
-  expect(buildInventory([{ id: 'a@m', hooksJson: '{"hooks":{}}' }], empty(), 'switchboard')).toEqual([])
+  expect(buildInventory([{ id: 'a@m', hooksJson: '{"hooks":{}}' }], empty(), 'breaker-box-mod')).toEqual([])
 })
 
 test('missing hooks.json is skipped', async () => {
   expect(isModHooks(null)).toBe(false)
-  expect(buildInventory([{ id: 'a@m', hooksJson: null }], empty(), 'switchboard')).toEqual([])
+  expect(buildInventory([{ id: 'a@m', hooksJson: null }], empty(), 'breaker-box-mod')).toEqual([])
 })
 
 test('builtin from any layer', async () => {
   const layers = { ...empty(), project: { 'x@builtin': true } }
-  expect(buildInventory([], layers, 'switchboard')).toEqual([{ id: 'x@builtin', name: 'x', kind: 'builtin' }])
+  expect(buildInventory([], layers, 'breaker-box-mod')).toEqual([{ id: 'x@builtin', name: 'x', kind: 'builtin' }])
 })
 
 test('settings-only non-builtin id is not listed', async () => {
   const layers = { ...empty(), user: { 'ghost@m': true } }
-  expect(buildInventory([], layers, 'switchboard')).toEqual([])
+  expect(buildInventory([], layers, 'breaker-box-mod')).toEqual([])
 })
 
 test('self marked and placed last', async () => {
   const rows = buildInventory(
-    [{ id: 'switchboard@anything', hooksJson: MOD }, { id: 'a@m', hooksJson: MOD }],
+    [{ id: 'breaker-box-mod@anything', hooksJson: MOD }, { id: 'a@m', hooksJson: MOD }],
     empty(),
-    'switchboard',
+    'breaker-box-mod',
   )
   expect(rows).toEqual([
     { id: 'a@m', name: 'a', kind: 'mod' },
-    { id: 'switchboard@anything', name: 'switchboard', kind: 'self' },
+    { id: 'breaker-box-mod@anything', name: 'breaker-box-mod', kind: 'self' },
   ])
 })
 
@@ -60,7 +60,7 @@ test('duplicate install entries give one row', async () => {
     buildInventory(
       [{ id: 'a@m', hooksJson: MOD }, { id: 'a@m', hooksJson: MOD }],
       empty(),
-      'switchboard',
+      'breaker-box-mod',
     ),
   ).toHaveLength(1)
 })
@@ -73,14 +73,14 @@ test('order', async () => {
   const layers = { ...empty(), user: { 'c@builtin': true } }
   const rows = buildInventory(
     [
-      { id: 'switchboard@m', hooksJson: MOD },
+      { id: 'breaker-box-mod@m', hooksJson: MOD },
       { id: 'b@m', hooksJson: MOD },
       { id: 'a@m', hooksJson: MOD },
     ],
     layers,
-    'switchboard',
+    'breaker-box-mod',
   )
-  expect(rows.map(r => r.name)).toEqual(['a', 'b', 'c', 'switchboard'])
+  expect(rows.map(r => r.name)).toEqual(['a', 'b', 'c', 'breaker-box-mod'])
 })
 
 const fakeEngine = (
@@ -88,7 +88,7 @@ const fakeEngine = (
   unreadable: string[] = [],
   env: Record<string, string | undefined> = { HOME: '/home/user' },
 ) => ({
-  plugin: { name: 'switchboard' },
+  plugin: { name: 'breaker-box-mod' },
   env: { get: async (name: string) => env[name] },
   fs: {
     exists: async (path: string) => path in files || unreadable.includes(path),

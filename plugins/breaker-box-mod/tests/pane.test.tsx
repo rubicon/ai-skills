@@ -12,7 +12,7 @@ const PATHS = {
 const ASK = 'This writes .claude/settings.json, which is committed to git (it will be created if missing). Write it?'
 
 const PANE = {
-  plugin: 'switchboard',
+  plugin: 'breaker-box-mod',
   component: 'Pane',
   requestId: 'mods',
   props: {
@@ -45,7 +45,7 @@ type World = {
   clock: ReturnType<typeof mock.clock>
 }
 
-const modNames = ['alpha-band', 'beta-guard', 'managed-mod', 'switchboard']
+const modNames = ['alpha-band', 'beta-guard', 'managed-mod', 'breaker-box-mod']
 
 // The hooks beneath the plugin stand for the engine: files, settings, the
 // session, the question dialog and /reload-plugins.
@@ -60,7 +60,7 @@ function stage(on: Kit[1], over: Partial<World> = {}): World {
   const world: World = {
     files,
     layers: {
-      user: { 'alpha-band@m': true, 'switchboard@m': true, 'gamma-tips@builtin': true },
+      user: { 'alpha-band@m': true, 'breaker-box-mod@m': true, 'gamma-tips@builtin': true },
       project: {},
       local: {},
       flag: {},
@@ -209,7 +209,7 @@ test('project press asks first; Cancel writes nothing', async ($, on) => {
     await ui.press({ key: 'alpha-band@m:project' })
     expect(world.asks.length).toBeGreaterThan(0)
     expect(world.asks[world.asks.length - 1]).toContain(ASK)
-    expect(world.asks[world.asks.length - 1]).toContain('Switchboard')
+    expect(world.asks[world.asks.length - 1]).toContain('Breaker Box')
     expect(world.writes).toEqual([])
     await ui.unmount()
   }
@@ -231,9 +231,9 @@ test('locked and self rows have no buttons', async ($, on) => {
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Button', key: 'managed-mod@m:user' })).toBeUndefined()
-    expect(await ui.find({ type: 'Button', key: 'switchboard@m:user' })).toBeUndefined()
+    expect(await ui.find({ type: 'Button', key: 'breaker-box-mod@m:user' })).toBeUndefined()
     expect(await row(ui, 'managed-mod@m')).toContain('locked: set by policy')
-    expect(await row(ui, 'switchboard@m')).toContain('this mod; switch it with /plugin')
+    expect(await row(ui, 'breaker-box-mod@m')).toContain('this mod; switch it with /plugin')
     await ui.unmount()
   }
 })
@@ -365,7 +365,7 @@ test('rows come in order: mods, built-ins, self', async ($, on) => {
   const at = (name: string) => text.indexOf(name)
   expect(at('alpha-band')).toBeLessThan(at('managed-mod'))
   expect(at('managed-mod')).toBeLessThan(at('gamma-tips'))
-  expect(at('gamma-tips')).toBeLessThan(at('switchboard'))
+  expect(at('gamma-tips')).toBeLessThan(at('breaker-box-mod'))
   await ui.unmount()
 })
 

@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 
-export const pending = atom({ plugin: 'switchboard', key: 'pending' } as const, [], {
-  shape: 'switchboard-1',
+export const pending = atom({ plugin: 'breaker-box-mod', key: 'pending' } as const, [], {
+  shape: 'breaker-box-mod-1',
 })
 
 export function readPending($: any): Promise<string[]> {

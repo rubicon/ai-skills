@@ -83,8 +83,8 @@
       "description": "A copy icon above the prompt: click to copy this session's ID, hover to read it."
     },
     {
-      "name": "switchboard",
-      "source": "./plugins/switchboard",
+      "name": "breaker-box-mod",
+      "source": "./plugins/breaker-box-mod",
       "description": "A /mods pane that turns each installed mod on or off at user, project and local scope."
     }
   ]

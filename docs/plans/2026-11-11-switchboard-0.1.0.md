@@ -1,11 +1,13 @@
-# switchboard 0.1.0 Implementation Plan
+# breaker-box-mod 0.1.0 Implementation Plan
+
+- Renamed from switchboard to breaker-box-mod on 2026-11-11, before the first release.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A Claude Code mod whose `/mods` pane lists every installed mod and switches each one on or
 off at user, project and local scope by editing `enabledPlugins`.
 
-**Architecture:** There are five focused modules under `plugins/switchboard/hooks/`: `scopes.ts`,
+**Architecture:** There are five focused modules under `plugins/breaker-box-mod/hooks/`: `scopes.ts`,
 `writer.ts`, `inventory.ts`, `apply.ts` and `pane.tsx`. `register.tsx` wires them to engine events.
 The scope logic, the settings edit and the inventory parse are pure functions with plain unit tests.
 I/O goes through `$.fs`, `$.settings.read`, `$.command.run` and `$.state`, and those parts are
@@ -14,22 +16,22 @@ tested with `claude plugin test`, which stands hooks in for the engine.
 **Tech Stack:** TypeScript and TSX for the Claude Code mod API (2.1.321), using `claude-code/testing`
 and `claude plugin test` / `claude plugin validate`.
 
-**Spec:** `docs/specs/2026-11-11-switchboard-design.md` (issue https://github.com/rubicon/ai-skills/issues/211)
+**Spec:** `docs/specs/2026-11-11-breaker-box-mod-design.md` (issue https://github.com/rubicon/ai-skills/issues/211)
 
 ## Global Constraints
 
-- Plugin folder: `plugins/switchboard/`. Plugin name `switchboard`. Starting version `0.1.0`. License `MIT`. Author `Dax Davis`. Homepage `https://github.com/rubicon/ai-skills`.
+- Plugin folder: `plugins/breaker-box-mod/`. Plugin name `breaker-box-mod`. Starting version `0.1.0`. License `MIT`. Author `Dax Davis`. Homepage `https://github.com/rubicon/ai-skills`.
 - Command `mods`; pane id `mods`; pane title `Mods`.
 - Settings files: user `<HOME>/.claude/settings.json`; project `<cwd>/.claude/settings.json`; local `<cwd>/.claude/settings.local.json`. (Superseded at implementation: see spec 4.3.)
 - Precedence: `policy` > `flag` > `local` > `project` > `user`.
 - Verify: poll every `500` ms for up to `10000` ms.
-- Project-scope confirm: question `This writes .claude/settings.json, which is committed to git (it will be created if missing). Write it?`, header `Switchboard`, options `Write` and `Cancel`.
+- Project-scope confirm: question `This writes .claude/settings.json, which is committed to git (it will be created if missing). Write it?`, header `Breaker Box`, options `Write` and `Cancel`.
 - Marker text: `takes effect next session`. Built-in marker: `built-in`. Self row text: `this mod; switch it with /plugin`. Locked text: `locked: set by policy` / `locked: set by flag`. Verify-failure text: `written, but Claude Code still reads <value>`.
 - No polling timer in the pane. No retries in a loop.
 - The engine may lay `.claude-plugin/types/` inside the plugin; never commit it.
 - Examples in README and tests are invented, never copied from a real machine. `bash scripts/check-no-personal-data.sh` must pass.
 - Commits are signed (`git commit -S`), carry no AI attribution, and are never pushed without Dax's approval.
-- All commands run from the worktree root `worktrees/dev-211-switchboard-mod`.
+- All commands run from the worktree root `worktrees/dev-211-breaker-box-mod-mod`.
 
 ## Review Focus
 
@@ -44,11 +46,11 @@ and `claude plugin test` / `claude plugin validate`.
 ### Task 1: Verify the spec's open items (spec section 8) and multi-file modules
 
 This is a check, not product code. It reuses the throwaway spike mod in the session's dev-mods folder
-(`switchboard-spike`), or recreates it from the spike description in spec 3.1. Nothing from it is
+(`breaker-box-mod-spike`), or recreates it from the spike description in spec 3.1. Nothing from it is
 committed.
 
 **Files:**
-- Modify: `docs/specs/2026-11-11-switchboard-design.md` (sections 3.1 and 8, results only)
+- Modify: `docs/specs/2026-11-11-breaker-box-mod-design.md` (sections 3.1 and 8, results only)
 
 - [ ] **Step 1: Check that a terminal reload re-runs `session.start`.** Dax runs `claude --plugin-dir <spike folder>` in a terminal, in a scratch folder, and types `/reload-plugins`. Expected: the spike log gets a second `session.start:` line timestamped after the reload. If no line appears, stop and revise spec 4.4 with Dax before Task 5.
 - [ ] **Step 2: Measure user-scope latency.** Add a spike step that writes the dummy key `enabledPlugins["latency-probe@none"] = true` to the user file. It polls `$.settings.read({ source: 'user' })` every 250 ms and logs the elapsed ms when the key shows, then removes the key and confirms the file is byte-identical to its backup. Expected: under 10000 ms. If it's slower, raise the spec's verify window to the measured value times 2 and update Global Constraints.
@@ -57,8 +59,8 @@ committed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add docs/specs/2026-11-11-switchboard-design.md
-git commit -S -m "docs: record switchboard open-item results (#211)"
+git add docs/specs/2026-11-11-breaker-box-mod-design.md
+git commit -S -m "docs: record breaker-box-mod open-item results (#211)"
 ```
 
 ---
@@ -66,12 +68,12 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 ### Task 2: Plugin scaffold and `scopes.ts`
 
 **Files:**
-- Create: `plugins/switchboard/.claude-plugin/plugin.json`: `name`, `version` `0.1.0`, `description` `"A /mods pane that turns each installed mod on or off at user, project and local scope."`, `author`, `homepage`, `license`, and `"types": "./types/index.d.ts"`.
-- Create: `plugins/switchboard/hooks/hooks.json`: `{ "modules": ["./register.tsx"] }`
-- Create: `plugins/switchboard/hooks/register.tsx` (an empty `register` for now)
-- Create: `plugins/switchboard/types/index.d.ts` (`PluginState['switchboard']` with `pending: string[]`)
-- Create: `plugins/switchboard/hooks/scopes.ts`
-- Test: `plugins/switchboard/tests/scopes.test.ts`
+- Create: `plugins/breaker-box-mod/.claude-plugin/plugin.json`: `name`, `version` `0.1.0`, `description` `"A /mods pane that turns each installed mod on or off at user, project and local scope."`, `author`, `homepage`, `license`, and `"types": "./types/index.d.ts"`.
+- Create: `plugins/breaker-box-mod/hooks/hooks.json`: `{ "modules": ["./register.tsx"] }`
+- Create: `plugins/breaker-box-mod/hooks/register.tsx` (an empty `register` for now)
+- Create: `plugins/breaker-box-mod/types/index.d.ts` (`PluginState['breaker-box-mod']` with `pending: string[]`)
+- Create: `plugins/breaker-box-mod/hooks/scopes.ts`
+- Test: `plugins/breaker-box-mod/tests/scopes.test.ts`
 - Modify: `.gitignore`: add `plugins/*/.claude-plugin/types/`
 
 **Interfaces:**
@@ -91,18 +93,18 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
   - `flag decides`: `locked` is `'flag'`.
   - `builtin id`: `'x@builtin'` with only `merged` `true` gives `effective` `'on'`.
   - `nextValue cycles`: `unset` → `on` → `off` → `unset`.
-- [ ] **Step 2: Run** `claude plugin test plugins/switchboard`. Expected: FAIL, because `scopes.ts` doesn't exist yet.
+- [ ] **Step 2: Run** `claude plugin test plugins/breaker-box-mod`. Expected: FAIL, because `scopes.ts` doesn't exist yet.
 - [ ] **Step 3: Implement `scopeView` and `nextValue`** in `hooks/scopes.ts`. A value counts only when it is exactly `true` or `false`.
-- [ ] **Step 4: Run** `claude plugin test plugins/switchboard` and `claude plugin validate plugins/switchboard`. Expected: PASS.
-- [ ] **Step 5: Commit**: `feat(switchboard): scaffold plugin and per-scope view (#211)`.
+- [ ] **Step 4: Run** `claude plugin test plugins/breaker-box-mod` and `claude plugin validate plugins/breaker-box-mod`. Expected: PASS.
+- [ ] **Step 5: Commit**: `feat(breaker-box-mod): scaffold plugin and per-scope view (#211)`.
 
 ---
 
 ### Task 3: `writer.ts`, the settings edit, write and verify
 
 **Files:**
-- Create: `plugins/switchboard/hooks/writer.ts`
-- Test: `plugins/switchboard/tests/writer.test.ts`
+- Create: `plugins/breaker-box-mod/hooks/writer.ts`
+- Test: `plugins/breaker-box-mod/tests/writer.test.ts`
 
 **Interfaces:**
 - Consumes: `Scope` from `scopes.ts`.
@@ -121,18 +123,18 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
   - `invalid JSON throws`, and `array throws 'not a JSON object'`.
   - `settingsPath` for each scope, with cwd `/work/app` and home `/home/u`. (Superseded at implementation: see spec 4.3.)
   - `verifyScope times out`: the `settings.read` stand-in never returns the value. Advance the mocked clock 10000 ms; the result is `{ ok: false, reads: <stand-in value> }`.
-- [ ] **Step 2: Run** `claude plugin test plugins/switchboard`. Expected: FAIL.
+- [ ] **Step 2: Run** `claude plugin test plugins/breaker-box-mod`. Expected: FAIL.
 - [ ] **Step 3: Implement** the four functions in `hooks/writer.ts`. `editEnabled` uses `JSON.parse` and `JSON.stringify(obj, null, 2)`; assigning to an existing key keeps the insertion order.
 - [ ] **Step 4: Run** the tests. Expected: PASS.
-- [ ] **Step 5: Commit**: `feat(switchboard): edit one enabledPlugins key per settings file (#211)`.
+- [ ] **Step 5: Commit**: `feat(breaker-box-mod): edit one enabledPlugins key per settings file (#211)`.
 
 ---
 
 ### Task 4: `inventory.ts`, which mods exist
 
 **Files:**
-- Create: `plugins/switchboard/hooks/inventory.ts`
-- Test: `plugins/switchboard/tests/inventory.test.ts`
+- Create: `plugins/breaker-box-mod/hooks/inventory.ts`
+- Test: `plugins/breaker-box-mod/tests/inventory.test.ts`
 
 **Interfaces:**
 - Consumes: `Layers` from `scopes.ts`.
@@ -149,26 +151,26 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
   - `missing hooks.json is skipped`.
   - `builtin from any layer`: `x@builtin` in `project` only gives one `builtin` row.
   - `settings-only non-builtin id is not listed`.
-  - `self marked`: the id `switchboard@anything` gives kind `self`, placed last.
+  - `self marked`: the id `breaker-box-mod@anything` gives kind `self`, placed last.
   - `duplicate install entries give one row`.
   - `unreadable registry`: `parseRegistry('{}')` throws the exact message.
-  - `order`: mods `b`, `a`, builtin `c@builtin` and self give `a, b, c, switchboard`.
+  - `order`: mods `b`, `a`, builtin `c@builtin` and self give `a, b, c, breaker-box-mod`.
 - [ ] **Step 2: Run** the tests. Expected: FAIL.
 - [ ] **Step 3: Implement** in `hooks/inventory.ts`.
 - [ ] **Step 4: Run** the tests. Expected: PASS.
-- [ ] **Step 5: Commit**: `feat(switchboard): list installed mods and built-in entries (#211)`.
+- [ ] **Step 5: Commit**: `feat(breaker-box-mod): list installed mods and built-in entries (#211)`.
 
 ---
 
 ### Task 5: `apply.ts`, reload or pending
 
 **Files:**
-- Create: `plugins/switchboard/hooks/apply.ts`
-- Test: `plugins/switchboard/tests/apply.test.ts`
+- Create: `plugins/breaker-box-mod/hooks/apply.ts`
+- Test: `plugins/breaker-box-mod/tests/apply.test.ts`
 
 **Interfaces:**
 - Produces:
-  - atom `pending` (`string[]`, initially `[]`), keyed under plugin `switchboard`, with shape tag `'switchboard-1'`.
+  - atom `pending` (`string[]`, initially `[]`), keyed under plugin `breaker-box-mod`, with shape tag `'breaker-box-mod-1'`.
   - `requestApply($, id: string): Promise<void>`. It adds `id` to `pending` (no duplicates), then calls `$.command.run({ command: 'reload-plugins', args: '' })`. When the reply's `text` starts with `Reloaded:`, it sets `pending` to `[]`. Any other reply, or a rejection (caught), leaves `pending` as it is. (Superseded at implementation: see spec 4.4.)
 
 - [ ] **Step 1: Write the failing tests:**
@@ -179,17 +181,17 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 - [ ] **Step 2: Run.** Expected: FAIL.
 - [ ] **Step 3: Implement** `apply.ts`.
 - [ ] **Step 4: Run.** Expected: PASS.
-- [ ] **Step 5: Commit**: `feat(switchboard): apply by reload, else mark pending (#211)`.
+- [ ] **Step 5: Commit**: `feat(breaker-box-mod): apply by reload, else mark pending (#211)`.
 
 ---
 
 ### Task 6: `pane.tsx`, the `/mods` command and the press flow
 
 **Files:**
-- Create: `plugins/switchboard/hooks/pane.tsx`
-- Modify: `plugins/switchboard/hooks/register.tsx`
-- Modify: `plugins/switchboard/types/index.d.ts` (add `errors: Record<string, string>`)
-- Test: `plugins/switchboard/tests/pane.test.tsx`
+- Create: `plugins/breaker-box-mod/hooks/pane.tsx`
+- Modify: `plugins/breaker-box-mod/hooks/register.tsx`
+- Modify: `plugins/breaker-box-mod/types/index.d.ts` (add `errors: Record<string, string>`)
+- Test: `plugins/breaker-box-mod/tests/pane.test.tsx`
 
 **Interfaces:**
 - Consumes everything above.
@@ -208,7 +210,7 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
   - `local press creates missing file`.
   - `project press asks first; Cancel writes nothing`: the `ui.ask` stand-in answers `Cancel`, and there are no `fs.write` calls.
   - `project press, Write, writes the project file`.
-  - `locked and self rows have no buttons`: no Button with key `managed-mod@m:user` and none with `switchboard@m:user`.
+  - `locked and self rows have no buttons`: no Button with key `managed-mod@m:user` and none with `breaker-box-mod@m:user`.
   - `second press while busy writes nothing`: two presses without awaiting the first give exactly one `fs.write`.
   - `verify failure shows on the row`: the text `written, but Claude Code still reads` appears.
   - `pending marker shows after refused reload`.
@@ -217,22 +219,22 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
   - `refresh re-reads`: change the `settings.read` stand-in, press `refresh`, and the row shows the new value.
 - [ ] **Step 2: Run.** Expected: FAIL.
 - [ ] **Step 3: Implement** `pane.tsx` and wire `register.tsx`.
-- [ ] **Step 4: Run** `claude plugin test plugins/switchboard` and `claude plugin validate plugins/switchboard`. Expected: PASS, and validate reports no refusals.
-- [ ] **Step 5: Commit**: `feat(switchboard): /mods pane with per-scope switches (#211)`.
+- [ ] **Step 4: Run** `claude plugin test plugins/breaker-box-mod` and `claude plugin validate plugins/breaker-box-mod`. Expected: PASS, and validate reports no refusals.
+- [ ] **Step 5: Commit**: `feat(breaker-box-mod): /mods pane with per-scope switches (#211)`.
 
 ---
 
 ### Task 7: Packaging, live checks, PR preparation
 
 **Files:**
-- Create: `plugins/switchboard/README.md`: what it does, the install line `/plugin install switchboard@rubicon`, usage, the scope and precedence table, the Desktop "takes effect next session" note, and invented examples.
-- Create: `plugins/switchboard/CHANGELOG.md`: Keep a Changelog, with one entry `## 0.1.0 (2026-11-11)` and no `## [Unreleased]`.
-- Modify: `.claude-plugin/marketplace.json`: append `{ "name": "switchboard", "source": "./plugins/switchboard", "description": "<plugin.json description>" }`.
-- Modify: `release-please-config.json`: add `plugins/switchboard` with the JSON `extra-files` entry for `$.version`, matching `session-id-mod`.
-- Modify: `.release-please-manifest.json`: add `"plugins/switchboard": "0.1.0"`.
+- Create: `plugins/breaker-box-mod/README.md`: what it does, the install line `/plugin install breaker-box-mod@rubicon`, usage, the scope and precedence table, the Desktop "takes effect next session" note, and invented examples.
+- Create: `plugins/breaker-box-mod/CHANGELOG.md`: Keep a Changelog, with one entry `## 0.1.0 (2026-11-11)` and no `## [Unreleased]`.
+- Modify: `.claude-plugin/marketplace.json`: append `{ "name": "breaker-box-mod", "source": "./plugins/breaker-box-mod", "description": "<plugin.json description>" }`.
+- Modify: `release-please-config.json`: add `plugins/breaker-box-mod` with the JSON `extra-files` entry for `$.version`, matching `session-id-mod`.
+- Modify: `.release-please-manifest.json`: add `"plugins/breaker-box-mod": "0.1.0"`.
 
 - [ ] **Step 1: Run** `bash scripts/validate-skills.sh` and `bash scripts/check-no-personal-data.sh`. Expected: both exit 0.
-- [ ] **Step 2: Commit**: `feat(switchboard): package plugin for the rubicon marketplace (#211)`.
+- [ ] **Step 2: Commit**: `feat(breaker-box-mod): package plugin for the rubicon marketplace (#211)`.
 - [ ] **Step 3: Live check in Desktop.** Load with `--plugin-dir` or install from the branch. Switch an invented test mod off at local scope, then:
   - see `takes effect next session`;
   - open a new session and see it off;
@@ -241,4 +243,4 @@ git commit -S -m "docs: record switchboard open-item results (#211)"
 
   Record the results for the PR body.
 - [ ] **Step 4: Live check in a terminal.** The same switch clears the marker through `/reload-plugins`. Record it.
-- [ ] **Step 5: Ask Dax** for approval to push `dev/211-switchboard-mod` and open the PR. Title: `feat(switchboard): /mods pane to switch mods per scope`. The body has `Closes #211`, the test summary and the live-check results. Push only on his yes.
+- [ ] **Step 5: Ask Dax** for approval to push `dev/211-breaker-box-mod-mod` and open the PR. Title: `feat(breaker-box-mod): /mods pane to switch mods per scope`. The body has `Closes #211`, the test summary and the live-check results. Push only on his yes.

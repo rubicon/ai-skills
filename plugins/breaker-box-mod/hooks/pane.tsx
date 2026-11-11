@@ -14,8 +14,8 @@ const SCOPES: { scope: Scope; label: string }[] = [
 ]
 const SOURCES: Source[] = ['user', 'project', 'local', 'flag', 'policy']
 
-export const errors = atom({ plugin: 'switchboard', key: 'errors' } as const, {} as Record<string, string>, {
-  shape: 'switchboard-1',
+export const errors = atom({ plugin: 'breaker-box-mod', key: 'errors' } as const, {} as Record<string, string>, {
+  shape: 'breaker-box-mod-1',
 })
 
 // One press at a time, for every mod: two writes to one settings file would read the same text and the later would drop the earlier. `holder` is the mod being pressed (its dialog open or its write in flight); `refused` are the ids pressed meanwhile, shown as busy.
@@ -46,7 +46,7 @@ export async function press($: any, id: string, scope: Scope): Promise<void> {
     const current = scopeValue((await $.settings.read({ source: scope }))?.enabledPlugins?.[id])
     const next = nextValue(current)
     if (scope === 'project') {
-      const answer = await $.ui.ask(ASK, { header: 'Switchboard', options: ['Write', 'Cancel'] })
+      const answer = await $.ui.ask(ASK, { header: 'Breaker Box', options: ['Write', 'Cancel'] })
       if (answer !== 'Write') return
     }
     const value = next === 'on' ? true : next === 'off' ? false : undefined
