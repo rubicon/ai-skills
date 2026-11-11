@@ -1,0 +1,123 @@
+import { expect, test } from 'claude-code/testing'
+import { buildInventory, isModHooks, loadInventory, parseRegistry } from '../hooks/inventory'
+import type { Layers } from '../hooks/scopes'
+
+const empty = (): Layers => ({ user: {}, project: {}, local: {}, flag: {}, policy: {} })
+const MOD = '{"modules":["./register.tsx"]}'
+
+test('modules found is a mod', async () => {
+  expect(buildInventory([{ id: 'a@m', hooksJson: MOD }], empty(), 'switchboard')).toEqual([
+    { id: 'a@m', name: 'a', kind: 'mod' },
+  ])
+})
+
+test('no modules key is not a mod', async () => {
+  expect(isModHooks('{"hooks":{}}')).toBe(false)
+  expect(isModHooks('{"modules":[]}')).toBe(false)
+  expect(isModHooks('{nope')).toBe(false)
+  expect(buildInventory([{ id: 'a@m', hooksJson: '{"hooks":{}}' }], empty(), 'switchboard')).toEqual([])
+})
+
+test('missing hooks.json is skipped', async () => {
+  expect(isModHooks(null)).toBe(false)
+  expect(buildInventory([{ id: 'a@m', hooksJson: null }], empty(), 'switchboard')).toEqual([])
+})
+
+test('builtin from any layer', async () => {
+  const layers = { ...empty(), project: { 'x@builtin': true } }
+  expect(buildInventory([], layers, 'switchboard')).toEqual([{ id: 'x@builtin', name: 'x', kind: 'builtin' }])
+})
+
+test('settings-only non-builtin id is not listed', async () => {
+  const layers = { ...empty(), user: { 'ghost@m': true } }
+  expect(buildInventory([], layers, 'switchboard')).toEqual([])
+})
+
+test('self marked and placed last', async () => {
+  const rows = buildInventory(
+    [{ id: 'switchboard@anything', hooksJson: MOD }, { id: 'a@m', hooksJson: MOD }],
+    empty(),
+    'switchboard',
+  )
+  expect(rows).toEqual([
+    { id: 'a@m', name: 'a', kind: 'mod' },
+    { id: 'switchboard@anything', name: 'switchboard', kind: 'self' },
+  ])
+})
+
+test('duplicate install entries give one row', async () => {
+  const text = JSON.stringify({
+    version: 2,
+    plugins: {
+      'a@m': [
+        { scope: 'user', installPath: '/home/user/.claude/plugins/cache/m/a/1' },
+        { scope: 'project', installPath: '/home/user/.claude/plugins/cache/m/a/2' },
+      ],
+    },
+  })
+  expect(parseRegistry(text)).toEqual([{ id: 'a@m', installPath: '/home/user/.claude/plugins/cache/m/a/1' }])
+  expect(
+    buildInventory(
+      [{ id: 'a@m', hooksJson: MOD }, { id: 'a@m', hooksJson: MOD }],
+      empty(),
+      'switchboard',
+    ),
+  ).toHaveLength(1)
+})
+
+test('unreadable registry', async () => {
+  expect(() => parseRegistry('{}')).toThrow('installed_plugins.json could not be read')
+})
+
+test('order', async () => {
+  const layers = { ...empty(), user: { 'c@builtin': true } }
+  const rows = buildInventory(
+    [
+      { id: 'switchboard@m', hooksJson: MOD },
+      { id: 'b@m', hooksJson: MOD },
+      { id: 'a@m', hooksJson: MOD },
+    ],
+    layers,
+    'switchboard',
+  )
+  expect(rows.map(r => r.name)).toEqual(['a', 'b', 'c', 'switchboard'])
+})
+
+const fakeEngine = (files: Record<string, string>) => ({
+  plugin: { name: 'switchboard' },
+  env: { get: async (name: string) => (name === 'HOME' ? '/home/user' : undefined) },
+  fs: {
+    exists: async (path: string) => path in files,
+    read: async (path: string) => {
+      if (!(path in files)) throw new Error('failed: ENOENT')
+      return files[path]
+    },
+  },
+  settings: { read: async ({ source }: { source: string }) => (source === 'user' ? { enabledPlugins: { 'c@builtin': true } } : {}) },
+})
+
+test('loadInventory reads registry, hooks.json files and layers', async () => {
+  const files = {
+    '/home/user/.claude/plugins/installed_plugins.json': JSON.stringify({
+      plugins: {
+        'a@m': [{ installPath: '/p/a' }],
+        'cmd@m': [{ installPath: '/p/cmd' }],
+        'none@m': [{ installPath: '/p/none' }],
+      },
+    }),
+    '/p/a/hooks/hooks.json': MOD,
+    '/p/cmd/hooks/hooks.json': '{"hooks":{}}',
+  }
+  const result = await loadInventory(fakeEngine(files))
+  expect(result).toEqual({
+    rows: [
+      { id: 'a@m', name: 'a', kind: 'mod' },
+      { id: 'c@builtin', name: 'c', kind: 'builtin' },
+    ],
+  })
+})
+
+test('loadInventory reports an unreadable registry', async () => {
+  const files = { '/home/user/.claude/plugins/installed_plugins.json': '{}' }
+  expect(await loadInventory(fakeEngine(files))).toEqual({ error: 'installed_plugins.json could not be read' })
+})
