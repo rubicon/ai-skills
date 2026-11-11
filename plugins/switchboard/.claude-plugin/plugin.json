@@ -1,0 +1,11 @@
+{
+  "name": "switchboard",
+  "version": "0.1.0",
+  "description": "A /mods pane that turns each installed mod on or off at user, project and local scope.",
+  "author": {
+    "name": "Dax Davis"
+  },
+  "homepage": "https://github.com/rubicon/ai-skills",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
