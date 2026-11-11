@@ -41,8 +41,8 @@ export async function press($: any, id: string, scope: Scope): Promise<void> {
     return
   }
   holder = id
-  $.ui.invalidate('ui.render')
   try {
+    $.ui.invalidate('ui.render')
     const current = scopeValue((await $.settings.read({ source: scope }))?.enabledPlugins?.[id])
     const next = nextValue(current)
     if (scope === 'project') {
