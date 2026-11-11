@@ -1,5 +1,5 @@
 declare module 'claude-code' {
   interface PluginState {
-    switchboard: { pending: string[] }
+    switchboard: { pending: Shaped<string[]> }
   }
 }
