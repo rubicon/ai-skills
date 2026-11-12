@@ -34,6 +34,7 @@ async function setError($: any, id: string, message: string | undefined): Promis
   })
 }
 
+// A press is a hook with a 10 s budget: the verify's sleeps count against it, and in Desktop so did the open dialog. The press only takes the guard and hands the work to a timer, which runs with no budget.
 export async function press($: any, id: string, scope: Scope): Promise<void> {
   if (holder !== undefined) {
     refused.add(id)
@@ -41,6 +42,15 @@ export async function press($: any, id: string, scope: Scope): Promise<void> {
     return
   }
   holder = id
+  try {
+    $.clock.after(0, () => run($, id, scope))
+  } catch (error) {
+    holder = undefined
+    throw error
+  }
+}
+
+async function run($: any, id: string, scope: Scope): Promise<void> {
   try {
     $.ui.invalidate('ui.render')
     const current = scopeValue((await $.settings.read({ source: scope }))?.enabledPlugins?.[id])
@@ -67,7 +77,11 @@ export async function press($: any, id: string, scope: Scope): Promise<void> {
   } finally {
     holder = undefined
     refused.clear()
-    $.ui.invalidate('ui.render')
+    try {
+      $.ui.invalidate('ui.render')
+    } catch {
+      // nothing waits on the timer's work, so a throw here would go unhandled
+    }
   }
 }
 

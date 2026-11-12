@@ -185,6 +185,7 @@ test('local press writes the expected text', async ($, on) => {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Button', key: 'alpha-band@m:local' })).toBeDefined()
     await ui.press({ key: 'alpha-band@m:local' })
+    await world.clock.settle()
     expect(world.writes).toEqual([
       { path: PATHS.local, text: '{\n  "model": "x",\n  "enabledPlugins": {\n    "alpha-band@m": true\n  }\n}\n' },
     ])
@@ -196,6 +197,7 @@ test('local press creates a missing file', async ($, on) => {
   const world = stage(on)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'alpha-band@m:local' })
+  await world.clock.settle()
   expect(world.writes).toEqual([
     { path: PATHS.local, text: '{\n  "enabledPlugins": {\n    "alpha-band@m": true\n  }\n}\n' },
   ])
@@ -207,6 +209,7 @@ test('project press asks first; Cancel writes nothing', async ($, on) => {
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
     await ui.press({ key: 'alpha-band@m:project' })
+    await world.clock.settle()
     expect(world.asks.length).toBeGreaterThan(0)
     expect(world.asks[world.asks.length - 1]).toContain(ASK)
     expect(world.asks[world.asks.length - 1]).toContain('Breaker Box')
@@ -219,6 +222,7 @@ test('project press, Write, writes the project file', async ($, on) => {
   const world = stage(on, { answer: 'Write' })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: 'alpha-band@m:project' })
+  await world.clock.settle()
   expect(world.asks.length).toBe(1)
   expect(world.writes).toEqual([
     { path: PATHS.project, text: '{\n  "enabledPlugins": {\n    "alpha-band@m": true\n  }\n}\n' },
@@ -244,6 +248,7 @@ test('second press while busy writes nothing', async ($, on) => {
   const first = ui.press({ key: 'alpha-band@m:local' })
   const second = ui.press({ key: 'alpha-band@m:local' })
   await Promise.all([first, second])
+  await world.clock.settle()
   expect(world.writes.length).toBe(1)
   await ui.unmount()
 })
@@ -276,6 +281,7 @@ test('second project press while the dialog is open asks once', async ($, on) =>
   expect(await row(ui, 'beta-guard@m')).toContain('busy')
   release()
   await Promise.all([first, second])
+  await world.clock.settle()
   expect(world.writes.length).toBe(1)
   expect(world.writes[0].text).toContain('alpha-band@m')
   expect(await row(ui, 'beta-guard@m')).not.toContain('busy')
@@ -300,6 +306,7 @@ test('a write that rejects shows on the row', async ($, on) => {
   world.files.set(PATHS.local, '{nope')
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'alpha-band@m:local' })
+  await world.clock.settle()
   expect(await row(ui, 'alpha-band@m')).toContain('invalid JSON')
   expect(world.writes).toEqual([])
   expect(world.reloads).toBe(0)
@@ -311,6 +318,7 @@ test('pending marker shows after a refused reload', async ($, on) => {
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
     await ui.press({ key: 'alpha-band@m:local' })
+    await world.clock.settle()
     expect(world.reloads).toBeGreaterThan(0)
     expect(await row(ui, 'alpha-band@m')).toContain('takes effect next session')
     await ui.unmount()
@@ -318,9 +326,10 @@ test('pending marker shows after a refused reload', async ($, on) => {
 })
 
 test('a Reloaded reply leaves no marker', async ($, on) => {
-  stage(on, { reloadReply: 'Reloaded: 3 plugins · 2 skills' })
+  const world = stage(on, { reloadReply: 'Reloaded: 3 plugins · 2 skills' })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'alpha-band@m:local' })
+  await world.clock.settle()
   expect(await row(ui, 'alpha-band@m')).not.toContain('takes effect next session')
   await ui.unmount()
 })
@@ -398,6 +407,7 @@ test('the project file and the header come from the session root, not the cwd', 
   expect(text).toContain('project: app')
   expect(text).not.toContain('project: sub')
   await ui.press({ key: 'alpha-band@m:project' })
+  await world.clock.settle()
   expect(world.writes.map(w => w.path)).toEqual([`${ROOT}/.claude/settings.json`])
   await ui.unmount()
 })
@@ -406,6 +416,7 @@ test('the local file is at the git top-level when git answers', async ($, on) =>
   const world = stage(on, { top: '/work' })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'alpha-band@m:local' })
+  await world.clock.settle()
   expect(world.writes.map(w => w.path)).toEqual(['/work/.claude/settings.local.json'])
   expect(world.gitCalls).toEqual([{ argv: ['git', 'rev-parse', '--show-toplevel'], init: { cwd: ROOT } }])
   await ui.unmount()
