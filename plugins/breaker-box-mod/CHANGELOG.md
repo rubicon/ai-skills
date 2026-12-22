@@ -5,6 +5,13 @@ All notable changes to this plugin are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use [Semantic Versioning](https://semver.org/).
 
+## [0.2.0](https://github.com/rubicon/ai-skills/compare/breaker-box-mod-v0.1.0...breaker-box-mod-v0.2.0) (2026-12-22)
+
+
+### Features
+
+* **breaker-box-mod:** /mods pane to switch mods per scope ([#219](https://github.com/rubicon/ai-skills/issues/219)) ([531f987](https://github.com/rubicon/ai-skills/commit/531f987f76b0a8ea7278cc3139e47d194c4cc640))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added
