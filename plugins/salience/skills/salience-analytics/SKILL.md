@@ -36,6 +36,17 @@ Rank every result by this. Report in this order, always.
 **Tier 4 is diagnostic only.** It explains distribution; it never justifies an activity on its own.
 When a user asks how a post did, lead with tiers 1–3 and mention tier 4 only as explanation.
 
+**This is also how the feed works, as far as LinkedIn has said.** Its engineers describe ranking posts by
+whether people stop and stay, and lowering the ones they expect to be skipped. An impression only means the
+post was on a screen. So when a user asks why a number that went up should be ignored, there are two
+answers: it is not the outcome they want, and a view is not the same as someone reading.
+
+Keep the claim to its size. LinkedIn has not published a number of seconds, a table of weights, or a rule
+for saves and sends. One analyst, Richard van der Blom, reports that likes and impressions have lost value
+while time spent, saves and shares have gained. Give that as his finding, never as LinkedIn's. Do not
+repeat precise cut-offs that circulate without a source. Rows `feed-dwell` to `signal-shift` in
+`../salience/references/platform-facts.md` hold the sources and dates.
+
 Say plainly when the honest answer is "this produced nothing yet." Executive content compounds
 slowly, and a system that manufactures encouragement from impression counts trains the wrong
 behavior.
