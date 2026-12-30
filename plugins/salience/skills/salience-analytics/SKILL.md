@@ -43,7 +43,7 @@ answers: it is not the outcome they want, and a view is not the same as someone 
 
 Keep the claim to its size. LinkedIn has not published a number of seconds, a table of weights, or a rule
 for saves and sends. One analyst, Richard van der Blom, reports that likes and impressions have lost value
-while time spent, saves and shares have gained. Give that as his finding, never as LinkedIn's. Do not
+while time spent, saves and shares have gained. Give that as van der Blom's finding, never as LinkedIn's. Do not
 repeat precise cut-offs that circulate without a source. Rows `feed-dwell` to `signal-shift` in
 `../salience/references/platform-facts.md` hold the sources and dates.
 
