@@ -32,7 +32,8 @@ Do not report these. A list padded with them hides the real ones.
 
 - "We" on the page and "I" on the profile
 - A longer career history on the profile
-- Fewer services on the profile than on the page, when nothing conflicts
+- A service the profile does not name, when the experience on it plainly supports the service. With no
+  supporting experience, it is the Services row above
 - A more personal tone on the profile
 
 If nothing real disagrees, say the two agree and stop.

@@ -184,7 +184,8 @@ People who are not the user have not consented to being recorded.
 
 ### Company page admin views
 
-Before reading a company page, the user names it and confirms they run it. Admin screens can expose company
+Before auditing a company page as the user's own, the user names it and confirms they run it. Reading another
+company's public page is research and does not need this. Admin screens can expose company
 finances, employee data, lead lists and unpublished posts. Check every intermediate table, log and summary
 for these before it is shown, leave them out, and never store them.
 
