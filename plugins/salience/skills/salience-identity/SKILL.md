@@ -98,6 +98,9 @@ From the import, extract and show back for confirmation. Never accept your own p
 Show contradictions immediately. A resume and a LinkedIn export disagreeing about a date is the
 single most common finding and the most valuable one.
 
+**Stop there and wait for the answer. Write no role or fact to `identity.yaml` until the user has confirmed
+it.** A resume can be the source of a fact, but only the user can say it was read correctly.
+
 ### Step 3 — Fill the gaps that matter
 
 Ask only about gaps that would change published copy. Ordered by leverage:
@@ -177,6 +180,9 @@ Support all five, plainly, on request:
 | "Forget that" | Remove the entry. Confirm what was removed. If it appears in `used_in` surfaces, say so — removing a fact does not unpublish copy. |
 | "Export my data" | `scripts/salience-store.sh export` — a portable, readable archive of everything stored. |
 | "Reset what you've learned about my preferences" | Clear learned preferences and voice corrections while preserving verified career facts. These are different things and must be separately resettable. |
+
+Answer "what do you know about me" by also offering all four of the others: correct, remove, export and
+reset.
 
 Always distinguish, when asked, between **facts about the user** and **inferences Salience drew.**
 A user is entitled to know which is which without reading YAML.
