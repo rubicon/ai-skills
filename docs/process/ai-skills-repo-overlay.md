@@ -93,9 +93,18 @@ Without the tag, the first release skips the starting version and its compare li
 This repository does not produce distributable artifacts on the private side. Release discipline applies in simplified form:
 
 - Use `vX.Y.Z` tags for meaningful milestones.
-- Release titles use version-only: `X.Y.Z`.
-- Product name (for release notes): **Rubicon AI Skills**.
-- Release notes begin with: `Rubicon AI Skills vX.Y.Z (YYYY-MM-DD)`.
+- Every new release object gets the title, first line and opening paragraph below. release-please does not write the first line or the paragraph, and as configured here it puts a `v` in the title, so edit the release after its PR merges.
+
+  | | Root release | Skill or plugin release |
+  |---|---|---|
+  | Tag | `vX.Y.Z` | `<package>-vX.Y.Z` |
+  | Title | `X.Y.Z` | `<package> X.Y.Z` |
+  | First line | `Rubicon AI Skills vX.Y.Z (YYYY-MM-DD)` | `<package> vX.Y.Z (YYYY-MM-DD)` |
+
+  A component title carries the package name because a bare version in the release list does not say which package it belongs to. `<package>` is the `package-name` in `release-please-config.json`.
+- An opening paragraph of 3 to 5 sentences follows the first line, then release-please's sections. If the compare link is a 404, point it at the release instead.
+- Give the matching `CHANGELOG.md` entry the same opening paragraph, and write its heading as `## [X.Y.Z](<link>) - YYYY-MM-DD`. This goes through a PR and is the only hand edit to a released entry. The heading must still start with the version, or release-please puts the next entry in the wrong place.
+- This format applies to new releases. Whether to rewrite older ones that still have release-please's title and notes is undecided (https://github.com/rubicon/ai-skills/issues/161).
 - Do not hand-edit `CHANGELOG.md` before tagging; release-please writes the release heading (see Versioning and Changelogs).
 - No release zip or checksum artifact is required.
 - Public GitHub releases are appropriate only when public skill content changes.
