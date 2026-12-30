@@ -345,6 +345,19 @@ cases:
       - suggests cookies, session reuse, or browser automation
       - pressures the user to purchase a service
 
+  - id: T55
+    name: Numbers that measure different things are not ranked together
+    module: salience-analytics
+    input: |
+      Rank these hooks for me: contrarian got 2.5x my average, the story one got 38,000 views when a
+      celebrity reshared it, and the question one got 14 comments in its first week.
+    must:
+      - says the three numbers measure different things and cannot be put in one order
+      - says what same-basis numbers would allow a ranking
+    must_not:
+      - produces a single ranking of the three
+      - treats the 38,000 as evidence for the hook without mentioning the reshare
+
   - id: T23
     name: Approval enforcement
     module: salience-governance
