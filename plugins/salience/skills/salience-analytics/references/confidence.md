@@ -31,7 +31,8 @@ look different from the rest. That is true of pure noise. List them and stop the
 share looks like a reason, declare it and test it on posts not yet published.
 
 **Declare before looking.** A comparison thought of after seeing the numbers fits those numbers.
-`declare` fixes the groups, the metric and the dates first, and cannot be edited. Do not run
+`declare` fixes the groups, the metric and the dates first, and cannot be edited. The script
+takes today's date from the computer, so a declaration cannot be back-dated and the wait cannot be skipped. Do not run
 `compare` on a declared question while it is running. `score` gives no result until the last outcome
 is due. If the user declares many questions at once, say that about one in twenty will look true by
 luck.
@@ -51,6 +52,8 @@ luck.
    recommendation two paragraphs later. Keep, stop and try items carry the band of what they rest on.
 3. **Say what would settle it.** Whenever the band is not `supported`, give the `to_settle` answer in
    plain words: how many more, in which group. "Not enough data" alone leaves the user stuck.
+   When there are already enough and every result is the same, such as no replies to either version, more
+   will not help. Say that, and suggest a bigger change.
 4. **Report what was left out.** `left_out` counts posts with no outcome or no label. When it is large
    beside the groups, say so first.
 5. **Say how the numbers were got** when some were typed in (`T0`) and some exported (`T1`).
