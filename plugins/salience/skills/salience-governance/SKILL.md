@@ -108,7 +108,8 @@ as a side effect of publishing it — the user approved a publish and got a reac
 agreed to.
 
 **Every effect of the call goes on the card, not just the one the action is named after.** Where
-the integration's behavior is not known with certainty, say that plainly rather than presenting a
+the integration's behavior is not known with certainty (see `auto-like` in
+`../salience/references/platform-facts.md`), say that plainly rather than presenting a
 clean card that implies more knowledge than there is:
 
 > This publishes the post. This integration may also auto-like it — I cannot confirm from here

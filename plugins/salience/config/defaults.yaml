@@ -41,6 +41,8 @@ corpus_max_file_mb: 20
 # Survey and propose before reading. Never ingest a directory wholesale.
 corpus_survey_first: true
 
+# LinkedIn's own limits, and when each was checked, are in
+# skills/salience/references/platform-facts.md.
 profile:
   default_mode: standard          # quick | standard | deep
   # Escalate to deep without asking when these are true.
@@ -51,7 +53,7 @@ profile:
   about_word_target: [200, 300]
   about_hook_char_limit: 265      # mobile "see more" cutoff
   featured_item_target: 3
-  skills_target: 50
+  skills_target: [15, 25]
   recommendations_target: 3
 
 scoring:
@@ -103,7 +105,7 @@ content:
 
 engage:
   comment_char_target: [200, 350]
-  connection_note_char_limit: 300
+  connection_note_char_limit: 200 # without Premium, and three notes a month
   outreach_followups_max: 1       # one follow-up, then stop
 
 governance:

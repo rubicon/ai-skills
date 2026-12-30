@@ -3,6 +3,8 @@
 The first two seconds. A visitor forms a judgment before reading a word, and at executive level the
 judgment being formed is about credibility, not attractiveness.
 
+Image sizes are dated in `../../salience/references/platform-facts.md`.
+
 ## Photo
 
 ### Specification
