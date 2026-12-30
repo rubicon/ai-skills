@@ -4,8 +4,8 @@
 search result, comment, connection request, and notification. It is also the only field most people
 ever see.
 
-Use close to all 220 characters. A 60-character headline forfeits index surface and reads as an
-unfinished profile.
+Use close to all 220 characters. A 60-character headline leaves out words people search for and
+reads as an unfinished profile. How much the headline counts in search is not published.
 
 Platform limits and settings here are dated in `../../salience/references/platform-facts.md`.
 
@@ -15,8 +15,8 @@ Platform limits and settings here are dated in `../../salience/references/platfo
 [What you do] | [Who you help, specifically] | [The result, with proof where it exists]
 ```
 
-Each segment does one job. Lead with value, not title — the title is already rendered directly
-above the headline, so repeating it wastes the most valuable characters on the profile.
+Each segment does one job. Lead with value, not title — the title is already in
+Experience, so repeating it wastes the most valuable characters on the profile.
 
 ## Three strategic variants
 
@@ -102,12 +102,12 @@ Ask which the user wants. Do not silently optimize for one.
 | Pattern | Why it fails |
 |---|---|
 | "Open to Work" in the headline | Broadcasts availability to clients and boards; belongs in the setting, which can be limited to recruiters |
-| A bare title | The title is already displayed above; this wastes the field entirely |
+| A bare title | The title is already in Experience; this wastes the field entirely |
 | Every title ever held, pipe-separated | Reads as unfocused; dilutes every keyword |
 | "Passionate", "driven", "results-oriented" | Zero signal, consumes characters, appears on millions of profiles |
 | "20+ years of experience" | Nobody searches it, and at executive level it can invite age filtering without adding information |
 | Emoji chains | Read as low-effort to the exact audience being targeted |
-| ALL CAPS | Reads as shouting; no index benefit |
+| ALL CAPS | Reads as shouting |
 
 ## Executive note
 

@@ -16,6 +16,11 @@ CLAIMS = re.compile(r"220[ -]char|2,600|1584|400×400|1200[×x]627|210 char|26[0
                     r"|first comment|auto-likes?", re.I)
 
 
+# Claims no LinkedIn page supports. They were stated as fact and must not come back.
+RETIRED = re.compile(r"hard filter|index surface|no index benefit|most of the traffic|title is already "
+                     r"(rendered|displayed)|new exports carry names and dates", re.I)
+
+
 def read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()
@@ -61,6 +66,12 @@ class PlatformFacts(unittest.TestCase):
                     if CLAIMS.search(text) and "platform-facts.md" not in text:
                         missing.append(os.path.relpath(path, PLUGIN))
         self.assertEqual(missing, [], "these state how LinkedIn works but do not point to platform-facts.md")
+
+    def test_unsupported_claims_stay_out(self):
+        for path in glob.glob(os.path.join(PLUGIN, "**", "*.md"), recursive=True):
+            if os.path.basename(path) != "CHANGELOG.md":
+                with self.subTest(os.path.relpath(path, PLUGIN)):
+                    self.assertIsNone(RETIRED.search(" ".join(read(path).split())))
 
     def test_pointers_resolve(self):
         for path in glob.glob(os.path.join(PLUGIN, "**", "*.md"), recursive=True):
