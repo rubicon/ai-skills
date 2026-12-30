@@ -281,6 +281,12 @@ class WhatIsLeftOut(ScoreCase):
         self.formats([0, 0, 0, 0], [5, 6, 7, 8])
         self.assertEqual(self.compare()["groups"]["long"], {"n": 4, "mean": 0, "median": 0, "age_days": [7, 7]})
 
+    def test_a_number_counts_from_the_day_it_was_true(self):
+        posts = [self.post(0, 5, format="long"), self.post(1, 5, format="carousel")]
+        posts[0]["outcomes"]["d7"]["observed_on"] = {"impressions": day(10)}
+        self.save("content-log.json", posts)
+        self.assertEqual(self.compare()["groups"]["long"]["age_days"], [10, 10])
+
     def test_a_group_is_not_compared_with_itself(self):
         self.assertIn("different", self.fails("compare", "posts", "--metric", "impressions", "--window", "d7",
                                               "--by", "format", "--groups", "long", "long",
@@ -376,6 +382,15 @@ class DeclaredTests(ScoreCase):
         out = self.settled()
         self.assertEqual(out["kind"], "exploratory")
         self.assertIn("label", out["exploratory_because"][0])
+
+    def test_a_label_is_checked_against_the_day_its_number_was_true(self):
+        self.score(*self.declare(), on=day(0))
+        posts = [self.post(2 * i + g, 900 * g + i, format=name, labelled=day(2 * i + g + 8))
+                 for i in range(26) for g, name in enumerate(("long", "carousel"))]
+        for post in posts:
+            post["outcomes"]["d7"]["observed_on"] = {"impressions": day(int(post["id"][5:]) + 9)}
+        self.save("content-log.json", posts)
+        self.assertEqual(self.settled()["kind"], "declared")
 
     def test_a_declaration_cannot_be_changed(self):
         self.score(*self.declare(), on=day(0))

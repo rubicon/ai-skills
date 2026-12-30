@@ -49,8 +49,9 @@ def readings(metric, window):
         if reading is None or metric not in reading["tier4"]:
             missing += 1
             continue
-        age = (store.parse_date(reading["observed"]) - store.parse_date(post["date"])).days
-        found.append({"post": post, "value": reading["tier4"][metric], "age": age, "reading": reading})
+        seen = store.day_of(reading, metric)
+        age = (store.parse_date(seen) - store.parse_date(post["date"])).days
+        found.append({"post": post, "value": reading["tier4"][metric], "age": age, "seen": seen, "reading": reading})
     return found, missing
 
 
@@ -129,7 +130,7 @@ def doubts(spec, groups, declared):
     items = [i for g in groups.values() for i in g]
     if any((i["post"]["date"] if "post" in i else i["date"]) < declared for i in items):
         out.append(f"some results are from before it was declared on {declared}")
-    if spec["what"] == "posts" and any(i["post"]["labelled_on"] > i["reading"]["observed"] for i in items):
+    if spec["what"] == "posts" and any(i["post"]["labelled_on"] > i["seen"] for i in items):
         out.append(f"some {spec['by']} labels were added after the numbers were in")
     return out
 
