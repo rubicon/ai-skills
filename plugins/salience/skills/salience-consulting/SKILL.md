@@ -104,7 +104,8 @@ The standard: it should be worth receiving even if it goes nowhere.
 - **Be explicit about why them, and why now.**
 - **Make the ask small and easy to decline.** A conversation, not an engagement.
 - **One follow-up, then stop.** Sequences of four and five messages are for products, not
-  executives. The second message is the last one.
+  executives. The second message is the last one. Plan it with the first: say when it goes and what new
+  thing it brings.
 
 Every message requires approval before sending. No exceptions, and no batch approval — see
 `salience-governance`.
