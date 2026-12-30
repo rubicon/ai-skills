@@ -1,7 +1,6 @@
 # Designing an Experiment
 
-**Test angles, not wording.** An experiment is worth running only if the versions are different bets about
-why the reader would care. Two rewordings of one claim cannot teach anything, however many people see them.
+The angles to choose from, on one topic:
 
 | Angle | The bet | On one topic, a tool consolidation |
 |---|---|---|
@@ -17,8 +16,20 @@ why the reader would care. Two rewordings of one claim cannot teach anything, ho
 3. **Change the angle and hold the rest:** format, length, day, audience. Otherwise the result has two
    explanations.
 4. **Write down the bet first,** including what result would change what the user does next. If no result
-   would, do not run it.
+   would, do not run it. `salience-score.py declare` is how it is written down: it fixes the groups, the
+   metric and the dates before any result exists.
 5. **Every angle must be true.** The facts come from the ledger. An angle chooses which true thing leads.
+
+## Recording it so it can be scored
+
+| Where | How the angle is recorded | Then |
+|---|---|---|
+| **Outreach** | Each message is one measurement in the experiment, with the angle as its group | `declare ID --hypothesis "…" experiment --surface outreach --metric reply --groups outcome proof --to DATE` |
+| **Posts** | The angle goes in the post's hook label when it is recorded: `salience-log.py add … --hook outcome` | `declare ID --hypothesis "…" posts --by hook_type --groups outcome proof --metric comments --window d7 --from DATE --to DATE` |
+
+A post has one hook label, so during a test it holds the angle and nothing else. Label it the day it is
+published. A label added after the numbers are in does not count. Posts are slow: most people will not
+publish enough in a year to settle one. Say so before starting, and offer outreach when the question fits it.
 
 A clear difference between two angles still needs enough posts to trust. A well-sized test of two
 near-identical versions is still noise.
