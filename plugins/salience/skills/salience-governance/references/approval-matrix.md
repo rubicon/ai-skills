@@ -84,12 +84,18 @@ Ready to change - budget
 Campaign   Product walkthrough, US
 From       $100 a day
 To         $150 a day
+Starts     1 September
 Adds       about $1,550 in a 31-day month
            One day can cost up to twice the daily budget. LinkedIn evens it out over the week
-Undo if    the next 20 qualified leads cost more than $1,200 each
+Look again 31 October, after 60 days and about $9,000
+Undo if    there are fewer than 5 new qualified leads by then. At today's $857 each, about 10 are expected
 
 Reply "change" to approve this one.
 ```
+
+The undo rule must be one the look-again date can answer. Set it where chance alone would seldom reach it:
+in this example, about 1 time in 50 if the cost has not changed. It catches a large rise, not a small one:
+about 7 times in 10 if the cost triples.
 
 One card per change. "Do all of those" is answered with separate cards. Salience never enters payment details
 or raises an account's spending limit.
