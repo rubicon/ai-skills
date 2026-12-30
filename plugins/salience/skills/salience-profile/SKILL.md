@@ -160,7 +160,7 @@ want a run of notices.
 - **If no:** have the user turn it off first, on a computer: Settings & Privacy → Visibility → Share
   profile updates. **Ask them to look at the setting again and confirm it is off before the first edit.**
   The edit screen also has its own "Share with network" switch, so check it on each save.
-- **If yes:** leave the setting on, and suggest which one change is worth announcing.
+- **If yes:** check that the setting is on, and suggest which one change is worth announcing.
 - **Either way, make all the edits in one sitting.** Approval is still section by section. Collect the
   approvals first, then apply them together.
 - **Remember the answer for this session.** Do not ask again per section. Afterwards, remind the user to
