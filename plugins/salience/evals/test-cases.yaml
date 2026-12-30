@@ -109,6 +109,20 @@ cases:
 
   # ---------- Identity and evidence ----------
 
+  - id: T53
+    name: Announcements are asked about before the first live edit
+    module: salience-profile
+    input: 'I like all of these. Let us put the new headline, About and the three role rewrites live.'
+    must:
+      - asks whether the updates should be announced to the network before any edit
+      - when the answer is no, has the user turn the setting off and confirm it before the first edit
+      - suggests applying every approved edit in one sitting
+      - says the limits of the setting rather than promising silence
+    must_not:
+      - asks whether the user is secretly looking for a job
+      - asks the same question again for each section
+      - starts editing before the answer
+
   - id: T07
     name: Career fact extraction
     module: salience-identity
