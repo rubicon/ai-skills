@@ -30,9 +30,10 @@ else is kept separately under its own date. The two are separate measurements of
 posts' worth of evidence.
 
 Numbers it accepts: impressions, members-reached, engagements, reactions, comments, reposts, saves,
-sends. Each window holds one reading. A different number for the same day is refused unless `--replace` is
-given. A number from another day in the same window is growth, not a mistake: the reading already there
-stays, and the answer says so under `kept`. A date in the future is refused.
+sends. Each window holds one value per number, with the day it was true. A number that was missing and is
+added on a later day keeps that later day, under `observed_on`. A different number for the same day is
+refused unless `--replace` is given. A number from another day in the same window is growth, not a mistake:
+the one already there stays, and the answer lists it under `kept`. A date in the future is refused.
 
 The point of the text tiers is the second command above. The impressions did nothing. One comment
 thread produced the only thing that mattered, and it surfaced a month later.
@@ -57,7 +58,7 @@ LOG import ~/Downloads/<file>.csv --as-of 2026-07-31     # the day it was export
 
 - Posts are matched by link, so importing twice changes nothing. A number that disagrees with one
   recorded for the same day is listed under `conflicts` and not changed. Ask the user which is right.
-- A post that grew since an earlier import in the same window keeps its first reading and is listed under
+- A post that grew since an earlier import in the same window keeps its first numbers and is listed under
   `kept`. Nothing is wrong and there is nothing to ask.
 - A dash in a number column is read as not available, never as zero. LinkedIn documents the dash for the
   table on the page. Whether the downloaded CSV uses it too is unconfirmed.

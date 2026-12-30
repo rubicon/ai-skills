@@ -185,10 +185,47 @@ class Outcomes(StoreCase):
     def test_growth_inside_a_window_keeps_the_first_reading_and_the_rest_of_the_report(self):
         self.outcome("2026-03-08", "--impressions", "100")
         out = self.outcome("2026-03-11", "--impressions", "140", "--tier1", "An interview")
-        self.assertEqual(out["kept"], {"observed": "2026-03-08", "metrics": ["impressions"]})
+        self.assertEqual(out["kept"], {"impressions": "2026-03-08"})
         d7 = self.posts()[0]["outcomes"]["d7"]
         self.assertEqual((d7["observed"], d7["tier4"], d7["tier1"]),
                          ("2026-03-08", {"impressions": 100}, ["An interview"]))
+
+    def test_a_number_added_on_a_later_day_keeps_its_own_day(self):
+        self.outcome("2026-03-08", "--impressions", "100")
+        self.outcome("2026-03-11", "--comments", "9")
+        d7 = self.posts()[0]["outcomes"]["d7"]
+        self.assertEqual((d7["observed"], d7["tier4"]), ("2026-03-08", {"impressions": 100, "comments": 9}))
+        self.assertEqual(d7["observed_on"], {"comments": "2026-03-11"})
+
+    def test_a_conflict_is_judged_by_the_day_of_the_number_itself(self):
+        self.outcome("2026-03-08", "--impressions", "100")
+        self.outcome("2026-03-11", "--comments", "9")
+        self.assertIn("comments is 9", self.fails("outcome", self.id, "--observed", "2026-03-11", "--comments", "4"))
+        self.assertEqual(self.outcome("2026-03-08", "--comments", "4")["kept"], {"comments": "2026-03-11"})
+
+    def test_a_number_seen_again_unchanged_keeps_its_first_day(self):
+        self.outcome("2026-03-08", "--impressions", "100")
+        self.outcome("2026-03-11", "--impressions", "100")
+        self.assertNotIn("observed_on", self.posts()[0]["outcomes"]["d7"])
+
+    def test_replacing_one_number_moves_only_its_own_day(self):
+        self.outcome("2026-03-08", "--impressions", "100", "--comments", "9")
+        self.outcome("2026-03-11", "--comments", "12", "--replace")
+        d7 = self.posts()[0]["outcomes"]["d7"]
+        self.assertEqual((d7["observed"], d7["observed_on"]), ("2026-03-08", {"comments": "2026-03-11"}))
+
+    def test_replacing_every_number_moves_the_whole_outcome(self):
+        self.outcome("2026-03-08", "--impressions", "100", "--comments", "9")
+        self.outcome("2026-03-11", "--impressions", "140", "--comments", "12", "--replace")
+        d7 = self.posts()[0]["outcomes"]["d7"]
+        self.assertEqual(d7["observed"], "2026-03-11")
+        self.assertNotIn("observed_on", d7)
+
+    def test_a_correction_for_the_first_day_clears_the_later_one(self):
+        self.outcome("2026-03-08", "--impressions", "100")
+        self.outcome("2026-03-11", "--comments", "9")
+        self.outcome("2026-03-08", "--comments", "7", "--replace")
+        self.assertNotIn("observed_on", self.posts()[0]["outcomes"]["d7"])
 
     def test_none_does_not_erase_a_recorded_outcome(self):
         self.outcome("2026-03-09", "--tier1", "An interview")
@@ -334,8 +371,17 @@ class Import(StoreCase):
         self.log("import", self.csv(table % 100), "--as-of", "2026-03-08")
         out = self.log("import", self.csv(table % 140), "--as-of", "2026-03-11")
         self.assertEqual((out["conflicts"], out["updated"]), ([], 0))
-        self.assertEqual(out["kept"], [{"id": "post-2026-03-02", "window": "d7", "observed": "2026-03-08"}])
+        self.assertEqual(out["kept"], [{"id": "post-2026-03-02", "window": "d7", "numbers": {"impressions": "2026-03-08"}}])
         self.assertEqual(self.posts()[0]["outcomes"]["d7"]["tier4"], {"impressions": 100})
+
+    def test_a_number_the_first_import_lacked_keeps_the_later_day(self):
+        self.log("import", self.csv(f"Post link,Created date,Impressions,Comments\n{URL}801,2026-03-02,100,-\n"),
+                 "--as-of", "2026-03-08")
+        self.log("import", self.csv(f"Post link,Created date,Impressions,Comments\n{URL}801,2026-03-02,140,9\n"),
+                 "--as-of", "2026-03-11")
+        d7 = self.posts()[0]["outcomes"]["d7"]
+        self.assertEqual((d7["observed"], d7["tier4"], d7["observed_on"]),
+                         ("2026-03-08", {"impressions": 100, "comments": 9}, {"comments": "2026-03-11"}))
 
     def test_a_workbook_with_no_dates_in_its_name_needs_them_given(self):
         path = self.workbook("analytics.xlsx")
@@ -514,6 +560,16 @@ class Safety(StoreCase):
                 "observed": "2026-04-01", "sources": ["paste"], "tier1": None, "tier2": None,
                 "tier3": None, "tier4": {"impressions": 1}}
         self.assertIn("d7", self.damaged(change))
+
+    def test_a_number_dated_outside_its_window_or_for_no_number_is_refused(self):
+        for metric, date in (("impressions", "2026-04-01"), ("comments", "2026-03-10")):
+            def change(d):
+                d["records"][0]["outcomes"]["d7"] = {
+                    "observed": "2026-03-09", "observed_on": {metric: date}, "sources": ["paste"], "tier1": None,
+                    "tier2": None, "tier3": None, "tier4": {"impressions": 1}}
+            with self.subTest(metric):
+                self.assertIn(metric, self.damaged(change))
+                os.remove(self.path("content-log.json"))
 
     def test_true_is_not_a_count(self):
         def change(d):
