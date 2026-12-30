@@ -75,8 +75,9 @@ Usage:  handoff-verify.py [--root DIR] [--session ID] [HANDOFF]   (default: .rem
                 still finds the file.
                 Park's own writes are skipped, whoever makes them: edits to journal.md and to files
                 in drafts/ beside the handoff, any session's stamped handoff there, and one that
-                --prune moved away, until that move is staged. So with handoff_path: docs/remember.md, edits to a tracked
-                docs/journal.md are not counted, and nor is a stamped handoff deleted by hand.
+                --prune moved away, until that move is staged. So with handoff_path:
+                docs/remember.md, edits to a tracked docs/journal.md are not counted, and nor is a
+                stamped handoff deleted by hand.
                 Deleting a tracked journal, or a tracked drafts/ directory whole, still counts;
                 deleting one git does not track is not seen.
                 A deletion, or the path a rename left, is dated by the mtime of its closest
@@ -383,7 +384,7 @@ def drift(handoff, others, places):
     from older context must re-derive them when this is not "none". Pass only an own handoff:
     a foreign one is never measured, so nothing is inherited from it. The handoff, the
     journal and drafts at `places` are skipped, because park writes them itself, and so are
-    `others`, every session's handoffs, and a stamped handoff that --prune moved away."""
+    `others`, every session's stamped handoffs, and a stamped handoff that --prune moved away."""
     written = os.path.getmtime(handoff)
     hdir = os.path.dirname(handoff)
     rc, top = git(hdir, "rev-parse", "--show-toplevel")
@@ -455,7 +456,8 @@ def claim_handoff(cwd, config, session=None):
     # Both are read before reserve(), which can create a file of this session's own.
     mine = own_handoff(cwd, config, me)
     earlier = f"{mine} ({age_minutes(mine)} min)" if mine else "none"
-    moved = drift(mine, handoff_files(cwd, config), places) if mine else "none"
+    stamped = [p for p in handoff_files(cwd, config) if handoff_owner(p)]
+    moved = drift(mine, stamped, places) if mine else "none"
     folder = places["root"]
     existing, created = reserve(handoff, me, folder)
     target = handoff

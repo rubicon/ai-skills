@@ -1100,6 +1100,18 @@ class ClaimDrift(unittest.TestCase):
         self.write_own_handoff(minutes_ago=0)
         self.assertEqual(self.drift(SESSION_B), "none")
 
+    def test_an_edit_to_an_unstamped_configured_handoff_is_counted_for_a_session_with_a_sibling(self):
+        # Park never writes an unstamped file, so this one is the project's own.
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/remember.md", "# Notes\n")
+        self.repo.git("add", ".remember/remember.md")
+        self.commit_at(time.time() - 7200, "notes")
+        self.age(".remember/remember.md", 7200)
+        self.sibling_handoff()
+        self.assertEqual(self.drift(SESSION_B), "none")
+        self.repo.write(".remember/remember.md", "# Notes\nedited\n")
+        self.assertIn("1 file changed", self.drift(SESSION_B))
+
     def test_an_unstamped_file_named_like_a_sibling_is_counted(self):
         self.use_repo(ignore_remember=False)
         self.write_own_handoff(minutes_ago=60)
