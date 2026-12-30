@@ -50,7 +50,8 @@ user shares. A cost limit or a manual bid gives control and may deliver less.
 
 ## Audience
 
-- **Size.** LinkedIn needs 300 members and suggests at least 50,000. A named-account list can be right far
+- **Size.** LinkedIn needs 300 members. It suggests at least 50,000, and 300,000 for Sponsored Content and
+  Messaging. A named-account list can be right far
   below that. Then expect fast repetition and small counts, and plan for both.
 - **Too narrow.** Each added filter must earn its place. Title plus seniority plus function plus skill often
   says the same thing three times and loses people whose profile words differ.

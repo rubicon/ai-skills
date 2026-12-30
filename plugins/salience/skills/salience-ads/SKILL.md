@@ -128,7 +128,7 @@ Tables on request.
 Reading and recommending need no approval. **Salience does not change the ad account.** Pausing, starting,
 editing a budget, a bid, targeting, or an ad is a step the user takes, or one that goes through
 `salience-governance` as a single approval for a single change. The card gives the campaign, the old and new
-value, and the most the change can cost in a month. Never batch them, and never enter payment details.
+value, and about how much it adds to a 31-day month. Never batch them, and never enter payment details.
 Advertising spend is money, so an unclear yes is a no.
 
 ## References

@@ -33,8 +33,9 @@ If no identity record exists at the store path (see **Where state lives**), do n
 answering. Run `salience-identity` onboarding first — every other module reads from it, and
 without it the output degrades into generic advice this system exists to avoid.
 
-Exception: a request that needs no personal context at all (explaining a LinkedIn mechanic from
-`references/platform-facts.md`, auditing a *third party's* public post for a hook pattern) may proceed directly.
+Exception: these may proceed directly. A request that needs no personal context at all (explaining a
+LinkedIn mechanic from `references/platform-facts.md`, auditing a *third party's* public post for a hook
+pattern). A request `salience-ads` can answer from the user's ad exports.
 
 ---
 

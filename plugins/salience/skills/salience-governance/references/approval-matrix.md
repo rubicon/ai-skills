@@ -17,7 +17,7 @@
 | Edit the live profile | **Approve** | Per section |
 | Write to a CRM or external system | **Approve** | Per record |
 | Export third-party relationship data | **Approve** | Scope must be named |
-| Change a live ad campaign | **Approve** | Per change. Old and new value, and the most it can cost in a month |
+| Change a live ad campaign | **Approve** | Per change. Old and new value, and about how much it adds to a 31-day month |
 | Call a paid third-party service | **Approve** | State expected cost |
 | Delete from the store | **Confirm** | Name exactly what is lost |
 | Anything on the refused list | **Refuse** | No approval path exists |
@@ -84,8 +84,9 @@ Ready to change - budget
 Campaign   Product walkthrough, US
 From       $100 a day
 To         $150 a day
-At most    $1,520 more a month
-Undo if    cost per qualified lead passes $900 by 30 September
+Adds       about $1,550 in a 31-day month
+           One day can cost up to twice the daily budget. LinkedIn evens it out over the week
+Undo if    the next 20 qualified leads cost more than $1,200 each
 
 Reply "change" to approve this one.
 ```

@@ -13,8 +13,9 @@ Sort every campaign into one of four, and give the reason in one line.
 
 **The next lead costs more than the average one.** The cheapest people are reached first. So work out what
 the last increase bought: extra spend divided by extra leads. If the budget went from $4,000 to $6,000 and
-leads from 20 to 24, the average is $250 and the extra ones cost $500 each. Decide on the second number, and
-give its range.
+leads from 20 to 24, the average is $250 and the extra ones cost $500 each. The second number is the one to
+decide on, once it is real. Here it is not: 20 and 24 are too close to call, so the honest answer is that the
+extra $2,000 has not shown a gain yet.
 
 1. Raise one campaign at a time, by a step small enough to undo. State it in money per month, not percent.
 2. Say what is expected and **what would mean putting it back.** Set the date to look, far enough out for
