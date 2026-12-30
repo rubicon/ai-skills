@@ -687,7 +687,106 @@ class ClaimDrift(unittest.TestCase):
     def test_a_staged_rename_before_the_handoff_is_not_drift(self):
         self.repo.git("mv", "a.txt", "renamed.txt")
         self.age("renamed.txt", 7200)
+        self.age(".", 7200)
         self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_a_staged_rename_after_the_handoff_is_counted_once(self):
+        # A rename keeps the file's mtime, so only the directory it left shows when it happened.
+        self.age(".", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.git("mv", "a.txt", "renamed.txt")
+        self.assertIn("1 file changed", self.drift())
+
+    def test_a_staged_rename_into_another_directory_after_the_handoff_is_counted_once(self):
+        self.repo.write("sub/keep.txt", "k\n")
+        self.repo.git("add", "sub/keep.txt")
+        self.commit_at(time.time() - 7200, "sub")
+        for rel in ("sub/keep.txt", "sub", "."):
+            self.age(rel, 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.git("mv", "a.txt", "sub/a.txt")
+        self.assertIn("1 file changed", self.drift())
+
+    def rename_in_the_worktree_only(self):
+        # git add -N makes git report the rename in the second status column: " R new", then "old".
+        os.rename(os.path.join(self.repo.root, "sub/b.txt"), os.path.join(self.repo.root, "sub/renamed.txt"))
+        self.repo.git("add", "-N", "sub/renamed.txt")
+        status = self.repo.git("status", "--porcelain", "-z")  # Repo.git strips the leading space
+        self.assertEqual(status, "R sub/renamed.txt\0sub/b.txt\0")
+
+    def tracked_file_in_a_subdirectory(self):
+        self.repo.write("sub/b.txt", "b\n")
+        self.repo.git("add", "sub/b.txt")
+        self.commit_at(time.time() - 7200, "second file")
+        for rel in ("sub/b.txt", "sub", "."):
+            self.age(rel, 7200)
+
+    def test_an_unstaged_rename_after_the_handoff_is_counted_once(self):
+        self.tracked_file_in_a_subdirectory()
+        self.write_own_handoff(minutes_ago=60)
+        self.rename_in_the_worktree_only()
+        self.assertIn("1 file changed", self.drift())
+
+    def test_an_unstaged_rename_before_the_handoff_is_not_drift(self):
+        self.tracked_file_in_a_subdirectory()
+        self.rename_in_the_worktree_only()
+        self.age("sub", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_an_edit_to_a_copied_file_is_counted_once(self):
+        # With status.renames=copies git reports the copy as "C new", then "old", and the edited
+        # source again as an entry of its own.
+        self.tracked_file_in_a_subdirectory()
+        self.repo.git("config", "status.renames", "copies")
+        shutil.copy2(os.path.join(self.repo.root, "sub/b.txt"), os.path.join(self.repo.root, "sub/copy.txt"))
+        self.repo.write("sub/b.txt", "edited\n")
+        self.repo.git("add", "sub")
+        self.assertIn("C  sub/copy.txt\0sub/b.txt", self.repo.git("status", "--porcelain", "-z"))
+        self.write_own_handoff(minutes_ago=60)
+        self.assertIn("1 file changed", self.drift())
+
+    def nested_repo(self):
+        """An untracked repository with one committed file, all of it older than the handoff."""
+        inner = os.path.join(self.repo.root, "inner")
+        subprocess.run(GIT + ["init", "-q", inner], check=True, capture_output=True)
+        self.repo.write("inner/notes.txt", "v1\n")
+        subprocess.run(GIT + ["add", "notes.txt"], cwd=inner, check=True)
+        subprocess.run(GIT + ["commit", "-q", "-m", "inner"], cwd=inner, check=True)
+
+    def test_a_nested_repository_untouched_since_the_handoff_is_not_drift(self):
+        self.nested_repo()
+        self.age("inner", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_a_nested_repository_created_after_the_handoff_is_counted(self):
+        self.write_own_handoff(minutes_ago=60)
+        self.nested_repo()
+        self.assertIn("1 file changed", self.drift())
+
+    def test_an_edit_inside_a_nested_repository_is_not_seen(self):
+        # A documented limit: a nested repository is a project of its own, with its own handoff.
+        self.nested_repo()
+        self.age("inner", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write("inner/notes.txt", "v2\n")
+        self.assertEqual(self.drift(), "none")
+
+    def test_an_edit_inside_a_submodule_is_not_seen(self):
+        source = os.path.join(self.outside_dir(), "source")
+        subprocess.run(GIT + ["init", "-q", source], check=True, capture_output=True)
+        with open(os.path.join(source, "notes.txt"), "w") as fh:
+            fh.write("v1\n")
+        subprocess.run(GIT + ["add", "notes.txt"], cwd=source, check=True)
+        subprocess.run(GIT + ["commit", "-q", "-m", "source"], cwd=source, check=True)
+        self.repo.git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", source, "sub")
+        self.commit_at(time.time() - 7200, "submodule")
+        self.age("sub", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write("sub/notes.txt", "v2\n")
+        self.assertIn("M sub", self.repo.git("status", "--porcelain"))
         self.assertEqual(self.drift(), "none")
 
     def test_another_sessions_handoff_is_not_drift_to_report(self):
