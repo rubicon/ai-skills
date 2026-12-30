@@ -98,6 +98,8 @@ The standard: it should be worth receiving even if it goes nowhere.
 
 - **Lead with something useful or genuinely specific to them.** Not a compliment on their post —
   an observation about their situation that shows real attention.
+- **Never lie about how you found them.** The real way, or no mention of it. No invented mutual contact,
+  no "came across your profile" when it was a list. Full rule: `../salience-engage/SKILL.md`, Messages.
 - **Never open with the ask.** Establish relevance first.
 - **Be explicit about why them, and why now.**
 - **Make the ask small and easy to decline.** A conversation, not an engagement.

@@ -747,6 +747,28 @@ class ClaimDrift(unittest.TestCase):
         self.write_own_handoff(minutes_ago=60)
         self.assertIn("1 file changed", self.drift())
 
+    def test_a_file_moved_into_drafts_after_the_handoff_is_counted_once(self):
+        # Only the draft it became is park's; the tracked file that left is a change.
+        for add in (("add", "-A"), ("add", "-N", ".remember/drafts/a.md")):
+            with self.subTest(add[1]):
+                self.use_repo(ignore_remember=False)
+                self.write_own_handoff(minutes_ago=60)
+                os.makedirs(os.path.join(self.repo.root, ".remember", "drafts"))
+                os.rename(os.path.join(self.repo.root, "a.txt"),
+                          os.path.join(self.repo.root, ".remember", "drafts", "a.md"))
+                self.repo.git(*add)
+                self.assertIn(".remember/drafts/a.md\0a.txt", self.repo.git("status", "--porcelain", "-z"))
+                self.assertIn("1 file changed", self.drift())
+
+    def test_a_draft_renamed_inside_drafts_is_not_drift(self):
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/drafts/reply.md", "text\n")
+        self.repo.git("add", ".remember")
+        self.commit_at(time.time() - 7200, "draft")
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.git("mv", ".remember/drafts/reply.md", ".remember/drafts/sent.md")
+        self.assertEqual(self.drift(), "none")
+
     def nested_repo(self):
         """An untracked repository with one committed file, all of it older than the handoff."""
         inner = os.path.join(self.repo.root, "inner")
@@ -774,7 +796,8 @@ class ClaimDrift(unittest.TestCase):
         self.repo.write("inner/notes.txt", "v2\n")
         self.assertEqual(self.drift(), "none")
 
-    def test_an_edit_inside_a_submodule_is_not_seen(self):
+    def submodule(self):
+        """A committed submodule with one file, all of it older than the handoff."""
         source = os.path.join(self.outside_dir(), "source")
         subprocess.run(GIT + ["init", "-q", source], check=True, capture_output=True)
         with open(os.path.join(source, "notes.txt"), "w") as fh:
@@ -784,9 +807,21 @@ class ClaimDrift(unittest.TestCase):
         self.repo.git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", source, "sub")
         self.commit_at(time.time() - 7200, "submodule")
         self.age("sub", 7200)
+
+    def test_an_edit_inside_a_submodule_is_not_seen(self):
+        self.submodule()
         self.write_own_handoff(minutes_ago=60)
         self.repo.write("sub/notes.txt", "v2\n")
         self.assertIn("M sub", self.repo.git("status", "--porcelain"))
+        self.assertEqual(self.drift(), "none")
+
+    def test_a_submodule_pointer_staged_in_the_parent_is_not_seen(self):
+        self.submodule()
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write("sub/notes.txt", "v2\n")
+        subprocess.run(GIT + ["commit", "-q", "-am", "inner"], cwd=os.path.join(self.repo.root, "sub"), check=True)
+        self.repo.git("add", "sub")
+        self.assertEqual(self.repo.git("status", "--porcelain"), "M  sub")
         self.assertEqual(self.drift(), "none")
 
     def test_another_sessions_handoff_is_not_drift_to_report(self):

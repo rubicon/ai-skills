@@ -94,6 +94,17 @@ accept or decline.
 plain to plain. A breezy message to someone who writes in careful paragraphs reads as
 not-having-looked.
 
+**Never lie about how you found them.** If the message says how, it must be the real way. "I came across
+your profile" is false when the user went through a competitor's comment section. "A mutual connection
+mentioned you" is false when nobody did. The person is one introduction away from finding out, and what
+they learn is that the user lies about small things.
+
+- **Say it plainly when it is worth saying:** "I saw your comment on Dana's post about attribution."
+- **Leave it out when it is awkward.** Nobody is owed an account of the search. Silence is honest, and a
+  made-up story is not. If they ask, tell them.
+- **Name a person only if that person really did it** and would not mind being named.
+- **Ask the user when you do not know** how they found someone. Never fill in a likely story.
+
 **Be honest about not knowing them.** "We haven't met, but I read your piece on…" is stronger than
 manufactured familiarity. Fake common ground is the most detectable thing in outreach.
 

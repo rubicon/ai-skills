@@ -82,6 +82,8 @@ Rules:
 3. **Prefer the boring explanation.** Cadence, timing, and audience size explain more variance than
    hook selection.
 4. **Never invent a metric.** If the number is not available, say what would be needed to know.
+5. **Never invent a cause.** "Profile views fell and I do not know why" is a complete finding. See "An
+   explanation is a claim" in `../salience/references/evidence-contract.md`.
 
 ---
 
@@ -115,6 +117,13 @@ these when they appear rather than reporting the pattern:
 - **Volume read as engagement.** 10,000 impressions with 12 reactions is a worse post than 1,500
   with 30 substantive comments from the right people. Impressions are the easiest number to move
   and the least informative.
+- **Ranking by numbers that measure different things.** A post at "3x my usual" and a post at "40,000
+  views" cannot be put in order. One is measured against the author's own norm and the other is raw reach,
+  often lifted by a famous author or a reshare. The same goes for a 7-day figure against a 30-day one, a
+  total for chosen dates against a lifetime total, a comment count against a reply rate, and the user's
+  numbers against a well-known creator's. **Before ranking, check that every number has the same measure,
+  the same time window and the same kind of source.** If not, rank inside each group and say why the groups
+  are kept apart.
 - **Four weeks called a trend.** Most claimed LinkedIn trends are sampling noise. A pattern needs
   8-12 weeks before it is durable.
 - **"Post more" as the answer.** Almost never correct above roughly one post a week. It is the
@@ -151,8 +160,15 @@ conversation rather than a verdict. It also surfaces context no metric contains.
 | Comments that respond to **specific points in the body** | The body worked. This is the signal worth chasing |
 | Strong saves, weak comments | Useful reference material, not a conversation starter. Fine, if that was the goal |
 
-The comment-quality read is the most informative and the least used. What people reply *to* tells
-you where they stopped reading.
+**These are readings, not rules LinkedIn has published.** Each has another possible cause. A hook can
+over-promise, or it can under-promise a body that was better than it. A post shown to the wrong people looks
+the same as either. Say "this may mean", and say what would tell the causes apart.
+
+### Reading the comments
+
+Comment quality is something to look at, not a feeling. Sort each comment by **what it answers**: the hook,
+a specific point in the body, another commenter, or the author as a person. Report the counts and the last
+point anyone picked up. Method and examples: `references/reading-comments.md`.
 
 ### The two wrong reactions
 
