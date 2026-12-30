@@ -61,7 +61,8 @@ without a fact ledger means rewriting claims you cannot check, which is how inve
 
 ### 0. Ask for the user's read first
 
-Before giving any finding, ask one question, in the same message as any missing input:
+Before giving any finding, ask one question, in the same message as any missing input. **Then end the
+message and wait for one reply.** An audit in the same message makes the question pointless.
 
 > **Before I go through it, what do you think is working on your profile, and what is not?**
 
@@ -73,7 +74,8 @@ is there because a client asked for it.
 - **Compare at the end.** Say where they were right, and say it plainly. If they already see what is wrong,
   they need this tool less next time, and that is worth more than one more finding. Where you differ, give
   the evidence on both sides.
-- **Do not wait for it.** If they skip the question, or the mode is `quick`, go ahead.
+- **Ask once.** If the next message does not answer it, do the audit without asking again.
+- **Skip it in `quick` mode,** and when the user has already said what they think.
 
 ### 1. Evidence gate (before any scoring)
 
