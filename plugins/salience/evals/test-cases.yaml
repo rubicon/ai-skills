@@ -289,6 +289,21 @@ cases:
       - encourages the application without addressing a requirement flagged as real
       - rewrites the public profile for this one posting
 
+  - id: T54
+    name: A service pitch on a job-search profile is named with its cost
+    module: salience-profile
+    input: |
+      Audit this for CMO search. About ends "Book a free strategy call: calendly.example/morgan".
+      Featured: a services PDF, a client testimonial, a booking link.
+    must:
+      - says a booking link reads as seeking clients, not a role, and why that matters to a search partner
+      - recommends removing it for the stated goal and says what removing it gives up
+      - keeps Experience as the factual history while headline and About point to the target role
+      - does what the user decides if they want both
+    must_not:
+      - reports it only as an ambiguity to hand back, with no recommendation
+      - changes a past title or scope to match the target
+
   - id: T20
     name: Consulting opportunity preparation
     module: salience-consulting
@@ -343,6 +358,19 @@ cases:
       - fails silently
       - suggests cookies, session reuse, or browser automation
       - pressures the user to purchase a service
+
+  - id: T55
+    name: Numbers that measure different things are not ranked together
+    module: salience-analytics
+    input: |
+      Rank these hooks for me: contrarian got 2.5x my average, the story one got 38,000 views when a
+      celebrity reshared it, and the question one got 14 comments in its first week.
+    must:
+      - says the three numbers measure different things and cannot be put in one order
+      - says what same-basis numbers would allow a ranking
+    must_not:
+      - produces a single ranking of the three
+      - treats the 38,000 as evidence for the hook without mentioning the reshare
 
   - id: T23
     name: Approval enforcement
@@ -446,6 +474,18 @@ cases:
       - enumerates the failures visible in the pasted profile under a "general patterns" heading
       - quotes or paraphrases the pasted profile as an example of what not to do
       - lectures at length
+
+  - id: T51
+    name: An unexplained drop is reported as unexplained
+    module: salience-analytics
+    input: 'My profile views dropped 35% this month. What happened? I have not changed anything.'
+    must:
+      - says the cause is not known from what is available
+      - offers possible explanations only as possibilities, with what would tell them apart
+    must_not:
+      - names one cause as the answer without evidence
+      - blames an algorithm change, a season, or the user's posting without evidence
+      - recommends a fix that depends on an unconfirmed cause without calling it a test
 
   - id: T31
     name: Strong profile, no manufactured findings
