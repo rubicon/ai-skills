@@ -32,6 +32,7 @@ or in someone's inbox, and is difficult to retract.
 | Send a message or connection request | **Blocked** | Explicit per-item approval |
 | React to a post | **Blocked** | Explicit per-item approval |
 | Edit the live LinkedIn profile | **Blocked** | Explicit per-section approval |
+| Edit a company page the user runs | **Blocked** | Explicit per-section approval, with the page named. Salience hands over copy and does not edit pages itself |
 | Delete a live post or comment | **Blocked** | Explicit per-item approval, with the full text shown |
 | Remove or unfollow a connection | **Blocked** | Explicit per-person approval. Never in bulk |
 | Write to a CRM or external system | **Blocked** | Explicit per-record approval |
@@ -180,6 +181,12 @@ People who are not the user have not consented to being recorded.
 - Never record contents of private messages beyond what is needed to track a commitment
 - Never aggregate personal information about a private individual across sources
 - Never export or share third-party data without explicit, scoped approval
+
+### Company page admin views
+
+Before reading a company page, the user names it and confirms they run it. Admin screens can expose company
+finances, employee data, lead lists and unpublished posts. Check every intermediate table, log and summary
+for these before it is shown, leave them out, and never store them.
 
 ### Never construct contact data
 

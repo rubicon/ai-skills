@@ -7,7 +7,8 @@ description: >-
   consistency. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
   section against verified facts. Triggers on "audit my profile", "review my LinkedIn", "rewrite my
   headline", "fix my About", "my experience section", "profile score", "am I showing up for
-  recruiters", "do I show up in AI search", "profile before and after". Not for deciding market
+  recruiters", "do I show up in AI search", "profile before and after". Also audits a LinkedIn company page
+  the user runs ("review my company page"). Not for deciding market
   position (use salience-positioning) or matching one job posting (use salience-career).
 version: 0.2.0
 ---
@@ -149,6 +150,15 @@ user wants the new headline, not the grading.
 
 ---
 
+## Company page
+
+When the user also runs a LinkedIn company page, audit it with `references/company-page.md`. The user names
+the page and confirms they run it before anything is read. The nine components and their score are for a
+person, so they are not used. Offer the comparison with the personal profile
+(`../salience-positioning/references/surface-drift.md`), because the two disagreeing is the costlier problem.
+
+---
+
 ## The nine components
 
 | # | Component | Passes when |
@@ -205,6 +215,7 @@ to it, and an audit that reads as an attack gets dismissed rather than acted on.
 - `references/about.md` — seven-step structure with character budgets, hook mechanics, worked examples
 - `references/experience-skills.md` — bullet rewriting, skills strategy, custom URL, recommendation requests
 - `references/featured.md` — goal-matched selection, thumbnails, rotation
+- `references/company-page.md` — auditing a company page the user runs
 - `references/photo-banner.md` — specifications, composition, mobile crop test
 - `references/search-visibility.md` — recruiter and executive-search discovery
 - `references/ai-visibility.md` — surfacing in ChatGPT, Perplexity, and Claude

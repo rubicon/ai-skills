@@ -15,6 +15,7 @@
 | Send a connection request | **Approve** | Per request. Never batched |
 | React to a post | **Approve** | Small action, still the user's name |
 | Edit the live profile | **Approve** | Per section |
+| Edit a company page the user runs | **Approve** | Per section, page named on the card. Copy only: no edit path is built |
 | Write to a CRM or external system | **Approve** | Per record |
 | Export third-party relationship data | **Approve** | Scope must be named |
 | Call a paid third-party service | **Approve** | State expected cost |

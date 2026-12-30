@@ -11,6 +11,8 @@ Intent phrases mapped to modules, including the near-misses that route wrong if 
 | "fix my About", "rewrite my summary", "my bio" | `salience-profile` | |
 | "am I showing up for recruiters", "recruiter search", "keywords" | `salience-profile` | Search-visibility path |
 | "do I show up in ChatGPT / AI search" | `salience-profile` | AI-visibility path |
+| "audit my company page", "fix our LinkedIn page" | `salience-profile` | Company-page path. Confirm which page, and that they run it |
+| "does my company page match my profile" | `salience-positioning` | Drift path |
 | "what do I stand for", "how do I differentiate", "my value prop" | `salience-positioning` | |
 | "position me for CMO roles" | `salience-positioning` | Then `salience-profile` to apply it |
 | "does this sound like me", "de-AI this", "learn my voice" | `salience-voice` | |
@@ -39,6 +41,7 @@ achieve**, not the noun in the sentence.
 |---|---|---|---|
 | "research this recruiter" | `salience-consulting` | `salience-career` | Recruiters are a career-search surface, not a prospect |
 | "research this company" | `salience-career` | Ask | Target employer or consulting prospect? One question |
+| "look at this company's page" | `salience-profile` | Ask, or `salience-consulting` | The audit is only for a page the user runs. Another company's page is research |
 | "write my executive summary" | `salience-profile` | Ask | LinkedIn About, or a resume section? Different formats |
 | "make me sound more senior" | `salience-voice` | `salience-positioning` | Seniority is a positioning problem; voice only changes how it reads |
 | "my profile isn't getting views" | `salience-profile` | `salience-analytics` first | Diagnose before rewriting; the cause may be content cadence |
