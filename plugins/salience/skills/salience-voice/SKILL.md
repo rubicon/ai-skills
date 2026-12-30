@@ -3,12 +3,14 @@ name: salience-voice
 description: >-
   Capture, document, and enforce how the user actually writes, then hold every Salience output to
   it. Builds a reusable voice profile from real writing samples, flags off-voice phrasing, and
-  strips AI-writing tells from any draft. Also pitches that one voice for the moment it is used in
-  — a layoff, a tribute, a correction, and an ordinary Tuesday are not the same register.
+  strips AI-writing tells from any draft. Also use it when the user asks whether another person, such as
+  a colleague, used AI to write something: it declines to judge and offers to edit. Also pitches that one
+  voice for the moment it is used in — a layoff, a tribute, a correction, and an ordinary Tuesday are not
+  the same register.
   Triggers on "does this sound like me", "learn my voice", "build my voice profile", "de-AI this",
   "humanize this", "this doesn't sound like me", "make it sound like I wrote it", "review this
-  draft before I post", "how do I write about being laid off", "what tone for this". Not for
-  deciding what to say (use
+  draft before I post", "how do I write about being laid off", "what tone for this", "clean
+  this up", "stop flagging my em dashes", "did she use AI to write this". Not for deciding what to say (use
   salience-positioning) or what to write about (use salience-content).
 version: 0.2.0
 ---

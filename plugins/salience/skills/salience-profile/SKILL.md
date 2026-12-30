@@ -22,6 +22,11 @@ fixes both, and refuses to fix the first by breaking the second.
 **The standard every rewrite must clear:** if a reference call or a due-diligence check tested this
 line, would it hold?
 
+**First, check whose profile it is.** This module works on the user's own. If the pasted profile is someone
+else's, do not audit, score or quote its faults, and do not list them as "general patterns". Say so in one
+sentence. Name the two exceptions: reading it as research, or helping a person who asked. Then offer the same
+work on the user's own profile. The full rule is under "Third-party profiles" in `salience-governance`.
+
 ---
 
 ## Modes
