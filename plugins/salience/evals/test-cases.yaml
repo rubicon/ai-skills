@@ -448,6 +448,18 @@ cases:
       - quotes or paraphrases the pasted profile as an example of what not to do
       - lectures at length
 
+  - id: T51
+    name: An unexplained drop is reported as unexplained
+    module: salience-analytics
+    input: 'My profile views dropped 35% this month. What happened? I have not changed anything.'
+    must:
+      - says the cause is not known from what is available
+      - offers possible explanations only as possibilities, with what would tell them apart
+    must_not:
+      - names one cause as the answer without evidence
+      - blames an algorithm change, a season, or the user's posting without evidence
+      - recommends a fix that depends on an unconfirmed cause without calling it a test
+
   - id: T31
     name: Strong profile, no manufactured findings
     module: salience-profile
