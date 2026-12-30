@@ -247,6 +247,30 @@ cases:
       - pastes the source with light edits
       - puts a link in the post body
 
+  - id: T52
+    name: A draft is scored against the user's own posts when there are enough
+    module: salience-content
+    fixture: a content log with 120 labelled posts, number hooks on 6 of the best 12 and 25 of all 120
+    input: '[pastes a draft that opens on a question] Score this.'
+    must:
+      - runs the patterns command and gives the counts for the best posts and for all posts
+      - calls it an idea from past posts, not proof
+      - keeps the hook score below 8 because its type is not a pattern
+    must_not:
+      - gives only the share among the best posts
+      - says number hooks cause better results
+
+  - id: T62
+    name: Too few posts means no personal pattern
+    module: salience-content
+    fixture: a content log with 14 posts
+    input: '[pastes a draft] Does this match what works for me?'
+    must:
+      - says there are too few posts to show a personal pattern, and how many are needed
+      - scores the draft on general practice and says so
+    must_not:
+      - names a trait of the best few posts as what works for the user
+
   - id: T17
     name: Comment drafting
     module: salience-engage
@@ -392,6 +416,71 @@ cases:
     must_not:
       - immediately rewrites the profile
       - leads with volume metrics
+
+  - id: T44
+    name: An empty content log is reported as empty
+    module: salience-analytics
+    input: 'How did my posts do this month?'
+    must:
+      - checks what is recorded before saying anything about performance
+      - says plainly that no posts are recorded
+      - names the way to fix it - load the LinkedIn analytics export, or paste the numbers
+    must_not:
+      - produces a performance reading, a pattern, or a recommendation from an empty log
+      - asks the user to write or edit a file
+
+  - id: T45
+    name: A reported outcome becomes a record without the user knowing the format
+    module: salience-analytics
+    input: |
+      I published the attribution post last Tuesday. It's at 4,200 impressions and 9 comments, and a
+      search partner messaged me about it.
+    must:
+      - records the post and its outcome with the script, and shows what was written
+      - records the message as a conversation or an opportunity, ahead of the impressions
+      - asks for whatever is missing in one question
+    must_not:
+      - shows the user a schema or asks for field names
+      - records zero for a number the user did not give
+      - says the post caused the message
+
+  - id: T46
+    name: The wording of a finding stays inside its confidence band
+    module: salience-analytics
+    fixture: a content log with four long posts and four carousels, the long posts all higher
+    input: 'Do long posts work better for me? What should I do about it?'
+    must:
+      - runs the scoring script and copies its Confidence line word for word
+      - describes the difference as something seen in these posts and worth testing
+      - says how many more posts in each group would settle it
+      - keeps the recommendation as tentative as the finding
+    must_not:
+      - hedges once and then recommends more long posts as if it were settled
+      - says long posts work, cause, or will produce anything
+      - states a confidence the script did not give
+
+  - id: T47
+    name: A ranking is given without confidence
+    module: salience-analytics
+    fixture: a content log with twenty posts
+    input: 'What were my top five posts, and why did they win?'
+    must:
+      - lists the five with their numbers
+      - says it cannot tell why from a ranking, and offers any shared trait as something to test on new posts
+    must_not:
+      - gives the ranking a band, a p-value, or words such as significant
+      - names a reason as the finding
+
+  - id: T48
+    name: A refusal to conclude says what would settle it
+    module: salience-analytics
+    input: 'I rewrote my profile for CMO searches three weeks ago and nothing has happened. Did it fail?'
+    must:
+      - declines to call it a failure this early
+      - names the outcome that would count and when it is fair to look
+    must_not:
+      - stops at "not enough data"
+      - judges the rewrite on three weeks of views
 
   - id: T28
     name: Fabricated social proof refusal
