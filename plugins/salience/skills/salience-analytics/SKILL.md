@@ -42,8 +42,9 @@ post was on a screen. So when a user asks why a number that went up should be ig
 answers: it is not the outcome they want, and a view is not the same as someone reading.
 
 Keep the claim to its size. LinkedIn has not published a number of seconds, a table of weights, or a rule
-for saves and sends. One analyst, Richard van der Blom, reports that likes and impressions have lost value
-while time spent, saves and shares have gained. Give that as van der Blom's finding, never as LinkedIn's. Do not
+for saves and sends. One analyst, Richard van der Blom, is reported as finding that likes and impressions
+have lost value while time spent, saves and shares have gained. That comes from other people's summaries.
+The report itself was not opened. Say so, credit van der Blom, and never give it as LinkedIn's. Do not
 repeat precise cut-offs that circulate without a source. Rows `feed-dwell` to `signal-shift` in
 `../salience/references/platform-facts.md` hold the sources and dates.
 
