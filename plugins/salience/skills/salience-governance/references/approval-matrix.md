@@ -17,6 +17,7 @@
 | Edit the live profile | **Approve** | Per section |
 | Write to a CRM or external system | **Approve** | Per record |
 | Export third-party relationship data | **Approve** | Scope must be named |
+| Change a live ad campaign | **Approve** | Per change. Old and new value, and the most it can cost in a month |
 | Call a paid third-party service | **Approve** | State expected cost |
 | Delete from the store | **Confirm** | Name exactly what is lost |
 | Anything on the refused list | **Refuse** | No approval path exists |
@@ -74,6 +75,23 @@ Proceed?
 
 Always offer the free path alongside. Many users configure a service and then forget it costs money
 per call.
+
+### Ad campaigns
+
+```
+Ready to change - budget
+
+Campaign   Product walkthrough, US
+From       $100 a day
+To         $150 a day
+At most    $1,520 more a month
+Undo if    cost per qualified lead passes $900 by 30 September
+
+Reply "change" to approve this one.
+```
+
+One card per change. "Do all of those" is answered with separate cards. Salience never enters payment details
+or raises an account's spending limit.
 
 ### Deletion
 
