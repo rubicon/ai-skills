@@ -71,6 +71,18 @@ when the page was opened again.
 | `invitation-note` | Without Premium, three invitations a month can carry a note, up to 200 characters each. With Premium, any number can | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a563153 |
 | `auto-like` | Some publishing tools like the post as they publish it | unverified 2026-12-29 | Seen in one tool. Check the tool being used |
 
+## Data and access
+
+| ID | Claim | Status | Source |
+|---|---|---|---|
+| `data-export` | On a computer: Settings & Privacy → Data Privacy → Download your data. Chosen files such as Profile, Positions and Skills come first. Shares, Comments, Connections and Messages can take up to 48 hours. The link lasts 72 hours | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
+| `connections-export` | From 20 December 2026 the connections file no longer has email address, current company or title | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
+| `post-analytics-export` | Creator analytics can be exported from a computer: an Excel file for chosen dates, or a table of posts as CSV where the user has it | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a704175 |
+| `api-posting` | Any developer can get permission to post, comment and like for a signed-in member. That is the only member permission open to all beyond name, headline, photo and email | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access |
+| `api-own-posts` | Reading a member's own post statistics needs a separate permission, `r_member_postAnalytics`, from a program LinkedIn vets | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/members/post-statistics |
+| `api-post-text` | Reading back a member's own posts is closed to new applicants | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview |
+| `api-limits` | People search, other members' profiles, job listings and messaging are not open to developers in general | verified 2026-12-29 | Not among the open permissions listed at https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access |
+
 ## Ads
 
 | ID | Claim | Status | Source |
@@ -83,15 +95,3 @@ when the page was opened again.
 | `ads-dedupe` | A conversion sent by both the browser tag and the server counts once only when both carry the same event ID. LinkedIn keeps the browser one | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a5967630 |
 | `ads-form-fields` | A lead form can have up to 12 fields. LinkedIn fills in most of them from the member's profile | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a425337 |
 | `ads-bidding` | Three bid types: maximum delivery, which is automatic and aims to spend the full budget, a cost cap, or manual. With the last two, how much is spent depends on the cap or the bid | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a421112 |
-
-## Data and access
-
-| ID | Claim | Status | Source |
-|---|---|---|---|
-| `data-export` | On a computer: Settings & Privacy → Data Privacy → Download your data. Chosen files such as Profile, Positions and Skills come first. Shares, Comments, Connections and Messages can take up to 48 hours. The link lasts 72 hours | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
-| `connections-export` | From 20 December 2026 the connections file no longer has email address, current company or title | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
-| `post-analytics-export` | Creator analytics can be exported from a computer: an Excel file for chosen dates, or a table of posts as CSV where the user has it | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a704175 |
-| `api-posting` | Any developer can get permission to post, comment and like for a signed-in member. That is the only member permission open to all beyond name, headline, photo and email | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access |
-| `api-own-posts` | Reading a member's own post statistics needs a separate permission, `r_member_postAnalytics`, from a program LinkedIn vets | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/members/post-statistics |
-| `api-post-text` | Reading back a member's own posts is closed to new applicants | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview |
-| `api-limits` | People search, other members' profiles, job listings and messaging are not open to developers in general | verified 2026-12-29 | Not among the open permissions listed at https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access |
