@@ -195,6 +195,17 @@ to it, and an audit that reads as an attack gets dismissed rather than acted on.
   visible to recruiters without broadcasting availability to clients and boards.
 - **Do not optimize a profile the user cannot defend.** If a rewrite depends on a claim they are
   uneasy about, cut it and say why.
+- **Do not pitch services on a profile built for a job search.** No "Book a call", no "DM me to work
+  together", no booking link in Featured, no rate or package. To a search partner that says the person is
+  looking for clients. It is a different message, not a weaker version of the same one.
+- **Headline and About point to where the user is going. Experience records where they have been.** When
+  the target role differs from the current one, write the first two for the target. Never adjust a past
+  title or scope to match it.
+
+When the profile already mixes the two, say so and say what it costs: a booking link tells a search partner
+this person may not want a seat, and removing it closes a door for clients. Recommend one, based on the
+stated goal. Then do what the user chooses. For someone who really is open to both, use the options in
+`references/headline.md`, "For someone open to more than one path".
 
 ---
 
