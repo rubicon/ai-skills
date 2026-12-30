@@ -6,11 +6,12 @@ Run:  python3 plugins/salience/tests/test_salience_score.py
 Expected p-values are worked out by hand in the comments or computed from
 binomial coefficients, never copied from the code's own output.
 """
-import json, math, os, random, shlex, shutil, subprocess, sys, tempfile, unittest
+import json, math, os, random, re, shlex, shutil, subprocess, sys, tempfile, unittest
 from statistics import NormalDist
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(PLUGIN, "scripts")
+RUN_ON = os.path.join(PLUGIN, "tests", "run_on.py")
 sys.dont_write_bytecode = True
 sys.path.insert(0, SCRIPTS)
 import salience_stats as stats
@@ -136,17 +137,18 @@ class ScoreCase(unittest.TestCase):
         self.env = dict(os.environ, SALIENCE_HOME=self.home)
         self.script = os.path.join(SCRIPTS, "salience-score.py")
 
-    def raw(self, *args, script=None):
-        return subprocess.run([sys.executable, "-S", "-E", script or self.script, *map(str, args)],
+    def raw(self, *args, script=None, on=None):
+        script = [RUN_ON, on, script or self.script] if on else [script or self.script]
+        return subprocess.run([sys.executable, "-S", "-E", *script, *map(str, args)],
                               capture_output=True, text=True, env=self.env)
 
-    def score(self, *args):
-        r = self.raw(*args)
+    def score(self, *args, on=None):
+        r = self.raw(*args, on=on)
         self.assertEqual((r.returncode, r.stderr), (0, ""), r.stdout)
         return json.loads(r.stdout)
 
-    def fails(self, *args):
-        r = self.raw(*args)
+    def fails(self, *args, on=None):
+        r = self.raw(*args, on=on)
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertNotIn("Traceback", r.stderr)
         return r.stderr
@@ -254,6 +256,18 @@ class WhatWouldSettleIt(ScoreCase):
         out = self.compare()
         self.assertEqual(out["band"], "unconfirmed")
         self.assertEqual(out["to_settle"]["per_group_for_smaller_difference"], 64)
+
+    def test_enough_results_that_are_all_the_same_are_not_answered_with_more_of_them(self):
+        self.formats([0] * 30, [0] * 30)
+        out = self.compare()
+        self.assertEqual((out["band"], out["to_settle"]["short_by"]), ("no-read", {"long": 0, "carousel": 0}))
+        how = out["to_settle"]["how"]
+        self.assertIn("More of the same", how)
+        self.assertNotRegex(how, r"26 posts in each group|declare")
+
+    def test_too_few_results_that_are_all_the_same_still_need_more(self):
+        self.formats([0] * 10, [0] * 10)
+        self.assertIn("26 posts in each group", self.compare()["to_settle"]["how"])
 
 
 class WhatIsLeftOut(ScoreCase):
@@ -376,16 +390,26 @@ class Patterns(ScoreCase):
 
 
 class DeclaredTests(ScoreCase):
-    def declare(self, *extra, today=day(0), to=day(60)):
-        return ("declare", "long-beats-carousel", "--hypothesis", "Long posts reach further", "--today", today,
+    def declare(self, *extra, to=day(60)):
+        return ("declare", "long-beats-carousel", "--hypothesis", "Long posts reach further",
                 "posts", "--metric", "impressions", "--window", "d7", "--by", "format",
                 "--groups", "long", "carousel", "--from", day(0), "--to", to, *extra)
 
     def settled(self):
-        return self.score("score", "long-beats-carousel", "--today", day(90))
+        return self.score("score", "long-beats-carousel", on=day(90))
+
+    def test_the_caller_cannot_back_date_a_declaration_or_skip_the_wait(self):
+        self.formats([900 + i for i in range(26)], [100 + i for i in range(26)])
+        command = self.declare()
+        self.fails(*command[:4], "--today", day(0), *command[4:])
+        self.assertFalse(os.path.exists(os.path.join(self.home, "experiments.json")))
+        self.score(*command, on=day(70))
+        self.assertIn("--today", self.fails("score", "long-beats-carousel", "--today", day(90)))
+        out = self.settled()
+        self.assertEqual((out["band"], out["kind"]), ("directional", "exploratory"))
 
     def test_a_declared_test_on_later_posts_can_be_supported(self):
-        self.score(*self.declare())
+        self.score(*self.declare(), on=day(0))
         self.formats([900 + i for i in range(26)], [100 + i for i in range(26)])
         out = self.settled()
         self.assertEqual((out["band"], out["kind"]), ("supported", "declared"))
@@ -398,28 +422,28 @@ class DeclaredTests(ScoreCase):
         self.assertIn("declare", out["to_settle"]["how"])
 
     def test_no_result_before_every_outcome_is_due(self):
-        self.score(*self.declare())
+        self.score(*self.declare(), on=day(0))
         self.formats([900] * 5, [100] * 5)
-        out = self.score("score", "long-beats-carousel", "--today", day(65))
+        out = self.score("score", "long-beats-carousel", on=day(65))
         self.assertEqual((out["band"], out["ready_on"]), ("not-yet", day(71)))
         self.assertNotIn("groups", out)
 
     def test_posts_published_before_the_declaration_make_it_exploratory(self):
-        self.score(*self.declare(today=day(10)))
+        self.score(*self.declare(), on=day(10))
         self.formats([900 + i for i in range(26)], [100 + i for i in range(26)])
         out = self.settled()
         self.assertEqual((out["band"], out["kind"]), ("directional", "exploratory"))
         self.assertIn("before", out["exploratory_because"][0])
 
     def test_labels_added_after_the_numbers_make_it_exploratory(self):
-        self.score(*self.declare())
+        self.score(*self.declare(), on=day(0))
         self.formats([900 + i for i in range(26)], [100 + i for i in range(26)], labelled=day(80))
         out = self.settled()
         self.assertEqual(out["kind"], "exploratory")
         self.assertIn("label", out["exploratory_because"][0])
 
     def test_a_declaration_cannot_be_changed(self):
-        self.score(*self.declare())
+        self.score(*self.declare(), on=day(0))
         self.assertIn("exists", self.fails(*self.declare(to=day(90))))
 
     def test_periods_are_compared_by_date(self):
@@ -469,8 +493,8 @@ class ExperimentMeasurements(ScoreCase):
         self.assertIn("week", out["to_settle"]["how"])
 
     def test_a_declared_outreach_test_can_be_supported(self):
-        self.score("declare", "exp-2", "--hypothesis", "H", "--today", day(0), "experiment",
-                   "--surface", "outreach", "--metric", "reply", "--groups", "A", "B", "--to", day(300))
+        self.score("declare", "exp-2", "--hypothesis", "H", "experiment",
+                   "--surface", "outreach", "--metric", "reply", "--groups", "A", "B", "--to", day(300), on=day(0))
         log = os.path.join(SCRIPTS, "salience-log.py")
         r = subprocess.run([sys.executable, log, "experiment", "observe", "exp-2", "--date", day(1),
                             "--group", "A", "--metric", "reply", "--value", "1"], capture_output=True, env=self.env)
@@ -481,7 +505,35 @@ class ExperimentMeasurements(ScoreCase):
             {"date": day(1), "group": g, "metric": "reply", "value": v}
             for g, hits in (("A", 60), ("B", 20)) for v in [1] * hits + [0] * (200 - hits)]
         self.save("experiments.json", doc["records"])
-        self.assertEqual(self.score("score", "exp-2", "--today", day(301))["band"], "supported")
+        self.assertEqual(self.score("score", "exp-2", on=day(301))["band"], "supported")
+
+
+class Scorecard(unittest.TestCase):
+    """The profile scorecard is added up by hand, so its totals are checked here."""
+
+    def setUp(self):
+        with open(os.path.join(PLUGIN, "skills", "salience-profile", "references", "scorecard.md"),
+                  encoding="utf-8") as fh:
+            self.text = fh.read()
+        weights = re.findall(r"^\| [A-Z][\w ]+ \| ×(\d) \| ×(\d) \| ×(\d) \|$", self.text, re.M)
+        self.assertEqual(len(weights), 9)
+        self.most = [10 * sum(map(int, column)) for column in zip(*weights)]
+
+    def test_the_stated_maximums_follow_from_the_weights(self):
+        stated = re.search(r"out of (\d+) for an executive search, (\d+) for consulting and (\d+) for authority",
+                           " ".join(self.text.split()))
+        self.assertEqual([int(n) for n in stated.groups()], self.most)
+
+    def test_the_examples_use_the_right_maximum(self):
+        text = " ".join(self.text.split())
+        search, consulting, _ = self.most
+        self.assertRegex(text, rf"executive search \d+/{search}\b")
+        self.assertRegex(text, rf"\d+/{consulting} weighted for consulting")
+
+    def test_the_diverging_example_does_diverge(self):
+        raw, weighted, most = map(int, re.search(r"(\d+)/90 raw but (\d+)/(\d+) weighted",
+                                                 " ".join(self.text.split())).groups())
+        self.assertGreater(raw / 90 - weighted / most, .1)
 
 
 class Documentation(ScoreCase):

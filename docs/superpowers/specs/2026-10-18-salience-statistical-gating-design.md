@@ -1,8 +1,8 @@
 # Salience: put the statistics in code
 
 Design for https://github.com/rubicon/ai-skills/issues/46 and https://github.com/rubicon/ai-skills/issues/44.
-Written 2026-10-18, revised the same night after two reviews. Decisions marked as Dax's were made
-by him. The author's own calls are listed at the end so they can be checked.
+Written 2026-10-18, revised the same night after two reviews. Decisions marked as Dax's are
+Dax's. The rest are listed at the end so they can be checked.
 
 Sequenced **after** https://github.com/rubicon/ai-skills/issues/180, which builds the recording
 path and owns the store format this design depends on.
@@ -14,7 +14,8 @@ The design below was followed. What it left open, and what changed:
 - **Bands:** `no-read`, `unconfirmed`, `directional`, `supported`, and `not-yet` for a declared
   comparison whose outcomes are still coming in.
 - **Freezing a hypothesis** is a command, `declare`. A declared comparison cannot be edited and gives
-  no result until its last outcome is due, so there is one look rather than many. An undeclared
+  no result until its last outcome is due, so there is one look rather than many. The date comes from
+  the system clock and cannot be passed in. An undeclared
   comparison stops at `directional`, whatever its size.
 - **The script writes the confidence line.** The design said it emits no prose. The line is the one
   exception, so the skill copies it instead of composing it.
@@ -184,8 +185,7 @@ satisfy it: that needs a real YAML reader or a change to the dependency constrai
 
 - **Shipped scripts are stdlib-only.** CI installs PyYAML in exactly one job, `validate-skills`;
   every per-plugin suite runs a bare `python3 <file>` with no pip step. The plugin installs on
-  arbitrary machines. (PyYAML was installed on the maintainer's Mac on 2026-10-18. That fixes local
-  validator runs and does not change this constraint.)
+  arbitrary machines.
 - Salience is a release-please package: no hand version bump, no hand CHANGELOG entry.
 - Self-contained plugin; no `../` references.
 - `validate-skills.sh` and `check-no-personal-data.sh` must pass.
@@ -228,24 +228,23 @@ https://github.com/rubicon/ai-skills/issues/164.
 
 ## Reviews
 
-**Builder check** (fresh Claude subagent) corrected two things: profile views are not scorable
+**A check against the repository** corrected two things: profile views are not scorable
 (finding 5), and shipped scripts are stdlib-only, which moved calibration to JSON.
 
-**Codex adversarial review**, `codex-cli 0.163.0`, 2026-10-18, two P2 findings, both upheld. Reports
-in `.reviews/codex/`.
+**A design review** on 2026-10-18 raised two findings, both upheld.
 
 1. *Outcome-selected groups.* The original comparison 1 scored top-performers against the rest,
    which is circular and returns maximal confidence on pure noise. The Inference section above is
-   the replacement. Codex's remedy was requested separately and adopted: it added the separate-
+   the replacement. It also brought the separate-
    endpoints rule, the later-window validation of discovered hypotheses, the multiple-testing
-   requirement, and the plus-one correction, none of which the author had.
+   requirement, and the plus-one correction.
 2. *YAML ingestion under stdlib-only.* Moving calibration to JSON left the observations unparseable.
    The store section above is the replacement, and the format decision moves to issue 180.
 
-Codex also corrected the author's reasoning that migration is free because the store is empty: one
+The review also corrected the reasoning that migration is free because the store is empty: one
 empty install does not generalise to every install. The Existing installs rules follow from that.
 
-## The author's calls
+## Other decisions
 
 - **Python, stdlib only.** The repo's other suites are Python; bash is wrong for a permutation test.
 - **Calibration in JSON**, because the script cannot depend on PyYAML and a hand-rolled YAML parser

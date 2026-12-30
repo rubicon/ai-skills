@@ -211,7 +211,7 @@ def judge(ident, spec, declared):
         out["band"] = "no-read"
         out["reason"] = f"fewer than {cal['directional_min']} {cal['unit']} in a group"
     elif len(set(values)) == 1:
-        out["band"], out["reason"] = "no-read", "every result has the same value"
+        out.update(band="no-read", reason="every result has the same value", all_equal=True)
     else:
         test = permutation_test([i["value"] for i in first], [i["value"] for i in second])
         out.update(difference=out["groups"][a]["mean"] - out["groups"][b]["mean"], **test)
@@ -240,6 +240,10 @@ def to_settle(out, cal, sizes, why):
     if target is None:
         need["how"] = ("Nothing here can settle it. One week's count depends on the week before, and there is no "
                        "comparison group, so this stays directional at best")
+    elif out.get("all_equal") and min(sizes.values()) >= target:
+        need["how"] = (f"More of the same will not settle it: both groups have {target} {cal['unit']} or more and "
+                       "every result is identical. Test a bigger change, or measure something that varies")
+        return need
     elif out["band"] == "unconfirmed" and min(sizes.values()) >= target:
         need["per_group_for_smaller_difference"] = cal["smaller_effect_min"]
         need["how"] = (f"A large difference would probably have shown by now. Finding a smaller one takes about "
@@ -257,7 +261,7 @@ def cmd_compare(a):
 
 def cmd_declare(a):
     spec = spec_from(a)
-    today = str(store.parse_date(a.today, "--today"))
+    today = str(store.today())
     end = spec["to"] if a.what == "experiment" else max(r[1] for r in spec["ranges"])
     store.parse_date(end, "--to")
     record = {"id": a.id, "hypothesis": a.hypothesis, "changed": None, "started": today, "window_days": None,
@@ -285,7 +289,7 @@ def cmd_score(a):
         raise StoreError(f"{a.id} was not declared. Use compare for an exploratory look")
     spec = record["declared"]["comparison"]
     due = ready_on(spec)
-    if str(store.parse_date(a.today, "--today")) < due:
+    if str(store.today()) < due:
         return {"comparison": spec, "band": "not-yet", "ready_on": due,
                 "line": f"Confidence: not-yet (results are complete on {due})"}
     return judge(a.id, spec, record["declared"]["on"])
@@ -295,7 +299,6 @@ def parser():
     p = argparse.ArgumentParser(prog="salience-score.py", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
-    today = {"default": str(datetime.date.today()), "metavar": "DATE", "help": "defaults to today"}
 
     def metric(c):
         c.add_argument("--metric", choices=METRICS, required=True)
@@ -337,12 +340,10 @@ def parser():
     c.set_defaults(run=cmd_declare)
     c.add_argument("id")
     c.add_argument("--hypothesis", required=True)
-    c.add_argument("--today", **today)
     comparisons(c, True)
     c = sub.add_parser("score")
     c.set_defaults(run=cmd_score)
     c.add_argument("id")
-    c.add_argument("--today", **today)
     return p
 
 
