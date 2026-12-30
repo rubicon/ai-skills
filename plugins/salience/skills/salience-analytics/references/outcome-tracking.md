@@ -121,8 +121,8 @@ every analytics tool.
 
 1. **Report correlation as correlation.** "The three posts before that inquiry were all measurement
    pillar" — not "that pillar generated it."
-2. **Refuse conclusions from too little data.** Two posts is not a trend. Say "not enough yet."
-   The configured floor is five samples.
+2. **The script sets the confidence.** Score every comparison and keep to the wording its band allows.
+   When it cannot support a conclusion, say what would. See `confidence.md`.
 3. **Prefer the boring explanation.** Cadence, timing, and audience size explain more variance than
    hook selection.
 4. **Never invent a metric.** If it is unavailable, say what would be needed to know it.

@@ -7,6 +7,24 @@ by him. The author's own calls are listed at the end so they can be checked.
 Sequenced **after** https://github.com/rubicon/ai-skills/issues/180, which builds the recording
 path and owns the store format this design depends on.
 
+## As built (2026-12-29)
+
+The design below was followed. What it left open, and what changed:
+
+- **Bands:** `no-read`, `unconfirmed`, `directional`, `supported`, and `not-yet` for a declared
+  comparison whose outcomes are still coming in.
+- **Freezing a hypothesis** is a command, `declare`. A declared comparison cannot be edited and gives
+  no result until its last outcome is due, so there is one look rather than many. An undeclared
+  comparison stops at `directional`, whatever its size.
+- **The script writes the confidence line.** The design said it emits no prose. The line is the one
+  exception, so the skill copies it instead of composing it.
+- **Group sizes** are derived, and tests recompute them. The reasoning is in
+  `plugins/salience/skills/salience-analytics/references/confidence.md`.
+- **Weekly profile counts stop at `directional`,** because one week's count depends on the last.
+- **Outreach replies** are scored from experiment measurements, one 0 or 1 per message.
+- **The store is JSON,** two files, as settled in https://github.com/rubicon/ai-skills/issues/180.
+- https://github.com/rubicon/ai-skills/issues/58 is included, because it changes the same rule.
+
 ## Intent
 
 Salience guards against inflated analytics findings by telling the model not to inflate them. The

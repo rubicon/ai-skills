@@ -110,11 +110,32 @@ Rules:
 
 1. **Report correlation as correlation.** "The three posts before that inquiry were all in the
    MarTech pillar" — not "that pillar generated the inquiry."
-2. **Refuse to draw conclusions from too little data.** Two posts is not a trend. Say "not enough
-   yet" rather than inventing a pattern.
+2. **The script sets the confidence, not you.** Before saying one group did better than another, run
+   `scripts/salience-score.py` and copy its `Confidence:` line word for word. Use only the wording its
+   band allows, all the way to the recommendation. See **Confidence** below.
 3. **Prefer the boring explanation.** Cadence, timing, and audience size explain more variance than
    hook selection.
 4. **Never invent a metric.** If the number is not available, say what would be needed to know.
+
+---
+
+## Confidence
+
+Read `references/confidence.md` before comparing anything.
+
+- **What happened is always reported,** however few posts there are. "These three got the most
+  comments" is a count. `rank` gives it, and it never carries a confidence.
+- **A comparison is always scored.** `compare` for a look now, at most `directional`. `declare` then
+  `score` for a question worth settling.
+- **"I cannot tell why" is a complete answer** when it is true. A possible reason is offered as
+  something to test, never as the finding.
+- **Never stop at "not enough data".** Give the script's `to_settle` in plain words: how many more
+  posts, in which group. Where no script applies, name the evidence that would change the answer.
+- **Do not judge a slow result early.** A profile rewrite for an executive search is judged by
+  conversations, at the pace of searches, not by a month of views.
+
+The bands are `no-read`, `unconfirmed`, `directional` and `supported`, with `not-yet` for a declared
+question still running. If the script stops with an error, report the error. Do not estimate a band.
 
 ---
 
@@ -222,4 +243,5 @@ these tools waste a user's time on the wrong problem.
 
 ## References
 
+- `references/confidence.md` — scoring commands, what each band lets you say, where the numbers come from
 - `references/outcome-tracking.md` — recording commands, the export, the review templates, worked diagnosis
