@@ -91,8 +91,14 @@ def _text(record, names, where):
             raise StoreError(f"{where}: {name} must be text or null")
 
 
+def day_of(reading, metric):
+    """The day this number was true. `observed_on` holds the ones that differ from the rest."""
+    return reading.get("observed_on", {}).get(metric, reading["observed"])
+
+
 def _check_reading(reading, published, window, where):
-    _keys(reading, READING_KEYS, where)
+    _keys({k: v for k, v in reading.items() if k != "observed_on"} if isinstance(reading, dict) else reading,
+          READING_KEYS, where)
     age = (parse_date(reading["observed"], f"{where} observed date") - published).days
     if age < 0:
         raise StoreError(f"{where} was observed before the post was published")
@@ -111,6 +117,14 @@ def _check_reading(reading, published, window, where):
             raise StoreError(f"{where} has an unknown metric: {metric}")
         if not is_count(value):
             raise StoreError(f"{where}: {metric} must be a whole number, zero or more")
+    own_days = reading.get("observed_on", {})
+    if not isinstance(own_days, dict):
+        raise StoreError(f"{where}: observed_on must be an object")
+    for metric, date in own_days.items():
+        if metric not in reading["tier4"]:
+            raise StoreError(f"{where} has a date for {metric} and no number")
+        if window_for((parse_date(date, f"{where} {metric} date") - published).days) != window:
+            raise StoreError(f"{where}: {metric} was observed on {date}, which is not in that window")
 
 
 def _check_post(record, where):
