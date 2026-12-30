@@ -50,8 +50,8 @@ Include:
 Limit to three colors. Type large enough to read at phone width.
 
 ### Mobile crop test
-Before finalizing, check at phone portrait, tablet, and desktop. LinkedIn crops aggressively and
-mobile is where most of the traffic is. If the value proposition is unreadable on a phone, the
+Before finalizing, check at phone portrait, tablet, and desktop. The visible part changes with
+the screen. If the value proposition is unreadable on a phone, the
 banner does not work, however good it looks on a laptop.
 
 ### Goal-matched content

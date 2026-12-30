@@ -54,7 +54,8 @@ Walk through these; several are frequently missed:
   contract/fractional if advisory work is in scope)
 - **Public profile visibility** — full public profile on
 - **Custom URL** — claimed
-- **Industry and location** — set accurately; both are hard filters in search
+- **Industry and location** — set accurately. Recruiters can filter on both, and LinkedIn says a member
+  with no industry does not appear when one is chosen
 - **Services** (Add profile section → Add services) — turn on for consulting and fractional work. It
   adds a Services section to the profile. The Request services button needs a paid plan
 - **"Make follow primary"** — appropriate for authority goals; changes the primary button from
@@ -64,9 +65,10 @@ Walk through these; several are frequently missed:
 
 ## Geography
 
-Location is a hard filter. An executive open to relocation or remote work who lists only a metro
-area is filtered out of searches they would take. Set the location honestly and use About and role
-preferences to state openness to remote or relocation explicitly.
+Recruiters can filter by location, and can choose to include people who said they are open to
+relocating. Someone who would move and never said so in their job preferences is missed when the search is
+for the place they would move to. Set the location honestly, and state openness to relocation or remote work in the preferences first, then in About.
+Row `recruiter-filters` in the platform facts has the details.
 
 ## What not to do
 

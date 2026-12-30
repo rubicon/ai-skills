@@ -41,7 +41,7 @@ record only after you confirm.
 | `Endorsement_Received_Info.csv` | Which skills others vouch for |
 | `Recommendations_Received.csv` | Proof points, and useful voice samples |
 | `Shares.csv` | Content history and voice samples |
-| `Connections.csv` | Relationship seeding — large, imported selectively. New exports carry names and dates, not employers |
+| `Connections.csv` | Relationship seeding — large, imported selectively. New exports carry names, profile links and dates, not employers |
 
 ## Limits
 
