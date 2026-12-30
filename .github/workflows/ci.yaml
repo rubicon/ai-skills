@@ -24,6 +24,8 @@ jobs:
         run: bash scripts/test-validate-skills.sh
       - name: Validate skill and plugin structure
         run: bash scripts/validate-skills.sh
+      - name: check-tests-passed.py test suite
+        run: python3 scripts/test_check_tests_passed.py
       - name: check-no-personal-data.sh test suite
         run: bash scripts/test-check-no-personal-data.sh
       - name: Check installed content carries no personal data
@@ -103,6 +105,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: star-chart test suite
         run: bash skills/star-chart/scripts/tests/test-star-chart.sh
+
+  tests-passed:
+    # The one test check branch protection needs to require: green only when every job in `needs`
+    # succeeded. Add each new test job to the list; the script fails when one is missing.
+    # always(): without it a failed test job would skip this one, and a skipped check counts as passed.
+    if: always()
+    needs: [pitstop-tests, loadout-tests, outbound-review-gate-tests, right-stuff-guard-tests, secret-santa-tests, star-chart-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check every test job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/check-tests-passed.py .github/workflows/ci.yaml
 
   validate-policy:
     runs-on: ubuntu-latest
