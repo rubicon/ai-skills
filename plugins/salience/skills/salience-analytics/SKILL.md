@@ -196,5 +196,4 @@ these tools waste a user's time on the wrong problem.
 
 ## References
 
-- `references/reading-comments.md` — sorting comments by what they answer, and what each kind suggests
 - `references/outcome-tracking.md` — schemas, the review templates, worked diagnosis
