@@ -31,8 +31,8 @@ scripts/validate-skills.sh        # repo convention checker (structure, frontmat
 
 Skills are **directories**, never flat `.md` files — that is what makes them
 discoverable by Claude Code's `Skill` tool and by skillshare. Each skill's
-`version:` uses full SemVer; the root `CHANGELOG.md` is a one-line-per-skill
-summary while per-skill changelogs hold the detail.
+`version:` uses full SemVer. release-please writes the root `CHANGELOG.md` from
+Conventional Commits PR titles; per-skill changelogs hold the detail.
 
 ## The `identity-theft` skill
 
