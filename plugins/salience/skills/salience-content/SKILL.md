@@ -155,6 +155,19 @@ user cannot share: `references/ideation.md`.
 | Audience fit | Written for peers when the target is buyers, or vice versa |
 | Close | No clear thought or action left with the reader |
 
+**Score against the user's own posts first.** Before scoring, run
+`"${CLAUDE_PLUGIN_ROOT}/scripts/salience-score.py" patterns --window d30 --by hook_type`, and the same for
+`format`.
+
+- **If it returns labels,** say how this draft compares, with the counts: "Number hooks are on 6 of your 12
+  best posts, against 25 of all 120. This draft opens on a question, which is on 1 of the 12 best. Lead with
+  the 14-to-6 figure instead." Give the hook an 8 or more only when its type is marked `pattern`. Name
+  anything the draft shares with the worst tenth.
+- **If it returns too few posts,** score on the table above and say the score rests on general practice, not
+  on their results. Do not build a pattern from a few posts by eye.
+- **It is still an idea, not proof.** A draft may break a pattern on purpose. Say what the pattern is and
+  let the user choose. How to read it: `../salience-analytics/references/confidence.md`.
+
 Report honestly. A 4/10 post told it is a 7 gets published and underperforms, and the user learns
 nothing.
 

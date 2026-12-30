@@ -125,6 +125,8 @@ Read `references/confidence.md` before comparing anything.
 
 - **What happened is always reported,** however few posts there are. "These three got the most
   comments" is a count. `rank` gives it, and it never carries a confidence.
+- **What the best and worst posts share** comes from `patterns`, once there are 100 posts. It is an idea to
+  test, and `salience-content` scores new drafts against it.
 - **A comparison is always scored.** `compare` for a look now, at most `directional`. `declare` then
   `score` for a question worth settling.
 - **"I cannot tell why" is a complete answer** when it is true. A possible reason is offered as

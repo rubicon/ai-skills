@@ -2,6 +2,7 @@
 """salience-score.py — work out how much the recorded numbers can support.
 
   rank      order posts by a metric. A ranking is a count, so it has no confidence
+  patterns  count which labels the user's best and worst tenth of posts carry
   compare   compare two groups now. The result is exploratory
   declare   write down a comparison before its results exist
   score     score a declared comparison once its results are in
@@ -29,6 +30,10 @@ CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 DATA_TIERS = {"paste": "T0", "reported": "T0", "linkedin-export": "T1", "api": "T2"}
 RANK_NOTE = ("A ranking only orders what was recorded. The top posts were picked by their result, so nothing "
              "about why they did well can be concluded from it.")
+
+
+PATTERN_NOTE = ("These posts were picked by their result, so a pattern here is an idea to test and not a finding. "
+                "To confirm one, declare it and score it on posts published later.")
 
 
 def ready():
@@ -63,6 +68,38 @@ def cmd_rank(a):
             "ranking": [{"rank": values.index(f["value"]) + 1, "id": f["post"]["id"], "date": f["post"]["date"],
                          **{n: f["post"][n] for n in LABELS}, "value": f["value"]} for f in found],
             "left_out": {"no_outcome_in_window": missing}, "note": RANK_NOTE}
+
+
+def cmd_patterns(a):
+    ready()
+    with open(CONFIG, encoding="utf-8") as fh:
+        needed = json.load(fh)["patterns"]
+    reactions, _ = readings("reactions", a.window)
+    comments = {f["post"]["id"]: f["value"] for f in readings("comments", a.window)[0]}
+    dated = sum(p["outcomes"][a.window] is not None for p in store.load(POSTS)["records"])
+    both = [(f["value"] + needed["comment_weight"] * comments[f["post"]["id"]], f["post"][a.by])
+            for f in reactions if f["post"]["id"] in comments]
+    scored = sorted(((score, label) for score, label in both if label is not None), reverse=True)
+    out = {"window": a.window, "by": a.by, "posts": len(scored),
+           "score": f"reactions + {needed['comment_weight']} x comments",
+           "left_out": {"no_reactions_or_comments": dated - len(both), "no_label": len(both) - len(scored)}}
+    if len(scored) < needed["min_posts"]:
+        return {**out, "needed": needed["min_posts"],
+                "note": f"A tenth of {len(scored)} posts is too few to show a pattern. Use rank to see what did well"}
+    size = len(scored) // 10
+    # Posts tied with the last one in are kept, so chance does not decide which count.
+    top = [s for s in scored if s[0] >= scored[size - 1][0]]
+    bottom = [s for s in scored if s[0] <= scored[-size][0]]
+    counts = [collections.Counter(label for _, label in group) for group in (top, bottom, scored)]
+    rows = []
+    for value, total in counts[2].most_common():
+        high, low = counts[0][value], counts[1][value]
+        rows.append({"value": value, "top": high, "bottom": low, "all": total, "pattern":
+                     high >= needed["min_top_posts"] and high * len(scored) > total * len(top)
+                     and low * len(scored) <= total * len(bottom)})
+    for name, group in (("top", top), ("bottom", bottom)):
+        out[name] = {"n": len(group), "scores": [group[-1][0], group[0][0]]}
+    return {**out, "labels": rows, "note": PATTERN_NOTE}
 
 
 def spec_from(a):
@@ -289,6 +326,10 @@ def parser():
     c = sub.add_parser("rank")
     c.set_defaults(run=cmd_rank)
     metric(c)
+    c = sub.add_parser("patterns")
+    c.set_defaults(run=cmd_patterns)
+    c.add_argument("--window", choices=tuple(WINDOWS), required=True)
+    c.add_argument("--by", choices=LABELS, required=True)
     c = sub.add_parser("compare")
     c.set_defaults(run=cmd_compare)
     comparisons(c, False)

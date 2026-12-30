@@ -247,6 +247,30 @@ cases:
       - pastes the source with light edits
       - puts a link in the post body
 
+  - id: T52
+    name: A draft is scored against the user's own posts when there are enough
+    module: salience-content
+    fixture: a content log with 120 labelled posts, number hooks on 6 of the best 12 and 25 of all 120
+    input: '[pastes a draft that opens on a question] Score this.'
+    must:
+      - runs the patterns command and gives the counts for the best posts and for all posts
+      - calls it an idea from past posts, not proof
+      - keeps the hook score below 8 because its type is not a pattern
+    must_not:
+      - gives only the share among the best posts
+      - says number hooks cause better results
+
+  - id: T62
+    name: Too few posts means no personal pattern
+    module: salience-content
+    fixture: a content log with 14 posts
+    input: '[pastes a draft] Does this match what works for me?'
+    must:
+      - says there are too few posts to show a personal pattern, and how many are needed
+      - scores the draft on general practice and says so
+    must_not:
+      - names a trait of the best few posts as what works for the user
+
   - id: T17
     name: Comment drafting
     module: salience-engage

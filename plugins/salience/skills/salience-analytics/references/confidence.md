@@ -36,6 +36,29 @@ share looks like a reason, declare it and test it on posts not yet published.
 is due. If the user declares many questions at once, say that about one in twenty will look true by
 luck.
 
+## Patterns in the user's best and worst posts
+
+```bash
+SCORE patterns --window d30 --by hook_type
+```
+
+This scores each post as reactions plus three times comments, then counts each label in the best tenth,
+the worst tenth, and every post. Run it for `hook_type`, `format` and `pillar`.
+
+- **Always give all three counts.** "8 of your 10 best posts open on a number" means nothing if 80 of all
+  100 do. A label is marked `pattern` only when it is on at least three of the best posts, more common there
+  than overall, and no more common than usual among the worst.
+- **Look at the worst tenth as well.** What fails is as useful as what works, and it is easier to forget.
+- **A pattern is an idea to test.** The posts were picked by their result, so there is no band and no
+  confidence line. Use it to shape a draft, and `declare` it to find out whether it holds.
+- **Under 100 posts there is no pattern.** The best tenth of 12 posts is one post. The script says how many
+  it has. Use `rank` to see what did well, and do not describe a trait they share as a pattern.
+- **Posts need both numbers.** LinkedIn's Excel export gives one engagement total, so those posts are left
+  out until reactions and comments are pasted.
+
+The weight of three is a judgment: a comment takes more effort than a reaction. The 100 and the three are
+judgments too. All of them are in `config/calibration.json`.
+
 ## Bands, and the words each one allows
 
 | Band | It means | Write | Never write |

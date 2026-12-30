@@ -1,6 +1,11 @@
 {
   "about": "Group sizes for salience-score.py. The reasoning is in skills/salience-analytics/references/confidence.md, and tests recompute the numbers.",
   "alpha": 0.05,
+  "patterns": {
+    "min_posts": 100,
+    "min_top_posts": 3,
+    "comment_weight": 3
+  },
   "surfaces": {
     "post": {
       "unit": "posts",

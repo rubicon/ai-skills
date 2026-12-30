@@ -310,6 +310,71 @@ class Ranking(ScoreCase):
         self.assertNotEqual(r.returncode, 0)
 
 
+class Patterns(ScoreCase):
+    """100 posts. Post n gets n comments and no reactions, so post 99 is best and post 0 is worst."""
+
+    def fill(self, hook, count=100, metrics=lambda n: {"reactions": 0, "comments": n}):
+        records = []
+        for n in range(count):
+            post = self.post(n, 1, hook_type=hook(n))
+            post["outcomes"]["d7"]["tier4"] = metrics(n)
+            records.append(post)
+        self.save("content-log.json", records)
+
+    def patterns(self):
+        return self.score("patterns", "--window", "d7", "--by", "hook_type")
+
+    def test_counts_are_given_for_the_top_the_bottom_and_every_post(self):
+        # "number" is on all ten best posts and on 20 others. "question" is on the ten worst and 60 others.
+        self.fill(lambda n: "number" if n >= 90 or n % 4 == 0 and 10 <= n < 90 else "question")
+        out = self.patterns()
+        self.assertEqual((out["posts"], out["top"]["n"], out["bottom"]["n"]), (100, 10, 10))
+        rows = {r["value"]: r for r in out["labels"]}
+        self.assertEqual(rows["number"], {"value": "number", "top": 10, "bottom": 0, "all": 30, "pattern": True})
+        self.assertEqual(rows["question"], {"value": "question", "top": 0, "bottom": 10, "all": 70, "pattern": False})
+
+    def test_a_label_as_common_everywhere_is_not_a_pattern(self):
+        self.fill(lambda n: "number")
+        self.assertFalse(self.patterns()["labels"][0]["pattern"])
+
+    def test_a_label_common_at_both_ends_is_not_a_pattern(self):
+        self.fill(lambda n: "story" if n >= 95 or n < 5 else "number")
+        self.assertFalse({r["value"]: r for r in self.patterns()["labels"]}["story"]["pattern"])
+
+    def test_two_top_posts_are_not_a_pattern(self):
+        self.fill(lambda n: "story" if n >= 98 else "number")
+        self.assertFalse({r["value"]: r for r in self.patterns()["labels"]}["story"]["pattern"])
+
+    def test_a_comment_counts_three_times_a_reaction(self):
+        # Reactions alone would put post 0 first. Three times the comments puts post 99 first.
+        self.fill(lambda n: "number" if n == 99 else "story",
+                  metrics=lambda n: {"reactions": 200 - 2 * n, "comments": n})
+        rows = {r["value"]: r for r in self.patterns()["labels"]}
+        self.assertEqual((rows["number"]["top"], rows["number"]["bottom"]), (1, 0))
+
+    def test_fewer_than_a_hundred_posts_give_no_pattern_and_say_how_many_are_needed(self):
+        self.fill(lambda n: "number", count=99)
+        out = self.patterns()
+        self.assertNotIn("labels", out)
+        self.assertEqual((out["posts"], out["needed"]), (99, 100))
+
+    def test_posts_without_both_numbers_or_a_label_are_left_out_and_counted(self):
+        self.fill(lambda n: None if n == 0 else "number", count=102,
+                  metrics=lambda n: {"comments": n} if n == 1 else {"reactions": 0, "comments": n})
+        out = self.patterns()
+        self.assertEqual((out["posts"], out["left_out"]), (100, {"no_reactions_or_comments": 1, "no_label": 1}))
+
+    def test_ties_at_the_cut_are_all_kept(self):
+        self.fill(lambda n: "number", metrics=lambda n: {"reactions": 0, "comments": max(0, n - 40)})
+        self.assertEqual(self.patterns()["bottom"], {"n": 41, "scores": [0, 0]})
+
+    def test_a_pattern_never_carries_confidence(self):
+        self.fill(lambda n: "number")
+        out = self.patterns()
+        self.assertFalse({"band", "p", "line"} & set(out))
+        self.assertIn("declare", out["note"])
+
+
 class DeclaredTests(ScoreCase):
     def declare(self, *extra, today=day(0), to=day(60)):
         return ("declare", "long-beats-carousel", "--hypothesis", "Long posts reach further", "--today", today,
@@ -426,7 +491,7 @@ class Documentation(ScoreCase):
             lines = fh.read().replace("\\\n", " ").splitlines()
         self.formats([1, 2, 3, 4], [5, 6, 7, 8])
         commands = [shlex.split(line)[1:] for line in lines if line.startswith("SCORE ")]
-        self.assertEqual([c[0] for c in commands], ["rank", "compare", "compare", "declare", "score", "declare"])
+        self.assertEqual([c[0] for c in commands], ["rank", "compare", "compare", "declare", "score", "declare", "patterns"])
         for command in commands:
             with self.subTest(command=command):
                 self.score(*command)
