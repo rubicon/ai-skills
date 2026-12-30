@@ -794,6 +794,51 @@ class ClaimDrift(unittest.TestCase):
         self.repo.commit("b.txt", "b\n", "later")
         self.assertEqual(self.drift(SESSION_B), "none")
 
+    def claim(self, session):
+        rc, lines, err = run_flag(self.repo.root, "--claim", session)
+        self.assertEqual(rc, 0, err)
+        return dict(l.split(": ", 1) for l in lines)
+
+    def sibling_handoff(self, minutes_ago=60):
+        """Session A holds the configured path, so session B's own handoff is a sibling beside it."""
+        self.write_own_handoff(minutes_ago=minutes_ago)
+        sibling = self.claim(SESSION_B)["write"]
+        self.assertNotEqual(sibling, self.handoff)
+        then = time.time() - minutes_ago * 60
+        os.utime(sibling, (then, then))
+        return sibling
+
+    def test_a_session_whose_handoff_is_a_sibling_gets_drift_for_a_later_change(self):
+        self.sibling_handoff()
+        self.repo.write("a.txt", "changed\n")
+        d = self.drift(SESSION_B)
+        self.assertIn("1 file changed", d)
+        self.assertIn("60 min", d)
+
+    def test_a_session_whose_handoff_is_a_sibling_with_nothing_changed_has_no_drift(self):
+        self.sibling_handoff()
+        self.assertEqual(self.drift(SESSION_B), "none")
+
+    def test_a_sibling_handoff_is_still_measured_once_the_configured_path_is_free(self):
+        sibling = self.sibling_handoff()
+        os.remove(self.handoff)
+        self.repo.write("a.txt", "changed\n")
+        claimed = self.claim(SESSION_B)
+        self.assertEqual(claimed["write"], self.handoff)
+        self.assertTrue(claimed["earlier"].startswith(sibling), claimed["earlier"])
+        self.assertIn("1 file changed", claimed["drift"])
+
+    def test_earlier_names_the_handoff_drift_was_measured_from(self):
+        sibling = self.sibling_handoff()
+        self.assertEqual(self.claim(SESSION_B)["earlier"], f"{sibling} (60 min)")
+        self.assertEqual(self.claim(SESSION_A)["earlier"], f"{self.handoff} (60 min)")
+
+    def test_earlier_is_none_when_there_was_no_handoff_to_measure_from(self):
+        first = self.claim(SESSION_A)
+        self.assertEqual((first["earlier"], first["drift"]), ("none", "none"))
+        beside_another = self.claim(SESSION_B)
+        self.assertEqual((beside_another["earlier"], beside_another["drift"]), ("none", "none"))
+
     def test_outside_git_drift_is_unknown_not_none(self):
         repo = Repo(git=False)
         self.addCleanup(repo.tmp.cleanup)
