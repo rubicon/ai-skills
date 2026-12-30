@@ -125,7 +125,7 @@ Key points:
 
 - Issue → `dev/<issue-number>-<short-kebab-description>` branch → PR → merge. No direct pushes to `main`.
 - Semantic commit prefixes: `feat:`, `fix:`, `docs:`, `chore:`.
-- release-please writes every `CHANGELOG.md` release entry and tag when its release PR merges. Do not update a changelog or push a release tag by hand; a new package's first entry and baseline tag are the exceptions.
+- release-please writes every `CHANGELOG.md` release entry and tag when its release PR merges. Do not update a changelog or push a release tag by hand. The exceptions are a new package's first entry and baseline tag, and the edit to house format after a release.
 - Create GitHub releases only when public skill content changes. Releases should reflect skill additions, updates, or removals that affect end users.
 
 ## Git Hosting
