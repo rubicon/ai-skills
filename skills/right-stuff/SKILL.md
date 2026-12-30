@@ -32,16 +32,16 @@ A label ends in one of exactly four ways, approvals included:
 - `Pin the dependency version (Right Thing) (Recommended)`: one option is both, in this order
 - `Skip the migration`: no marker
 
-**Fact questions** ask for something only the user knows. Offer the real values you found, such as `staging database (Right Thing)` / `production database`; never invent one. With fewer than two real values, ask a decision question over the actions open to you, such as `Wait for the value (Right Thing)` / `Continue without it`. An option that names an action (push to both) also makes it a decision question. A fact answer approves nothing the user's request had not already approved.
+**Fact questions** ask for something only the user knows. Offer the real values you found, such as `staging database (Right Thing)` / `production database`; never invent one, and leave anything else to "Other". With fewer than two real values, ask a decision question over the actions open to you, such as `Wait for the value (Right Thing)` / `Continue without it`. An option that names an action (push to both) also makes it a decision question. A fact answer approves nothing the user's request had not already approved.
 
 ## Building each question
 
 1. `(Right Thing)` is what a careful senior expert would choose on correctness, safety, and reversibility, ignoring speed and cost. Every single-select has exactly one, every multi-select at least one. When the options differ only by something you cannot know (a fact, a taste), it is the one that does least harm if wrong; then the easiest to undo; then the most conventional. Name that basis in its description, without inventing stakes.
-2. `(Recommended)` is what you would do, given the user's goals, deadlines, and constraints. When the `(Right Thing)` option costs little extra, such as seconds, it carries both markers. A single-select has at most one, and none when you have no evidence for any option, as in a fact or a taste.
+2. `(Recommended)` is what you would do, given the user's goals, deadlines, and constraints. When the `(Right Thing)` option costs little extra, such as seconds, it carries both markers. Mark none when you have no evidence for any option, as in a fact or a taste; otherwise a single-select has exactly one.
 3. Option 1 is the `(Recommended)` option, even when the `(Right Thing)` one is safer. With no `(Recommended)`, it is the `(Right Thing)` one.
 4. In a single-select with the markers on different options, end the `(Recommended)` description with "Saves <what the other marked option would cost>; gives up <what it would protect>."
 5. In a multi-select with three or more options, leave at least one unmarked.
-6. Four options at most: keep every marked option and one unmarked, or split the question. "Other" is added automatically.
+6. Four options at most: keep every marked option and one unmarked, or split the question. "Other" is added for you.
 
 Before sending, check that the words recommend, right thing, best practice, and responsible appear only in label suffixes, never in a question or description, and that your chat before the call says only that a decision is waiting.
 
