@@ -72,7 +72,9 @@ from collections import namedtuple
 DEFAULT_OWNED = ""
 DEFAULT_RECEIPT_DIR = "~/.claude/state/outbound-review"
 DEFAULT_FORGEJO_HOST = "forgejo"
-GH_ENV = ("GH_REPO", "GH_HOST", "GIT_DIR")  # variables that decide which repo gh posts to
+GIT_ENV = ("GIT_DIR", "GIT_COMMON_DIR", "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_GLOBAL",
+           "GIT_CONFIG_SYSTEM")  # variables that can give git other remotes than the checkout's
+GH_ENV = ("GH_REPO", "GH_HOST", *GIT_ENV)  # variables that decide which repo gh posts to
 MAX_COMMAND = 256 * 1024
 MAX_TEXT = 1024 * 1024
 MAX_DEPTH = 4
@@ -105,7 +107,9 @@ class Ctx:
         self.aliases = set()
         self.vars = {}
         self.autoexport = False
-        self.env = {k: os.environ[k] for k in GH_ENV if os.environ.get(k)}
+        # The hook reads the remotes under the same GIT_CONFIG_* variables it was started with, so only a command
+        # that sets one makes them unknown.
+        self.env = {k: os.environ[k] for k in GH_ENV if os.environ.get(k) and not k.startswith("GIT_CONFIG")}
 
 
 # --------------------------------------------------------------------------
@@ -225,8 +229,8 @@ def _remote_config(cwd):
 
 def cwd_repos(ctx, env):
     """Repos gh would act on from the cwd: the `gh repo set-default` remote if one is marked, else every remote.
-    None when GIT_DIR points git somewhere else."""
-    if ctx.moved or env.get("GIT_DIR"):
+    None when a GIT_ENV variable may point git somewhere else."""
+    if ctx.moved or any(env.get(k) for k in GIT_ENV):
         return []
     stdout = _remote_config(ctx.cwd or os.getcwd())
     if stdout is None:
@@ -1200,10 +1204,14 @@ def main_thread_helper_use(toks, expanded, base, word, rest, ctx, ci=0):
 
 def rescan_arguments(toks, i, base, ctx, depth):
     """A string argument that another program runs as a shell command (watch, tmux, script -c, ssh, git -c alias,
-    git rebase --exec, vim -c, osascript -e) is scanned like a command of its own."""
+    git rebase --exec, vim -c, osascript -e) is scanned like a command of its own, also when a wrapper such as
+    sudo or timeout runs that program."""
     posts = []
     if base not in CARRIERS and not INTERPRETERS.match(base):
-        return posts
+        i, base = next(((j, os.path.basename(t)) for j, t in enumerate(toks) if j > i and not ASSIGN_RE.match(t)
+                        and (os.path.basename(t) in CARRIERS or INTERPRETERS.match(os.path.basename(t)))), (i, None))
+        if base is None:
+            return posts
     if base == "git":
         for j in range(i + 1, len(toks)):
             if "=!" not in toks[j]:
@@ -1238,7 +1246,9 @@ def rescan_arguments(toks, i, base, ctx, depth):
             try:
                 posts += scan(text, ctx, depth + 1)
             except Exception:
-                posts.append(Post([], None, None, "a gated call inside an argument string could not be parsed"))
+                # A shell would reject it too, so it is likely prose ("don't use curl"), which no receipt can unlock.
+                if looks_like_gated(text) or runs_record(plain) or names_api(text):
+                    posts.append(Post([], None, None, "a gated call inside an argument string could not be parsed"))
     return posts
 
 
@@ -1271,6 +1281,11 @@ def http_target(url):
     if found:
         return True, make_repo(host, *found.groups())
     return bool(re.match(r"^/(?:api/(?:v1|v3|graphql)|graphql)(?:/|$)", path)) and is_api_host(host), None
+
+
+def names_api(text):
+    """Does text that cannot be parsed hold a GitHub or Forgejo API URL with a path?"""
+    return any("/" in w and http_target(w)[0] for w in re.split(r"[\s'\"]+", text))
 
 
 def curl_posts(base, args, ctx):
@@ -1374,7 +1389,6 @@ def simple_command(toks, ctx, depth):
         for j in range(i + 1, len(toks)):
             if os.path.basename(toks[j]) in ("curl", "wget") and not ASSIGN_RE.match(toks[j]):
                 posts += curl_posts(os.path.basename(toks[j]), toks[j + 1:], ctx)
-                break
     if ANSI_C in word and PAIR_RE.search(" ".join(rest)):
         posts.append(Post([], None, None, "the command name uses $'...' quoting"))
     gh_at = next((j for j, tok in enumerate(toks) if os.path.basename(tok) == "gh" and not ASSIGN_RE.match(tok)), None)

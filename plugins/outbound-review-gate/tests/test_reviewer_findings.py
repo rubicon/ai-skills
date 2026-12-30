@@ -1227,6 +1227,34 @@ class TestDeferredEdges(ShellCase):
             with self.subTest(command):
                 self.assertAllowed(self.bash(command, env=self.NONE))
 
+    def test_text_that_mentions_curl_and_cannot_be_parsed_is_denied_only_when_it_names_an_api(self):
+        # A string a shell would reject is prose typed into another program, and no receipt could unlock it.
+        for text in ("Don't use curl here, use gh", "Don't wget https://example.test/file",
+                     "Don't use curl on api.github.com"):
+            with self.subTest(text):
+                self.assertAllowed(self.bash(f'tmux send-keys -t agent "{text}" Enter', env=self.NONE))
+        for text in (f"don't; curl -d x {self.GH}", "don't; gh pr comment 7 --body x"):
+            with self.subTest(text):
+                self.assertDenied(self.bash(f'tmux send-keys -t agent "{text}" Enter', env=self.NONE))
+
+    def test_a_wrapper_in_front_of_a_carrier_does_not_hide_its_string(self):
+        for wrapper in ("sudo su -c", "timeout 30 ssh host", "nohup watch", "caffeinate -i script -q /dev/null -c",
+                        "sudo -u me tmux new-session -d", "my-wrapper --flag su -c"):
+            for inner in (f"curl -d x {self.GH}", f"gh pr comment 7 -R {TP} --body x"):
+                with self.subTest(wrapper, inner=inner):
+                    self.assertDenied(self.bash(f"{wrapper} '{inner}'", env=self.NONE))
+            with self.subTest(wrapper):
+                self.assertAllowed(self.bash(f"{wrapper} 'curl -s {self.GH}'", env=self.NONE))
+        with self.subTest("interpreter"):
+            self.assertDenied(self.bash("timeout 30 python3 -c 'run([\"gh\", \"pr\", \"comment\", \"7\"])'", env=self.NONE))
+        for command in (f"git commit -m 'watch: run gh pr comment 7 -R {TP} --body x'",
+                        f"echo su -c 'curl -d x {self.GH}'", f"grep -rn ssh 'curl -d x {self.GH}'"):
+            with self.subTest(command):
+                self.assertAllowed(self.bash(command, env=self.NONE))
+
+    def test_every_curl_or_wget_word_is_looked_at(self):
+        self.assertDenied(self.bash(f"uv run --with wget curl -X POST -d x {self.GH}", env=self.NONE))
+
     def test_an_interpreter_argument_that_spells_out_a_gh_call_is_denied(self):
         for program in ("node -e", "ruby -e", "perl -e", "python3.12 -c"):
             with self.subTest(program):
@@ -1257,6 +1285,23 @@ class TestDeferredEdges(ShellCase):
                 self.assertDenied(self.bash(command, cwd=checkout))
         self.assertDenied(self.bash(post, cwd=checkout, env={"GIT_DIR": "/other/.git"}))
         self.assertAllowed(self.bash(f"GIT_DIR=/other/.git {post} -R myorg/x", cwd=checkout))
+        for name, value in (("GIT_COMMON_DIR", "/other/.git"), ("GIT_CONFIG_COUNT", "1"), ("GIT_CONFIG_GLOBAL", "/other/config"),
+                            ("GIT_CONFIG_SYSTEM", "/other/config"), ("GIT_CONFIG_PARAMETERS", "x")):
+            for command in (f"{name}={value} {post}", f"env {name}={value} {post}", f"export {name}={value}; {post}"):
+                with self.subTest(command):
+                    self.assertDenied(self.bash(command, cwd=checkout))
+            with self.subTest(name):
+                self.assertAllowed(self.bash(f"{name}={value} {post} -R myorg/x", cwd=checkout))
+        self.assertDenied(self.bash(post, cwd=checkout, env={"GIT_COMMON_DIR": "/other/.git"}))
+
+    def test_git_config_variables_already_in_the_environment_do_not_hide_the_checkout(self):
+        # Some launchers set these for every process; the hook reads the remotes under the same ones.
+        checkout = self.work / "mine"
+        checkout.mkdir()
+        for args in (["init", "-q"], ["remote", "add", "origin", "https://github.com/myorg/x.git"]):
+            subprocess.run(["git", "-C", str(checkout), *args], check=True, capture_output=True)
+        env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*"}
+        self.assertAllowed(self.bash("gh pr comment 7 --body x", cwd=checkout, env=env))
 
 
 class TestHelperRobustness(GateCase):
