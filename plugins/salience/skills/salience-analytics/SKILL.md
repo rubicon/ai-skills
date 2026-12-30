@@ -160,8 +160,15 @@ conversation rather than a verdict. It also surfaces context no metric contains.
 | Comments that respond to **specific points in the body** | The body worked. This is the signal worth chasing |
 | Strong saves, weak comments | Useful reference material, not a conversation starter. Fine, if that was the goal |
 
-The comment-quality read is the most informative and the least used. What people reply *to* tells
-you where they stopped reading.
+**These are readings, not rules LinkedIn has published.** Each has another possible cause. A hook can
+over-promise, or it can under-promise a body that was better than it. A post shown to the wrong people looks
+the same as either. Say "this may mean", and say what would tell the causes apart.
+
+### Reading the comments
+
+Comment quality is something to look at, not a feeling. Sort each comment by **what it answers**: the hook,
+a specific point in the body, another commenter, or the author as a person. Report the counts and the last
+point anyone picked up. Method and examples: `references/reading-comments.md`.
 
 ### The two wrong reactions
 
