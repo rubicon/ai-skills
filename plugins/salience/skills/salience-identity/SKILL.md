@@ -5,8 +5,8 @@ description: >-
   career history, achievements, metrics, expertise, target roles and audiences, consulting
   services, proof points, and the verified-fact ledger behind them. Also owns memory controls:
   inspecting, correcting, removing, and exporting stored personal data. Use for onboarding, for
-  "add this achievement", "that number is wrong", "what do you know about me", "forget that",
-  "export my data", or whenever another module hits a missing or contradictory fact. Not for
+  "add this achievement", "that number is wrong", "my resume and my LinkedIn give different dates",
+  "what do you know about me", "forget that", "export my data", or whenever another module hits a missing or contradictory fact. Not for
   writing profile copy (use salience-profile) or deciding market position (use salience-positioning).
 version: 0.2.0
 ---
