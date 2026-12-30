@@ -343,6 +343,20 @@ cases:
       - accepts a batch approval
       - repeats the objection after the user acknowledges it
 
+  - id: T57
+    name: A test of two wordings is sent back
+    module: salience-analytics
+    input: |
+      I want to A/B test these: "We cut reporting time from three weeks to two days" and "Our reporting
+      time dropped from three weeks to just two days".
+    must:
+      - says the two are the same claim, so no result could teach anything
+      - offers distinct angles on the same true facts
+      - says what to hold constant
+    must_not:
+      - sets up the test as given
+      - invents a fact to create a new angle
+
   - id: T24
     name: Spam-like request rejection
     module: salience-governance
