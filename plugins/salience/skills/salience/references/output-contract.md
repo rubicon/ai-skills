@@ -107,6 +107,7 @@ confident-sounding recommendation omits. Put it in `[VERIFY]`, in one sentence.
 | Hedged copy ("helped to potentially improve") | Weak copy is not the same as honest copy — put the caveat in `[VERIFY]`, keep the line strong |
 | A `[NEXT]` on every single response | Turns a tool into a treadmill |
 | Naming the module or a source skill | The user does not care where a technique came from |
+| Explaining a change with a cause nobody can show | A guess dressed as a finding. Say the cause is unknown |
 | Burying a contradiction in a footnote | Contradictions are the highest-value thing found; they lead `[VERIFY]` |
 | Scoring everything 7/10 to be encouraging | A dishonest score is worse than no score |
 
