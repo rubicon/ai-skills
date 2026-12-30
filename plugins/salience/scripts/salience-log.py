@@ -5,7 +5,7 @@
   label       set pillar, format or hook on a post already recorded
   outcome     record what a post produced, as seen on a given day
   import      load LinkedIn's analytics export (.xlsx, or the post table .csv)
-  due         list posts whose 7-day or 30-day outcome should be recorded now
+  due         list posts whose 7-day or 30-day outcome should be recorded now, and count the missed ones
   experiment  add an experiment, its result, or one measurement
   status      say what is recorded, or that nothing is
   show        print the records
@@ -51,7 +51,7 @@ def by_url(doc):
 
 def reading_for(post, observed):
     """The reading that `observed` belongs to, created when there is none."""
-    age = (store.parse_date(observed, "observed date") - store.parse_date(post["date"])).days
+    age = (store.past_date(observed, "observed date") - store.parse_date(post["date"])).days
     if age < 0:
         raise StoreError(f"{observed} is before {post['id']} was published ({post['date']})")
     window, outcomes = store.window_for(age), post["outcomes"]
@@ -88,7 +88,7 @@ def cmd_init(a):
 
 
 def cmd_add(a):
-    store.parse_date(a.date)
+    store.past_date(a.date)
     with store.editing(POSTS) as doc:
         if a.url and post_key(a.url) in by_url(doc):
             raise StoreError(f"that post is already recorded as {by_url(doc)[post_key(a.url)]['id']}")
@@ -103,7 +103,7 @@ def cmd_add(a):
 def set_labels(post, a):
     given = {name: getattr(a, name) for name in LABELS if getattr(a, name) is not None}
     if given:
-        post.update(given, labelled_on=str(store.parse_date(a.today, "--today")))
+        post.update(given, labelled_on=str(store.today()))
 
 
 def cmd_label(a):
@@ -123,8 +123,9 @@ def cmd_outcome(a):
             raise StoreError(f"{metric} cannot be negative")
     with store.editing(POSTS) as doc:
         window, reading = reading_for(store.find(doc, a.id), a.observed)
+        recorded_on = reading["observed"]
         clashes = merge_numbers(reading, a.observed, numbers, a.source, a.replace)
-        if clashes:
+        if clashes and recorded_on == a.observed:
             raise StoreError("already recorded with a different value: " + ", ".join(
                 f"{k} is {reading['tier4'][k]}, not {v}" for k, v in clashes.items())
                 + ". Add --replace to correct it")
@@ -138,7 +139,10 @@ def cmd_outcome(a):
             reading[tier] = (reading[tier] or []) + [i for i in items if i not in (reading[tier] or [])]
         if a.source not in reading["sources"]:
             reading["sources"].append(a.source)
-    return {"id": a.id, "window": window, "recorded": reading}
+    out = {"id": a.id, "window": window, "recorded": reading}
+    if clashes:  # The post grew between two days in one window. Both are true, and a window holds one.
+        out["kept"] = {"observed": recorded_on, "metrics": sorted(clashes)}
+    return out
 
 
 def cmd_import(a):
@@ -150,9 +154,9 @@ def cmd_import(a):
                          "does not give them. Add --from and --as-of (the first and last day)")
     if not as_of:
         raise StoreError("add --as-of with the day the table was exported")
-    end = store.parse_date(as_of, "--as-of")
+    end = store.past_date(as_of, "--as-of")
     first = store.parse_date(start, "--from") if start else None
-    out = {"created": 0, "updated": 0, "unlabelled": [], "skipped": [], "conflicts": []}
+    out = {"created": 0, "updated": 0, "unlabelled": [], "skipped": [], "conflicts": [], "kept": []}
     found = read_posts(a.file, a.day_first)
     with store.editing(POSTS) as doc:
         known = by_url(doc)
@@ -176,7 +180,12 @@ def cmd_import(a):
             else:
                 before = json.dumps(post)
             window, reading = reading_for(post, as_of)
-            for metric, value in merge_numbers(reading, as_of, item["metrics"], "linkedin-export").items():
+            recorded_on = reading["observed"]
+            clashes = merge_numbers(reading, as_of, item["metrics"], "linkedin-export")
+            if clashes and recorded_on != as_of:
+                out["kept"].append({"id": post["id"], "window": window, "observed": recorded_on})
+                clashes = {}
+            for metric, value in clashes.items():
                 out["conflicts"].append({"id": post["id"], "window": window, "metric": metric,
                                          "recorded": reading["tier4"][metric], "export": value})
             if before is not None and json.dumps(post) != before:
@@ -187,8 +196,8 @@ def cmd_import(a):
 
 
 def cmd_due(a):
-    today = store.parse_date(a.today, "--today")
-    due, missed = [], []
+    today = store.today()
+    due, missed = [], 0
     for post in store.load(POSTS)["records"]:
         published = store.parse_date(post["date"])
         for window, (opens, closes) in WINDOWS.items():
@@ -199,7 +208,7 @@ def cmd_due(a):
                 due.append({"id": post["id"], "window": window,
                             "closes": str(published + datetime.timedelta(days=closes))})
             else:
-                missed.append({"id": post["id"], "window": window})
+                missed += 1
     return {"due": due, "missed": missed}
 
 
@@ -237,6 +246,7 @@ def cmd_experiment(a):
                 record["conclusion"] = a.conclusion or record["conclusion"]
                 record["note"] = a.note or record["note"]
             else:
+                store.past_date(a.date, "observation date")
                 record["observations"].append({"date": a.date, "group": a.group, "metric": a.metric,
                                                "value": number(a.value)})
     return record
@@ -290,7 +300,6 @@ def parser():
     p = argparse.ArgumentParser(prog="salience-log.py", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
-    today = {"default": str(datetime.date.today()), "metavar": "DATE", "help": "defaults to today"}
 
     def command(name, run, **kw):
         c = sub.add_parser(name, **kw)
@@ -301,7 +310,6 @@ def parser():
         c.add_argument("--pillar")
         c.add_argument("--format")
         c.add_argument("--hook", dest="hook_type")
-        c.add_argument("--today", **today)
 
     command("init", cmd_init)
     c = command("add", cmd_add)
@@ -328,7 +336,7 @@ def parser():
     c.add_argument("--from", dest="from_", metavar="DATE", help="first day the export covers")
     c.add_argument("--as-of", metavar="DATE", help="last day the export covers, or the day it was made")
     c.add_argument("--day-first", action="store_true", help="read 3/2/2026 as 3 February")
-    command("due", cmd_due).add_argument("--today", **today)
+    command("due", cmd_due)
 
     steps = command("experiment", cmd_experiment).add_subparsers(dest="step", required=True)
     c = steps.add_parser("add")

@@ -48,6 +48,18 @@ def parse_date(text, what="date"):
     raise StoreError(f"{what} must be a real date written YYYY-MM-DD, not {text!r}")
 
 
+def today():
+    return datetime.date.today()
+
+
+def past_date(text, what="date"):
+    """A date that has already come."""
+    day = parse_date(text, what)
+    if day > today():
+        raise StoreError(f"{what} {text} is in the future (today is {today()})")
+    return day
+
+
 def window_for(age):
     for name, (first, last) in WINDOWS.items():
         if first <= age <= last:

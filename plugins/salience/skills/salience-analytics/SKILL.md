@@ -72,8 +72,8 @@ before reviewing.
   user confirms there was no tier 1 outcome, and `--impressions 0` only for a real zero.
 - **`due` covers the follow-ups.** A 7-day outcome can be recorded from day 5 to day 10, and a
   30-day outcome from day 26 to day 37. Nothing runs in the background: the check happens when the
-  user opens Salience. A window that closed is listed as `missed`. Leave it missing. Later results
-  are still recorded, under their own date.
+  user opens Salience. A window that closed is only counted, under `missed`. Leave it missing and do
+  not raise it. Later results are still recorded, under their own date.
 
 Commands, fields and the export steps: `references/outcome-tracking.md`.
 
