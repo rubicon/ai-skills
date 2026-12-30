@@ -64,7 +64,7 @@ Each plugin is listed in the repo-root marketplace manifest `.claude-plugin/mark
 
 ## Verification
 
-The baseline check is `bash scripts/validate-skills.sh` (structure + frontmatter + SemVer); it also runs in CI on pull requests via `.github/workflows/ci.yaml`. Each package with tests has its own job there. The `tests-passed` job waits for all of them and fails when one did not succeed or is missing from its `needs` list, so a new package's test job goes in that list. Before merging a change that adds or modifies a skill, also confirm by hand:
+The baseline check is `bash scripts/validate-skills.sh` (structure + frontmatter + SemVer); it also runs in CI on pull requests via `.github/workflows/ci.yaml`. The `tests-passed` job there waits for every test job and fails when one did not succeed or is missing from its `needs` list, so a new test job goes in that list. It cannot tell that a package has tests but no job: breaker-box-mod and session-id-mod are in that position, and their tests run only locally. Before merging a change that adds or modifies a skill, also confirm by hand:
 
 - Confirm the skill lives at `skills/<skill-name>/SKILL.md`, with a `README.md` and `CHANGELOG.md` alongside it.
 - Confirm `SKILL.md` has valid YAML frontmatter with `name` and `description`, and a SemVer `version`.

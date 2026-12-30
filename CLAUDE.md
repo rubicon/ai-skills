@@ -81,7 +81,7 @@ description: >-
 1. Create or reference an issue; note the issue number.
 2. Create branch: `dev/<issue-number>-<short-kebab-description>`
 3. Create `skills/<skill-name>/SKILL.md` with valid YAML frontmatter (`name` + `description` required; `version` in SemVer).
-4. Add `skills/<skill-name>/README.md` (thin stub) and `skills/<skill-name>/CHANGELOG.md` (initial version entry, no `## [Unreleased]` section; see Versioning and Changelogs in `docs/process/ai-skills-repo-overlay.md`). If the skill has tests, add a job for them to `.github/workflows/ci.yaml` and to the `needs` list of the `tests-passed` job there, which fails until you do.
+4. Add `skills/<skill-name>/README.md` (thin stub) and `skills/<skill-name>/CHANGELOG.md` (initial version entry, no `## [Unreleased]` section; see Versioning and Changelogs in `docs/process/ai-skills-repo-overlay.md`). If the skill has tests, add a job for them to `.github/workflows/ci.yaml` and list it in the `needs` of the `tests-passed` job there. That job fails when a job is missing from the list, but nothing notices tests that have no job.
 5. Put the skill under release-please. In `release-please-config.json` add `"skills/<skill-name>": { "package-name": "<skill-name>", "extra-files": ["SKILL.md"] }`; in `.release-please-manifest.json` add `"skills/<skill-name>": "<starting version>"`; and mark the `SKILL.md` version line `version: 0.1.0  # x-release-please-version`. `scripts/validate-skills.sh` fails when either entry is missing.
 6. Update the skills table in root `README.md`. Leave the root `CHANGELOG.md` alone; release-please generates it.
 7. Commit with `feat:` prefix; open a PR on GitHub.
@@ -107,7 +107,7 @@ do not transcribe it.
 1. Create or reference an issue; note the issue number.
 2. Create branch: `dev/<issue-number>-<short-kebab-description>`
 3. Create `plugins/<plugin-name>/.claude-plugin/plugin.json` (`name` required; `version` in SemVer when present).
-4. Add `plugins/<plugin-name>/README.md` and `plugins/<plugin-name>/CHANGELOG.md` (Keep a Changelog; no `## [Unreleased]` section, see Versioning and Changelogs in `docs/process/ai-skills-repo-overlay.md`). Bundled skills/commands/agents/scripts live inside the plugin (self-contained — no `../`). If the plugin has tests, add a job for them to `.github/workflows/ci.yaml` and to the `needs` list of the `tests-passed` job there, which fails until you do.
+4. Add `plugins/<plugin-name>/README.md` and `plugins/<plugin-name>/CHANGELOG.md` (Keep a Changelog; no `## [Unreleased]` section, see Versioning and Changelogs in `docs/process/ai-skills-repo-overlay.md`). Bundled skills/commands/agents/scripts live inside the plugin (self-contained — no `../`). If the plugin has tests, add a job for them to `.github/workflows/ci.yaml` and list it in the `needs` of the `tests-passed` job there. That job fails when a job is missing from the list, but nothing notices tests that have no job.
 5. Append the plugin to `.claude-plugin/marketplace.json`: `{ "name": "<plugin-name>", "source": "./plugins/<plugin-name>" }`.
 6. Put the plugin under release-please. In `release-please-config.json` add `"plugins/<plugin-name>": { "package-name": "<plugin-name>", "extra-files": [{ "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }] }`; in `.release-please-manifest.json` add `"plugins/<plugin-name>": "<starting version>"`. `scripts/validate-skills.sh` fails when either entry is missing.
 7. Leave the root `CHANGELOG.md` alone; release-please generates it.
