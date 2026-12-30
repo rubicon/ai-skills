@@ -152,8 +152,9 @@ user wants the new headline, not the grading.
 
 ## Company page
 
-When the user also runs a LinkedIn company page, audit it with `references/company-page.md`. The user names
-the page and confirms they run it before anything is read. The nine components and their score are for a
+When the user also runs a LinkedIn company page, audit it with `references/company-page.md`. **First ask
+which page it is and whether they run it, and wait for the answer,** even when they said "my" and have
+already pasted the text. Then check every claim on the page against the stored record before any wording. The nine components and their score are for a
 person, so they are not used. Offer the comparison with the personal profile
 (`../salience-positioning/references/surface-drift.md`), because the two disagreeing is the costlier problem.
 
