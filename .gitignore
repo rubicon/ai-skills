@@ -17,3 +17,6 @@ categories.approved.json
 
 # codex-review reports (skills/codex-review)
 .reviews/
+
+# Claude Code engine-laid plugin typings (plugins/*/.claude-plugin/types/)
+plugins/*/.claude-plugin/types/
