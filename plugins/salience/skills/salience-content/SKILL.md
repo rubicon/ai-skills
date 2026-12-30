@@ -154,6 +154,11 @@ user cannot share: `references/ideation.md`.
 Report honestly. A 4/10 post told it is a 7 gets published and underperforms, and the user learns
 nothing.
 
+**Give the one improvement with its basis** (`own-data`, `benchmark`, `convention` or `untested`, defined
+in `../salience/references/evidence-contract.md`). "Lead with the number" is a convention. "Your posts
+that open on a number get more comments, 6 of your top 10" is the user's own data. They deserve different
+weight, and the user can only give it if told which it is.
+
 ---
 
 ## Repurposing

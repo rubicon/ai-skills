@@ -98,7 +98,11 @@ these exact labels, and the labels appear in output whenever a claim is not `ver
 - A later user correction wins over any earlier draft or assumption, and the override is recorded
   rather than overwriting history.
 
-Read `references/evidence-contract.md` before doing anything that writes to the fact ledger.
+**Advice carries its basis too.** A recommendation rests on the user's own data, a named benchmark,
+common convention, or Salience's untested judgment. Say which when it affects what gets published.
+
+Read `references/evidence-contract.md` before doing anything that writes to the fact ledger, and before
+giving a scored recommendation.
 
 ---
 

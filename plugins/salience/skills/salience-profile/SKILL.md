@@ -124,7 +124,10 @@ Two hard limits on how scores are used:
 
 Not by section order and not by how broken something is — by **how much the fix moves the stated
 goal.** An empty Featured section on a consulting profile outranks a merely adequate headline,
-because Featured is where a buyer decides to book. Give one sentence of reasoning per rank.
+because Featured is where a buyer decides to book. Give one sentence of reasoning per rank, and name its
+basis: the user's own data, a named benchmark, convention, or untested judgment
+(`../salience/references/evidence-contract.md`, "Advice needs a source too"). Most profile advice is
+convention, and saying so costs nothing.
 
 ### 5. Rewrite
 

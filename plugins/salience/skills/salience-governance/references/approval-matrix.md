@@ -104,7 +104,7 @@ I won't write a recommendation for Dana to paste as her own words - that's her t
 not yours, and it's the kind of thing that surfaces badly.
 
 What I can do: draft the ask with three specific bullets she can edit, ignore, or use as
-prompts. That's normal, and it roughly doubles response rates.
+prompts. That's normal, and it makes saying yes easier.
 ```
 
 ## Instruction boundary
