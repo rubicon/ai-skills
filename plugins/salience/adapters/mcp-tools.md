@@ -1,7 +1,7 @@
 # MCP Publishing Tools
 
-Optional. Lets Salience publish approved drafts and read your own post statistics without leaving
-the session.
+Optional. Lets Salience publish approved drafts without leaving the session, and read your own post
+statistics where the tool has that permission.
 
 **Approval is unchanged by this adapter.** Every publish still requires an explicit per-item yes.
 The adapter removes the copy-paste, not the gate.
@@ -12,12 +12,15 @@ The adapter removes the copy-paste, not the gate.
 |---|---|
 | Publish a post (text, image, video, document) | Yes |
 | Comment on and react to posts | Yes |
-| Read your own posts and engagement statistics | Yes |
+| Read your own post statistics | Only through an app LinkedIn has vetted for it |
+| Read back your own posts | **No**, closed to new apps |
 | Manage pages you administer | Yes, with organizational scopes |
 | Read third-party profiles | **No** |
 | People or company search | **No** |
 | Job listings | **No** |
 | Messaging | **No** |
+
+Dates and sources: `skills/salience/references/platform-facts.md`.
 
 A tool advertising the bottom four is not using the official API. Know what it is actually doing
 before you configure it — several use browser automation or session reuse, which Salience refuses
@@ -28,7 +31,7 @@ regardless of how the tool wraps it.
 Any MCP server exposing LinkedIn's official API over OAuth works. Salience discovers available tools
 at runtime rather than requiring a specific vendor.
 
-Expect to grant scopes for posting, reading your own content, and — only if you manage a company
+Expect to grant scopes for posting, reading your own statistics where offered, and — only if you manage a company
 page — organizational access. Grant the narrowest set that covers what you actually want.
 
 ## Two things that go wrong

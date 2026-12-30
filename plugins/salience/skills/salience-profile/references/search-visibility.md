@@ -11,16 +11,23 @@ than implying keyword tuning will produce a CMO seat.
 
 ## How the surface works
 
-Recruiters and search associates run keyword queries against a title-and-skill vocabulary, then
-filter by geography, seniority, industry, and current company. To appear:
+Recruiters and search associates search on titles and skills, then filter by geography, seniority,
+industry, and current company. LinkedIn says the order depends on who is searching: their profile,
+network and past searches as well as the query. **So there is no single rank to report or promise.**
+What it advises is standard job titles, listed skills, and complete positions and education.
+
+Each claim below is dated in `../../salience/references/platform-facts.md`. To appear:
 
 1. **The role noun must be present in the words they type.** They search "CMO", "VP Marketing",
    "Head of Marketing" — not "growth architect" or "marketing visionary". Creative titles are
    invisible to search. Keep the creative claim, but carry the standard noun somewhere indexed.
-2. **Headline and Skills carry the most weight**, then Experience titles, then About.
-3. **Skills need endorsements to count.** An unendorsed skill contributes little.
-4. **Recency matters.** Dormant profiles are deprioritized. Activity is itself a ranking input.
-5. **Completeness matters.** Incomplete profiles rank lower regardless of quality.
+2. **Work on the headline and Skills first,** then Experience titles, then About. This order is a
+   working rule. LinkedIn publishes no weights.
+3. **Get the key skills endorsed.** LinkedIn says endorsements make it more likely to be found for a
+   skill. That an unendorsed skill counts for little is commonly reported and not confirmed.
+4. **Stay active.** That quiet profiles rank lower is commonly reported and not confirmed. A recent post
+   helps the person who opens the profile either way.
+5. **Complete it.** LinkedIn advises filling in current and past positions, education and skills.
 
 ## Vocabulary audit
 
@@ -40,18 +47,20 @@ Walk through these; several are frequently missed:
 
 - **Open to Work, recruiters-only** — reaches LinkedIn Recruiter users without the public green
   badge. For a sitting executive this is usually the right setting; the public badge signals
-  availability to clients, competitors, and the current employer.
+  availability to clients, competitors, and the current employer. **Say the limit before they turn it
+  on:** LinkedIn tries to hide it from recruiters at the company listed as current, and says it cannot
+  guarantee that.
 - **Target role preferences** — titles, locations, start timing, employment types (include
   contract/fractional if advisory work is in scope)
 - **Public profile visibility** — full public profile on
 - **Custom URL** — claimed
 - **Industry and location** — set accurately; both are hard filters in search
-- **"Providing services"** — turn on for consulting and fractional work; it creates a separate
-  discovery surface most executives never enable
+- **Services** (Add profile section → Add services) — turn on for consulting and fractional work. It
+  adds a Services section to the profile. The Request services button needs a paid plan
 - **"Make follow primary"** — appropriate for authority goals; changes the primary button from
   Connect to Follow, which suits someone building an audience and hurts someone building a network.
   Settings & Privacy → Visibility → Followers. Replaced Creator mode's follow-first toggle, which
-  LinkedIn retired in 2024. Verified 2026-10-18; search settings for "followers" if the label moved.
+  LinkedIn retired in 2024. Search settings for "followers" if the label moved.
 
 ## Geography
 

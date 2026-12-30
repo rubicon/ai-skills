@@ -101,9 +101,11 @@ manufactured familiarity. Fake common ground is the most detectable thing in out
 
 ## Connection requests
 
-- **Always with a note.** A bare request from a senior person reads as careless, and a request
-  carrying a real reason is accepted substantially more often.
-- 300-character limit. Say why *this* person, specifically. If the reason applies to a hundred
+- **With a note, whenever one is available.** A bare request from a senior person reads as careless.
+  Without Premium, LinkedIn allows three notes a month of up to 200 characters (checked dates:
+  `../salience/references/platform-facts.md`). Ask whether the user has Premium. If not, keep the three
+  for the people who matter most, and for the rest engage with their work first.
+- Keep it to 200 characters. Say why *this* person, specifically. If the reason applies to a hundred
   people, it is not a reason.
 - Never pitch in the request. The request asks for a connection, nothing else.
 - Prefer a genuine reason: a shared context, something they wrote, an introduction from a mutual
