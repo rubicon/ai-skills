@@ -1,7 +1,7 @@
 # Review — {{period}}
 
 **{{the one thing that needs a decision, or: "Nothing needs you this period. Watching: … I would raise it
-if …"}}**
+if …" Only when tier 1 or 2 outcomes are arriving as usual}}**
 
 ## Published
 

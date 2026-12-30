@@ -97,6 +97,10 @@ Watching: replies from search partners. Two last month, two this month.
 I would raise it if that went to zero for two months in a row.
 ```
 
+**Steady means opportunities or real conversations are arriving at about the usual rate** (tiers 1 and 2).
+Level at none is not steady. Say plainly that nothing came of it this period and for how long that has been
+true. After two quarters, that is the decision to raise. See Quarterly below.
+
 This holds for every repeating report: weekly, 30-day, quarterly, and each step of a 30-day plan.
 
 ### 30-day
