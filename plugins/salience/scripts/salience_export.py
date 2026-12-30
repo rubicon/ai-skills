@@ -132,6 +132,10 @@ def read_posts(path, day_first=False):
     return posts
 
 
+# LinkedIn's page shows a dash for a number it does not have. Whether the CSV does the same is unconfirmed.
+MISSING = ("", "-", "\u2013", "\u2014")
+
+
 def _collect(rows, table, day_first, posts):
     link, date, metrics = table
     for row in rows:
@@ -141,5 +145,5 @@ def _collect(rows, table, day_first, posts):
         entry = posts.setdefault(post_key(row[link]), {
             "url": row[link], "date": _date(row[date], day_first), "metrics": {}})
         for at, name in metrics.items():
-            if row[at]:
+            if row[at] not in MISSING:
                 entry["metrics"][name] = _count(row[at], name)
