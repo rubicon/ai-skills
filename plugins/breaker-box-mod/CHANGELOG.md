@@ -5,7 +5,9 @@ All notable changes to this plugin are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use [Semantic Versioning](https://semver.org/).
 
-## [0.2.0](https://github.com/rubicon/ai-skills/compare/breaker-box-mod-v0.1.0...breaker-box-mod-v0.2.0) (2026-12-30)
+## [0.2.0](https://github.com/rubicon/ai-skills/releases/tag/breaker-box-mod-v0.2.0) - 2026-12-30
+
+A mod could always be switched off by editing the right settings file, provided you knew which of the three files was winning. /mods lists every installed mod, says which scope decided its state, and gives each scope a button. In Claude Desktop the change waits for the next session, because Desktop refuses the reload command, and the row says so. This is the first tagged release. 0.1.0 is in the changelog but was never tagged, and the code here is the same.
 
 
 ### Features
