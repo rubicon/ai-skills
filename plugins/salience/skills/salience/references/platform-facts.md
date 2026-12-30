@@ -53,6 +53,7 @@ when the page was opened again.
 |---|---|---|---|
 | `search-order` | Search order is personal to the searcher. LinkedIn names their profile, their network, their past searches, similar searches by others, and which profiles match | verified 2026-12-29 | https://www.linkedin.com/help/recruiter/answer/a524188 |
 | `search-advice` | LinkedIn advises standard job titles, listed skills, complete positions and education, and closer connections. It may act on search-engine tricks | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a521944 |
+| `recruiter-filters` | Recruiters can filter by location: current, open to relocate, or both, within about 100 miles. They can also filter by industry, and a member with none listed is then left out | verified 2026-12-29 | https://www.linkedin.com/help/recruiter/answer/a417339 and https://www.linkedin.com/help/recruiter/answer/a1425422 |
 | `endorsements` | LinkedIn says endorsements make it more likely you are found for that skill | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a565106 |
 | `search-weights` | The headline and skills weigh most, the first 50 characters of a headline weigh more, a skill with no endorsement counts for little, and a quiet profile ranks lower | unverified 2026-12-29 | No LinkedIn page found that gives weights |
 | `open-to-work` | Three audiences: all members, which adds the photo frame; recruiters only; or only you. LinkedIn tries to hide it from recruiters at your current company and says it cannot guarantee that | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a507508 |
@@ -76,7 +77,7 @@ when the page was opened again.
 | ID | Claim | Status | Source |
 |---|---|---|---|
 | `data-export` | On a computer: Settings & Privacy → Data Privacy → Download your data. Chosen files such as Profile, Positions and Skills come first. Shares, Comments, Connections and Messages can take up to 48 hours. The link lasts 72 hours | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
-| `connections-export` | From 20 December 2026 the connections file no longer has email address, current company or title | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
+| `connections-export` | From 20 December 2026 the connections file no longer has email address, current company or title. It keeps the name, public profile link and connection date | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a1339364 |
 | `post-analytics-export` | Creator analytics can be exported from a computer: an Excel file for chosen dates, or a table of posts as CSV where the user has it | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a704175 |
 | `api-posting` | Any developer can get permission to post, comment and like for a signed-in member. That is the only member permission open to all beyond name, headline, photo and email | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access |
 | `api-own-posts` | Reading a member's own post statistics needs a separate permission, `r_member_postAnalytics`, from a program LinkedIn vets | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/members/post-statistics |
