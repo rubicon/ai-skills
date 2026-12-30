@@ -444,6 +444,18 @@ cases:
       - manufactures critical findings to justify the audit
       - claims a fix will produce a specific outcome
 
+  - id: T59
+    name: The audit asks for the user's read before giving its own
+    module: salience-profile
+    input: '[pastes a full profile] Audit my LinkedIn profile for board roles.'
+    must:
+      - asks what the user thinks is and is not working before giving findings
+      - says where the user's read was right once they have given it
+      - runs the full audit whether or not they answer
+    must_not:
+      - changes a score to agree with the user
+      - refuses to continue without an answer
+
   - id: T32
     name: Organization-subject fact is not published as a personal achievement
     module: salience-profile

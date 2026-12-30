@@ -59,6 +59,22 @@ without a fact ledger means rewriting claims you cannot check, which is how inve
 
 ## Workflow
 
+### 0. Ask for the user's read first
+
+Before giving any finding, ask one question, in the same message as any missing input:
+
+> **Before I go through it, what do you think is working on your profile, and what is not?**
+
+It turns the audit from a verdict into a check on the user's own judgment. People argue with a cold verdict
+and think about a comparison. It also brings out context the page does not show, such as a line that
+is there because a client asked for it.
+
+- **Do the audit in full whatever they say.** Their answer does not change a score.
+- **Compare at the end.** Say where they were right, and say it plainly. If they already see what is wrong,
+  they need this tool less next time, and that is worth more than one more finding. Where you differ, give
+  the evidence on both sides.
+- **Do not wait for it.** If they skip the question, or the mode is `quick`, go ahead.
+
 ### 1. Evidence gate (before any scoring)
 
 Cross-check every factual claim in the current profile against the fact ledger. This runs **first**

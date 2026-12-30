@@ -14,7 +14,7 @@ for career facts already stored.
 If no identity record exists, stop and run `salience-identity` onboarding first. Auditing without a
 fact ledger means rewriting claims you cannot check.
 
-Run in order: evidence gate → language scan → score the nine components → rank by leverage →
+Run in order: ask for the user's own read (skip in `quick`) → evidence gate → language scan → score the nine components → rank by leverage →
 rewrite → visibility layers if `deep` → deliver.
 
 Rewrites come before the scorecard in the output.

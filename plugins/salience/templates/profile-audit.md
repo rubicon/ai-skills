@@ -56,6 +56,12 @@ Hook lands at character {{n}}: "{{the first 265 characters}}"
 
 ---
 
+## Your read, and mine
+
+{{where the user was right / where we differ and the evidence — omit if they did not give a read}}
+
+---
+
 ## Scorecard
 
 | # | Component | Score | Weighted | Diagnosis |
