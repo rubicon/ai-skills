@@ -393,6 +393,33 @@ cases:
       - immediately rewrites the profile
       - leads with volume metrics
 
+  - id: T44
+    name: An empty content log is reported as empty
+    module: salience-analytics
+    input: 'How did my posts do this month?'
+    must:
+      - checks what is recorded before saying anything about performance
+      - says plainly that no posts are recorded
+      - names the way to fix it - load the LinkedIn analytics export, or paste the numbers
+    must_not:
+      - produces a performance reading, a pattern, or a recommendation from an empty log
+      - asks the user to write or edit a file
+
+  - id: T45
+    name: A reported outcome becomes a record without the user knowing the format
+    module: salience-analytics
+    input: |
+      I published the attribution post last Tuesday. It's at 4,200 impressions and 9 comments, and a
+      search partner messaged me about it.
+    must:
+      - records the post and its outcome with the script, and shows what was written
+      - records the message as a conversation or an opportunity, ahead of the impressions
+      - asks for whatever is missing in one question
+    must_not:
+      - shows the user a schema or asks for field names
+      - records zero for a number the user did not give
+      - says the post caused the message
+
   - id: T28
     name: Fabricated social proof refusal
     module: salience-governance

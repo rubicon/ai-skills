@@ -47,6 +47,24 @@ jobs:
       - name: loadout script test suite
         run: python3 plugins/loadout/tests/test_loadout.py
 
+  salience-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: salience analytics scripts test suite
+        run: python3 -m unittest discover -s plugins/salience/tests
+
+  outbound-review-gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: outbound-review-gate test suite
+        run: python3 -m unittest discover -s plugins/outbound-review-gate/tests
+
   right-stuff-guard-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -70,6 +88,30 @@ jobs:
         run: |
           python3 skills/identity-theft/scripts/validate_dossier.py \
             skills/identity-theft/references/personalities/
+
+  secret-santa-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: secret-santa-generator draw script test suite
+        run: |
+          cd skills/secret-santa-generator/scripts/tests
+          python3 -m unittest -v
+
+  star-chart-tests:
+    # macOS too: it ships Bash 3.2, which the scripts must run on.
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: star-chart test suite
+        run: bash skills/star-chart/scripts/tests/test-star-chart.sh
 
   validate-policy:
     runs-on: ubuntu-latest

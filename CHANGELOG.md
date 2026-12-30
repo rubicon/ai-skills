@@ -5,6 +5,64 @@ All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use [Semantic Versioning](https://semver.org/).
 
+## [2.5.2](https://github.com/rubicon/ai-skills/compare/v2.5.1...v2.5.2) (2026-11-15)
+
+
+### Bug Fixes
+
+* **session-id-mod:** make the whole pill clickable on desktop ([#210](https://github.com/rubicon/ai-skills/issues/210)) ([ebe9c6d](https://github.com/rubicon/ai-skills/commit/ebe9c6dbc30458e8aacb8ffae5ad1b0629f449b8)), closes [#209](https://github.com/rubicon/ai-skills/issues/209)
+
+## [2.5.1](https://github.com/rubicon/ai-skills/compare/v2.5.0...v2.5.1) (2026-11-10)
+
+
+### Bug Fixes
+
+* **session-id-mod:** space the pill, bold the label and add a copy icon ([#206](https://github.com/rubicon/ai-skills/issues/206)) ([1cd203f](https://github.com/rubicon/ai-skills/commit/1cd203f9719548deda862b61d269303bb01e3408)), closes [#205](https://github.com/rubicon/ai-skills/issues/205)
+
+## [2.5.0](https://github.com/rubicon/ai-skills/compare/v2.4.0...v2.5.0) (2026-11-10)
+
+
+### Features
+
+* **session-id-mod:** show the session ID in the pill ([#202](https://github.com/rubicon/ai-skills/issues/202)) ([ca8331c](https://github.com/rubicon/ai-skills/commit/ca8331ce6b13b3f847d5ed62ef5e5cfa6f970630)), closes [#201](https://github.com/rubicon/ai-skills/issues/201)
+
+## [2.4.0](https://github.com/rubicon/ai-skills/compare/v2.3.0...v2.4.0) (2026-11-09)
+
+
+### Features
+
+* add star-chart, a skill to organize and clean up GitHub stars ([#188](https://github.com/rubicon/ai-skills/issues/188)) ([e8cf776](https://github.com/rubicon/ai-skills/commit/e8cf776d7a0250add9fee011f2fd1e9b57cef3a6)), closes [#169](https://github.com/rubicon/ai-skills/issues/169)
+
+## [2.3.0](https://github.com/rubicon/ai-skills/compare/v2.2.1...v2.3.0) (2026-11-07)
+
+
+### Features
+
+* add session-id-mod plugin ([#196](https://github.com/rubicon/ai-skills/issues/196)) ([1c86802](https://github.com/rubicon/ai-skills/commit/1c86802bbb09726c119a0923987240204b32df2e)), closes [#195](https://github.com/rubicon/ai-skills/issues/195)
+* **pitstop:** scope sitrep and catch-up to the current session by default ([#192](https://github.com/rubicon/ai-skills/issues/192)) ([b60fe73](https://github.com/rubicon/ai-skills/commit/b60fe7327806de5de413d24b5f9993707335375c)), closes [#191](https://github.com/rubicon/ai-skills/issues/191)
+* **session-messaging:** output session-whoami address in a copyable code block ([#186](https://github.com/rubicon/ai-skills/issues/186)) ([683ae6f](https://github.com/rubicon/ai-skills/commit/683ae6fd09ceb0e6ac9bc52c837b86a43f3eb56f)), closes [#185](https://github.com/rubicon/ai-skills/issues/185)
+
+## [2.2.1](https://github.com/rubicon/ai-skills/compare/v2.2.0...v2.2.1) (2026-10-19)
+
+
+### Bug Fixes
+
+* bump rubicon-marketing-board marketplace pin to v0.1.3 ([#183](https://github.com/rubicon/ai-skills/issues/183)) ([50a9dfd](https://github.com/rubicon/ai-skills/commit/50a9dfd4b713025f4c6b529ac7b132430465e30c)), closes [#182](https://github.com/rubicon/ai-skills/issues/182)
+
+## [2.2.0](https://github.com/rubicon/ai-skills/compare/v2.1.0...v2.2.0) (2026-10-19)
+
+
+### Features
+
+* add outbound-review-gate plugin ([#159](https://github.com/rubicon/ai-skills/issues/159)) ([763b87a](https://github.com/rubicon/ai-skills/commit/763b87a5a0b8ed1a564e61b78341256d503774c6))
+
+
+### Bug Fixes
+
+* bump rubicon-marketing-board marketplace pin to v0.1.2 ([#166](https://github.com/rubicon/ai-skills/issues/166)) ([58a878b](https://github.com/rubicon/ai-skills/commit/58a878b592d4861a3109c4c111e036ad7bf5bdbb)), closes [#165](https://github.com/rubicon/ai-skills/issues/165)
+* **salience:** give the Liang citation its figures, source and scope ([#177](https://github.com/rubicon/ai-skills/issues/177)) ([94fcff2](https://github.com/rubicon/ai-skills/commit/94fcff2b472e767164c35db0392e54ee3d11c269))
+* **salience:** point follow-first guidance at the setting that still exists ([#175](https://github.com/rubicon/ai-skills/issues/175)) ([b614ff9](https://github.com/rubicon/ai-skills/commit/b614ff9e3fd417ad62b8cc6340d9c2b4e94e4855))
+
 ## [2.1.0](https://github.com/rubicon/ai-skills/compare/v2.0.0...v2.1.0) (2026-10-14)
 
 
