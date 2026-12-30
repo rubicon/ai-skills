@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 
 SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts")
 LOG = os.path.join(SCRIPTS, "salience-log.py")
+RUN_ON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_on.py")
 STORE_SH = os.path.join(SCRIPTS, "salience-store.sh")
 STUB = "# Salience content-log.yaml\n# Private. Never commit this file.\n"
 
@@ -26,17 +27,18 @@ class StoreCase(unittest.TestCase):
     def path(self, name):
         return os.path.join(self.home, name)
 
-    def raw(self, *args):
-        return subprocess.run([sys.executable, "-S", "-E", LOG, *args],
+    def raw(self, *args, on=None):
+        script = [RUN_ON, on, LOG] if on else [LOG]
+        return subprocess.run([sys.executable, "-S", "-E", *script, *args],
                               capture_output=True, text=True, env=self.env)
 
-    def log(self, *args):
-        r = self.raw(*args)
+    def log(self, *args, on=None):
+        r = self.raw(*args, on=on)
         self.assertEqual((r.returncode, r.stderr), (0, ""), r.stdout)
         return json.loads(r.stdout)
 
-    def fails(self, *args):
-        r = self.raw(*args)
+    def fails(self, *args, on=None):
+        r = self.raw(*args, on=on)
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertNotIn("Traceback", r.stderr)
         return r.stderr
@@ -102,13 +104,28 @@ class Recording(StoreCase):
     def test_labels_can_be_added_later_and_carry_their_date(self):
         self.log("add", "--date", "2026-03-02")
         self.assertIsNone(self.posts()[0]["labelled_on"])
-        self.log("label", "post-2026-03-02", "--pillar", "measurement", "--today", "2026-03-20")
+        self.log("label", "post-2026-03-02", "--pillar", "measurement", on="2026-03-20")
         rec = self.posts()[0]
         self.assertEqual((rec["pillar"], rec["labelled_on"]), ("measurement", "2026-03-20"))
 
     def test_labels_given_at_recording_are_dated_that_day(self):
-        self.log("add", "--date", "2026-03-02", "--pillar", "ai", "--today", "2026-03-03")
+        self.log("add", "--date", "2026-03-02", "--pillar", "ai", on="2026-03-03")
         self.assertEqual(self.posts()[0]["labelled_on"], "2026-03-03")
+
+    def test_the_caller_cannot_choose_todays_date(self):
+        self.log("add", "--date", "2026-03-02")
+        for command in (["add", "--date", "2026-03-02"], ["label", "post-2026-03-02", "--pillar", "ai"], ["due"]):
+            with self.subTest(command[0]):
+                self.assertIn("--today", self.fails(*command, "--today", "2026-03-01"))
+
+    def test_a_date_that_has_not_happened_is_refused(self):
+        self.assertIn("future", self.fails("add", "--date", "2026-03-03", on="2026-03-02"))
+        self.log("add", "--date", "2026-03-02", on="2026-03-02")
+        self.assertIn("future", self.fails("outcome", "post-2026-03-02", "--observed", "2027-03-09",
+                                           "--comments", "1", on="2026-03-09"))
+        self.log("experiment", "add", "--id", "e", "--hypothesis", "H", "--started", "2026-03-01", on="2026-03-09")
+        self.assertIn("future", self.fails("experiment", "observe", "e", "--date", "2026-03-10", "--group", "A",
+                                           "--metric", "reply", "--value", "1", on="2026-03-09"))
 
 
 class Outcomes(StoreCase):
@@ -165,6 +182,14 @@ class Outcomes(StoreCase):
         self.outcome("2026-03-09", "--impressions", "42", "--replace")
         self.assertEqual(self.posts()[0]["outcomes"]["d7"]["tier4"]["impressions"], 42)
 
+    def test_growth_inside_a_window_keeps_the_first_reading_and_the_rest_of_the_report(self):
+        self.outcome("2026-03-08", "--impressions", "100")
+        out = self.outcome("2026-03-11", "--impressions", "140", "--tier1", "An interview")
+        self.assertEqual(out["kept"], {"observed": "2026-03-08", "metrics": ["impressions"]})
+        d7 = self.posts()[0]["outcomes"]["d7"]
+        self.assertEqual((d7["observed"], d7["tier4"], d7["tier1"]),
+                         ("2026-03-08", {"impressions": 100}, ["An interview"]))
+
     def test_none_does_not_erase_a_recorded_outcome(self):
         self.outcome("2026-03-09", "--tier1", "An interview")
         self.assertIn("tier 1", self.fails("outcome", self.id, "--observed", "2026-03-10", "--none", "1"))
@@ -189,20 +214,29 @@ class Outcomes(StoreCase):
 class FollowUps(StoreCase):
     def test_due_lists_open_windows_and_counts_missed_ones(self):
         self.log("add", "--date", "2026-03-02")
-        self.assertEqual(self.log("due", "--today", "2026-03-05")["due"], [])
-        self.assertEqual(self.log("due", "--today", "2026-03-09")["due"],
+        self.assertEqual(self.log("due", on="2026-03-05")["due"], [])
+        self.assertEqual(self.log("due", on="2026-03-09")["due"],
                          [{"id": "post-2026-03-02", "window": "d7", "closes": "2026-03-12"}])
-        late = self.log("due", "--today", "2026-03-13")
-        self.assertEqual((late["due"], late["missed"]), ([], [{"id": "post-2026-03-02", "window": "d7"}]))
+        self.assertEqual(self.log("due", on="2026-03-13"), {"due": [], "missed": 1})
+
+    def test_old_posts_do_not_make_the_answer_longer(self):
+        self.log("import", self.old_posts(60), "--as-of", "2026-05-31")
+        self.assertEqual(self.log("due", on="2026-06-30"), {"due": [], "missed": 120})
+
+    def old_posts(self, count):
+        path = os.path.join(self.root, "posts.csv")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("Post link,Created date,Impressions\n")
+            fh.writelines(f"{URL}{n},2026-01-05,{n}\n" for n in range(count))
+        return path
 
     def test_a_recorded_window_is_not_due(self):
         self.log("add", "--date", "2026-03-02")
         self.log("outcome", "post-2026-03-02", "--observed", "2026-03-08", "--impressions", "9")
-        out = self.log("due", "--today", "2026-03-09")
-        self.assertEqual((out["due"], out["missed"]), ([], []))
+        self.assertEqual(self.log("due", on="2026-03-09"), {"due": [], "missed": 0})
 
     def test_due_writes_nothing(self):
-        self.log("due", "--today", "2026-03-09")
+        self.log("due", on="2026-03-09")
         self.assertFalse(os.path.exists(self.home))
 
 
@@ -295,6 +329,14 @@ class Import(StoreCase):
                                              "recorded": 4000, "export": 4100}])
         self.assertEqual(self.posts()[0]["outcomes"]["d30"]["tier4"], {"impressions": 4000, "engagements": 88})
 
+    def test_growth_between_two_imports_is_not_a_conflict(self):
+        table = "Post link,Created date,Impressions\n" + URL + "801,2026-03-02,%d\n"
+        self.log("import", self.csv(table % 100), "--as-of", "2026-03-08")
+        out = self.log("import", self.csv(table % 140), "--as-of", "2026-03-11")
+        self.assertEqual((out["conflicts"], out["updated"]), ([], 0))
+        self.assertEqual(out["kept"], [{"id": "post-2026-03-02", "window": "d7", "observed": "2026-03-08"}])
+        self.assertEqual(self.posts()[0]["outcomes"]["d7"]["tier4"], {"impressions": 100})
+
     def test_a_workbook_with_no_dates_in_its_name_needs_them_given(self):
         path = self.workbook("analytics.xlsx")
         self.assertIn("--from", self.fails("import", path))
@@ -324,6 +366,20 @@ class Import(StoreCase):
         self.assertEqual(self.posts()[0]["outcomes"]["d30"]["tier4"],
                          {"impressions": 4100, "members_reached": 3000, "reactions": 61,
                           "comments": 9, "reposts": 2, "saves": 0})
+
+    def test_a_dash_means_the_number_was_not_available(self):
+        path = self.csv("Post link,Created date,Impressions,Comments,Saves,Reposts\n"
+                        f"{URL}801,2026-03-02,4100,-,\u2013,\u2014\n{URL}802,2026-03-03,-,-,-,-\n")
+        out = self.log("import", path, "--as-of", "2026-03-31")
+        self.assertEqual((out["created"], out["skipped"][0]["reason"]), (1, "no numbers in the export"))
+        self.assertEqual(self.posts()[0]["outcomes"]["d30"]["tier4"], {"impressions": 4100})
+
+    def test_other_text_in_a_number_cell_still_stops_the_import(self):
+        self.assertIn("n/a", self.fails("import", self.csv(
+            f"Post link,Created date,Impressions\n{URL}801,2026-03-02,n/a\n"), "--as-of", "2026-03-31"))
+
+    def test_an_export_that_ends_in_the_future_is_refused(self):
+        self.assertIn("future", self.fails("import", self.workbook(), on="2026-03-30"))
 
     def test_a_row_without_numbers_is_skipped_and_reported(self):
         out = self.log("import", self.csv(f"Post link,Created date,Impressions\n{URL}801,2026-03-02,\n"

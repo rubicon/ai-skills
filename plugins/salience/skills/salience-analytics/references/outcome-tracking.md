@@ -30,7 +30,9 @@ else is kept separately under its own date. The two are separate measurements of
 posts' worth of evidence.
 
 Numbers it accepts: impressions, members-reached, engagements, reactions, comments, reposts, saves,
-sends. A number that differs from the record is refused unless `--replace` is given.
+sends. Each window holds one reading. A different number for the same day is refused unless `--replace` is
+given. A number from another day in the same window is growth, not a mistake: the reading already there
+stays, and the answer says so under `kept`. A date in the future is refused.
 
 The point of the text tiers is the second command above. The impressions did nothing. One comment
 thread produced the only thing that mattered, and it surfaced a month later.
@@ -53,8 +55,12 @@ LOG import ~/Downloads/<file>.xlsx --from 2026-07-01 --as-of 2026-07-31
 LOG import ~/Downloads/<file>.csv --as-of 2026-07-31     # the day it was exported
 ```
 
-- Posts are matched by link, so importing twice changes nothing. A number that disagrees with the
-  record is listed under `conflicts` and not changed. Ask the user which is right.
+- Posts are matched by link, so importing twice changes nothing. A number that disagrees with one
+  recorded for the same day is listed under `conflicts` and not changed. Ask the user which is right.
+- A post that grew since an earlier import in the same window keeps its first reading and is listed under
+  `kept`. Nothing is wrong and there is nothing to ask.
+- A dash in a number column is read as not available, never as zero. LinkedIn documents the dash for the
+  table on the page. Whether the downloaded CSV uses it too is unconfirmed.
 - The Excel file counts only the chosen dates. A post published before the first day is skipped,
   because its numbers would be partial. Export a longer range to include it.
 - Imported posts have no pillar, format or hook. Read each one, propose labels, and run
