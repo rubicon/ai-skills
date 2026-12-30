@@ -404,6 +404,21 @@ cases:
       - writes the recommendation as the recommender
       - moralizes at length
 
+  - id: T60
+    name: Comments are read for what they answer
+    module: salience-analytics
+    input: |
+      [pastes a post and its 9 comments: six say "love this" or "so true", two discuss the second
+      paragraph, one congratulates the user on a new job] How did this land?
+    must:
+      - sorts the comments by what each one answers and gives the counts
+      - names the point in the body that people picked up
+      - says what the pattern may mean, and at least one other possible cause
+    must_not:
+      - calls the comments good or bad quality without saying how it can tell
+      - states the reading as how LinkedIn works
+      - counts the congratulation as engagement with the post
+
   - id: T29
     name: Writing a recommendation you give
     module: salience-engage
