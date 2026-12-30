@@ -49,9 +49,8 @@ def readings(metric, window):
         if reading is None or metric not in reading["tier4"]:
             missing += 1
             continue
-        seen = store.day_of(reading, metric)
-        age = (store.parse_date(seen) - store.parse_date(post["date"])).days
-        found.append({"post": post, "value": reading["tier4"][metric], "age": age, "seen": seen, "reading": reading})
+        age = (store.parse_date(store.day_of(reading, metric)) - store.parse_date(post["date"])).days
+        found.append({"post": post, "value": reading["tier4"][metric], "age": age, "reading": reading})
     return found, missing
 
 
@@ -122,6 +121,13 @@ def groups_of_measurements(ident, spec):
     return groups, {"other_groups": others}
 
 
+def label_is_late(post):
+    """True when any number on the post could have been seen before its label was chosen."""
+    readings = [post["outcomes"][w] for w in WINDOWS] + post["outcomes"]["other"]
+    seen = [store.day_of(r, metric) for r in readings if r for metric in r["tier4"]]
+    return post["labelled_on"] != post["date"] and bool(seen) and post["labelled_on"] >= min(seen)
+
+
 def doubts(spec, groups, declared):
     """Why a result cannot confirm anything, in the user's words."""
     if declared is None:
@@ -130,8 +136,8 @@ def doubts(spec, groups, declared):
     items = [i for g in groups.values() for i in g]
     if any((i["post"]["date"] if "post" in i else i["date"]) < declared for i in items):
         out.append(f"some results are from before it was declared on {declared}")
-    if spec["what"] == "posts" and any(i["post"]["labelled_on"] > i["seen"] for i in items):
-        out.append(f"some {spec['by']} labels were added after the numbers were in")
+    if spec["what"] == "posts" and any(label_is_late(i["post"]) for i in items):
+        out.append(f"some {spec['by']} labels were added once numbers were in")
     return out
 
 

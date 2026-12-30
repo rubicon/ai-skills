@@ -392,6 +392,51 @@ class DeclaredTests(ScoreCase):
         self.save("content-log.json", posts)
         self.assertEqual(self.settled()["kind"], "declared")
 
+    def labelled_posts(self, labelled, change=lambda outcomes, n: None):
+        """26 posts in each format, labelled so many days after publication. Numbers are 7 days old."""
+        posts = []
+        for n in range(52):
+            post = self.post(n, 100 + 800 * (n % 2) + n, format=("carousel", "long")[n % 2], labelled=day(n + labelled))
+            change(post["outcomes"], n)
+            posts.append(post)
+        self.score(*self.declare(), on=day(0))
+        self.save("content-log.json", posts)
+        return self.settled()
+
+    def assertLateLabel(self, out):
+        self.assertEqual((out["band"], out["kind"]), ("directional", "exploratory"))
+        self.assertIn("label", out["exploratory_because"][0])
+
+    def test_a_label_added_after_another_number_on_the_post_is_late(self):
+        def saves_first(outcomes, n):  # Saves seen on day 6. The scored impressions came on day 9.
+            outcomes["d7"].update(observed=day(n + 6), observed_on={"impressions": day(n + 9)})
+            outcomes["d7"]["tier4"]["saves"] = n
+        self.assertLateLabel(self.labelled_posts(8, saves_first))
+
+    def test_a_label_added_on_the_day_of_the_numbers_is_late(self):
+        self.assertLateLabel(self.labelled_posts(7))
+
+    def test_a_label_added_after_numbers_from_another_window_is_late(self):
+        def early_look(outcomes, n):  # A reading from day 3 sits outside both windows.
+            outcomes["other"].append({**outcomes["d7"], "observed": day(n + 3), "tier4": {"reactions": n}})
+        self.assertLateLabel(self.labelled_posts(5, early_look))
+
+    def test_a_label_added_between_the_7_and_30_day_numbers_is_late(self):
+        def thirty(outcomes, n):
+            outcomes["d30"] = {**outcomes["d7"], "observed": day(n + 30)}
+        self.labelled_posts(12, thirty)
+        self.score("declare", "at-30-days", "--hypothesis", "H", "posts", "--metric", "impressions", "--window", "d30",
+                   "--by", "format", "--groups", "long", "carousel", "--from", day(0), "--to", day(60), on=day(0))
+        self.assertLateLabel(self.score("score", "at-30-days", on=day(110)))
+
+    def test_a_label_from_publication_day_is_never_late(self):
+        def same_day(outcomes, n):
+            outcomes["other"].append({**outcomes["d7"], "observed": day(n), "tier4": {"impressions": 3}})
+        self.assertEqual(self.labelled_posts(0, same_day)["band"], "supported")
+
+    def test_a_label_added_before_any_number_is_not_late(self):
+        self.assertEqual(self.labelled_posts(6)["band"], "supported")
+
     def test_a_declaration_cannot_be_changed(self):
         self.score(*self.declare(), on=day(0))
         self.assertIn("exists", self.fails(*self.declare(to=day(90))))
