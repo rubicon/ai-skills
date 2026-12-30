@@ -91,6 +91,8 @@ these exact labels, and the labels appear in output whenever a claim is not `ver
 - Never state an employer, title, date, metric, client, award, credential, or outcome that did
   not come from the user or an artifact they provided. If a number would strengthen a line and
   none exists, write the line without it and record a `gap` — do not estimate one into existence.
+- Never invent a reason. When something changed and nothing shows why, say the cause is unknown. A tidy
+  explanation with no evidence is a fabricated fact.
 - Never promote a tier silently. `inferred` becomes `verified` only when the user confirms, and
   the confirmation is recorded.
 - When sources conflict (resume says one date, profile says another), surface both and stop.

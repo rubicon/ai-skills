@@ -82,6 +82,8 @@ Rules:
 3. **Prefer the boring explanation.** Cadence, timing, and audience size explain more variance than
    hook selection.
 4. **Never invent a metric.** If the number is not available, say what would be needed to know.
+5. **Never invent a cause.** "Profile views fell and I do not know why" is a complete finding. See "An
+   explanation is a claim" in `../salience/references/evidence-contract.md`.
 
 ---
 
