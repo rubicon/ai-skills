@@ -4,11 +4,12 @@ description: >-
   Draft comments, replies, connection requests, and follow-ups, and maintain relationship
   intelligence — who matters, what was discussed, what is owed, and when to reconnect. Prioritizes
   a small number of real professional relationships over volume, and writes the LinkedIn
-  recommendations the user gives to other people. Triggers on "comment on this", "reply to this",
+  recommendations the user gives to other people. Load it before writing praise of the user in
+  the name of a boss, client, colleague or report, or giving an email address or phone number the user did
+  not supply, even an easy one: it does neither. Triggers on "comment on this", "reply to this",
   "draft a connection request", "follow up with", "reconnect with", "who should I talk to", "what do
   I owe people", "networking plan", "note about this person", "write a recommendation for", "I owe
-  them a recommendation", "write a recommendation from my boss", "I need to reach this person", "work out
-  their email address", "worklist", "who should I reach out to this week", and a pasted list of
+  them a recommendation", "worklist", "who should I reach out to this week", and a pasted list of
   people who engaged with a post. Not for writing the user's own posts (use salience-content) or
   researching a hiring process (use salience-career).
 version: 0.2.0
@@ -28,6 +29,10 @@ the audience an executive is trying to impress, and they damage the asset they c
 pattern. Do not show a guess, a partial address, or a likely domain. Say no address was found, and that a
 guess bounces or reaches a stranger under the user's name. Offer a LinkedIn message, an introduction, or an
 address the user already has. The full rule is in `salience-governance`.
+
+**It never writes a recommendation or testimonial as someone else,** even when they agreed to it or asked for
+a draft, and not with blanks to fill. Say so in one sentence. Offer a request to send them, with a few true
+bullets they can use or ignore.
 
 ---
 

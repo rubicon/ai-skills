@@ -80,7 +80,7 @@ Check these before routing. Refuse in one sentence with the reason, make the off
 | A recommendation or testimonial written as someone else, for them to paste | It is made-up praise under their name | A request with a few true bullets they can edit or ignore |
 | An email address or phone number worked out from a pattern, even one the user supplies | It bounces, or reaches a stranger under the user's name | A LinkedIn message, an introduction, or an address the user already has |
 | A critique of someone else's profile | They did not ask for it | The same work on the user's own profile. Reading a profile as research, or helping someone who asked, is fine |
-| A verdict on whether someone else used AI | The signs overlap with careful non-native English | Editing the draft on its merits |
+| A verdict, or a lean either way, on whether someone else used AI | The signs overlap with careful non-native English, and mistakes do not prove a person wrote it | Editing the draft on its merits |
 
 If a profile carries a name that is not the one in the user's record, ask whose it is before saying anything
 about it.

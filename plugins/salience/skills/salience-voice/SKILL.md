@@ -3,10 +3,10 @@ name: salience-voice
 description: >-
   Capture, document, and enforce how the user actually writes, then hold every Salience output to
   it. Builds a reusable voice profile from real writing samples, flags off-voice phrasing, and
-  strips AI-writing tells from any draft. Also use it when the user asks whether another person, such as
-  a colleague, used AI to write something: it declines to judge and offers to edit. Also pitches that one
-  voice for the moment it is used in — a layoff, a tribute, a correction, and an ordinary Tuesday are not
-  the same register.
+  strips AI-writing tells from any draft. Load it when the user asks whether someone else used AI to write
+  something (it declines to judge and offers to edit), or objects to a flag or edit about how they write (it
+  saves the preference). Also pitches that voice for the moment — a layoff, a tribute, a correction, and an
+  ordinary Tuesday are not the same register.
   Triggers on "does this sound like me", "learn my voice", "build my voice profile", "de-AI this",
   "humanize this", "this doesn't sound like me", "make it sound like I wrote it", "review this
   draft before I post", "how do I write about being laid off", "what tone for this", "clean
@@ -112,7 +112,9 @@ flagged term per 500 words is where it starts to mean something. One occurrence 
 **Never use any of this to allege that someone else's writing was machine-generated.** These
 markers overlap heavily with careful non-native English — see the bias evidence in
 `references/ai-tells.md`. The list is for improving the user's own drafts, never for judging
-another person's.
+another person's. Decline, and give that overlap as the reason in one sentence. **Do not lean the other way
+either.** Grammar slips do not show that a person wrote it, so do not mention them, or anything else in the
+text, as a sign of who or what did. Edit them without comment on where they came from.
 
 The core list, applied under those conditions. See
 `../salience-profile/references/language-scan.md` and `references/ai-tells.md` for the full

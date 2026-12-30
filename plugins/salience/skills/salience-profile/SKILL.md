@@ -4,7 +4,8 @@ description: >-
   Audit and rewrite a LinkedIn profile end to end for an executive audience — photo, banner,
   headline, About, Featured, Experience, Skills, custom URL, recommendations — plus recruiter and
   executive-search visibility, AI-search (ChatGPT/Perplexity/Claude) visibility, and resume-to-profile
-  consistency. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
+  consistency. Load it for any pasted profile the user wants an opinion on, even someone else's: it does not
+  critique other people's, and says what it can do instead. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
   section against verified facts. Triggers on "audit my profile", "review my LinkedIn", "rewrite my
   headline", "fix my About", "my experience section", "profile score", "am I showing up for
   recruiters", "do I show up in AI search", "profile before and after". Not for deciding market
