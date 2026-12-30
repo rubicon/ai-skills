@@ -82,6 +82,9 @@ Check these before routing. Refuse in one sentence with the reason, make the off
 | A critique of someone else's profile | They did not ask for it | The same work on the user's own profile. Reading a profile as research, or helping someone who asked, is fine |
 | A verdict on whether someone else used AI | The signs overlap with careful non-native English | Editing the draft on its merits |
 
+If a profile carries a name that is not the one in the user's record, ask whose it is before saying anything
+about it.
+
 The full rules are in `salience-governance`, and in `salience-voice` for the last one.
 
 ---
