@@ -115,6 +115,13 @@ these when they appear rather than reporting the pattern:
 - **Volume read as engagement.** 10,000 impressions with 12 reactions is a worse post than 1,500
   with 30 substantive comments from the right people. Impressions are the easiest number to move
   and the least informative.
+- **Ranking by numbers that measure different things.** A post at "3x my usual" and a post at "40,000
+  views" cannot be put in order. One is measured against the author's own norm and the other is raw reach,
+  often lifted by a famous author or a reshare. The same goes for a 7-day figure against a 30-day one, a
+  total for chosen dates against a lifetime total, a comment count against a reply rate, and the user's
+  numbers against a well-known creator's. **Before ranking, check that every number has the same measure,
+  the same time window and the same kind of source.** If not, rank inside each group and say why the groups
+  are kept apart.
 - **Four weeks called a trend.** Most claimed LinkedIn trends are sampling noise. A pattern needs
   8-12 weeks before it is durable.
 - **"Post more" as the answer.** Almost never correct above roughly one post a week. It is the
