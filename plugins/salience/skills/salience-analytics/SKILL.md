@@ -87,10 +87,22 @@ Rules:
 
 ## Reviews
 
+**"Nothing needs you this period" is a valid result.** When things are steady, say that first, then name
+what is being watched and what would change the answer. Do not invent a decision to fill the space. A
+report that always asks for something teaches the reader to ignore it.
+
+```
+Nothing needs you this month. Keep publishing.
+Watching: replies from search partners. Two last month, two this month.
+I would raise it if that went to zero for two months in a row.
+```
+
+This holds for every repeating report: weekly, 30-day, quarterly, and each step of a 30-day plan.
+
 ### 30-day
-What was published, outcomes by tier, what changed on the profile, what the viewer composition did,
-one thing to keep, one to stop, one to try. That is the whole review — an executive does not need a
-dashboard.
+What was published, outcomes by tier, what changed on the profile, what the viewer composition did, and
+what to keep, stop or try. Give at most one of each, and leave out any that has nothing real in it. That is
+the whole review — an executive does not need a dashboard.
 
 ### Quarterly
 Whether the strategy is producing opportunity, whether the audience is the intended one, whether the

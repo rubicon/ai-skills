@@ -63,6 +63,9 @@ Stop    Reposting the newsletter as a standalone post. Three attempts, nothing a
 Try     One leadership-pillar post. That pillar is at 0% and it's the one boards read.
 ```
 
+Keep, stop and try are each optional. In a steady month the whole review can be "Nothing needs you",
+the outcomes, and what is being watched.
+
 Five lines of substance. An executive does not need a dashboard, and a dashboard invites optimizing
 tier-4 numbers because they are the ones that move.
 
