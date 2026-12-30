@@ -196,5 +196,4 @@ these tools waste a user's time on the wrong problem.
 
 ## References
 
-- `references/experiment-design.md` — the five angles with examples, and what makes a test worth running
 - `references/outcome-tracking.md` — schemas, the review templates, worked diagnosis
