@@ -86,7 +86,7 @@ Every directory under `skills/` and `plugins/` is a release-please package: it h
 This repository does not produce distributable artifacts on the private side. Release discipline applies in simplified form:
 
 - Use `vX.Y.Z` tags for meaningful milestones.
-- Every release object gets the title, first line and opening paragraph below. release-please cannot write them, so edit the release after its PR merges.
+- Every new release object gets the title, first line and opening paragraph below. release-please does not write the first line or the paragraph, and as configured here it puts a `v` in the title, so edit the release after its PR merges.
 
   | | Root release | Skill or plugin release |
   |---|---|---|
@@ -97,7 +97,7 @@ This repository does not produce distributable artifacts on the private side. Re
   A component title carries the package name because a bare version in the release list does not say which package it belongs to. `<package>` is the `package-name` in `release-please-config.json`.
 - An opening paragraph of 3 to 5 sentences follows the first line, then release-please's sections. If the compare link is a 404, point it at the release instead.
 - Give the matching `CHANGELOG.md` entry the same opening paragraph, and write its heading as `## [X.Y.Z](<link>) - YYYY-MM-DD`. This goes through a PR and is the only hand edit to a released entry. The heading must still start with the version, or release-please puts the next entry in the wrong place.
-- Releases published before 2026-12-30 stay as they are. The ones already edited (2.0.0, 2.1.0, 2.2.0 and pitstop 0.3.3) match this format; the rest keep release-please's title and notes.
+- This format applies to new releases. Whether to rewrite older ones that still have release-please's title and notes is undecided (https://github.com/rubicon/ai-skills/issues/161).
 - Do not hand-edit `CHANGELOG.md` before tagging; release-please writes the release heading (see Versioning and Changelogs).
 - No release zip or checksum artifact is required.
 - Public GitHub releases are appropriate only when public skill content changes.
