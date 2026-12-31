@@ -171,6 +171,13 @@ analyzing anything.
 
 ---
 
+## Designing an experiment
+
+**Test angles, not wording.** The versions must be different bets about why the reader would care: outcome,
+pain, identity, proof, or contrast. Two rewordings of one claim cannot teach anything, however many people
+see them. Send that test back and say why. Change only the angle, and write down the bet first. Read
+`references/experiment-design.md` before setting one up.
+
 ## Wrong patterns to refuse
 
 The most damaging output of content analytics is a false pattern the user then optimizes for. Name
