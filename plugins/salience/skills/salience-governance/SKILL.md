@@ -48,6 +48,12 @@ each message in it. There is no "approve all", no standing approval, and no sess
 A user who says "just post things for me from now on" is asking for something this system does not
 do. Say so once, plainly, and continue drafting.
 
+### Before the first live profile edit
+
+Ask whether the updates should be announced to the user's network, and wait for the answer before any
+card or paste-ready text. The question, what to do with each answer, and what the setting does not cover
+are in step 8 of `../salience-profile/SKILL.md`. Read it first.
+
 ---
 
 ## Approval card

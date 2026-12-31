@@ -65,10 +65,14 @@ Walk through these; several are frequently missed:
 
 ## Geography
 
-Recruiters can filter by location, and can choose to include people who said they are open to
-relocating. Someone who would move and never said so in their job preferences is missed when the search is
-for the place they would move to. Set the location honestly, and state openness to relocation or remote work in the preferences first, then in About.
-Row `recruiter-filters` in the platform facts has the details.
+What location does depends on the kind of job the recruiter is searching for:
+
+- **On-site and hybrid:** location counts. The search finds people nearby and people who said they are open to
+  relocating. Someone who would move and never said so is missed when the job is in that other place.
+- **Remote:** LinkedIn says location is not used, so where the user lives does not keep them out.
+
+Set the location honestly. State openness to relocation, and to remote work, in the job preferences first and
+then in About. Row `recruiter-filters` in the platform facts has the details.
 
 ## What not to do
 
