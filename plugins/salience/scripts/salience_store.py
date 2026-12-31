@@ -75,11 +75,12 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _keys(record, expected, where):
+def _keys(record, expected, where, optional=frozenset()):
     if not isinstance(record, dict):
         raise StoreError(f"{where} is not an object")
-    if set(record) - expected:
-        raise StoreError(f"{where} has unknown fields: {', '.join(sorted(set(record) - expected))}")
+    unknown = set(record) - expected - optional
+    if unknown:
+        raise StoreError(f"{where} has unknown fields: {', '.join(sorted(unknown))}")
     if expected - set(record):
         raise StoreError(f"{where} is missing fields: {', '.join(sorted(expected - set(record)))}")
 
@@ -116,6 +117,8 @@ def _check_post(record, where):
     _keys(record, POST_KEYS, where)
     published = parse_date(record["date"], f"{where} date")
     _text(record, ("url", *LABELS, "claim", "goal", "note"), where)
+    if record["labelled_on"] is None and any(record[name] is not None for name in LABELS):
+        raise StoreError(f"{where} has labels but no labelled_on date")
     if record["labelled_on"] is not None:
         parse_date(record["labelled_on"], f"{where} labelled_on date")
     outcomes = record["outcomes"]
@@ -130,7 +133,11 @@ def _check_post(record, where):
 
 
 def _check_experiment(record, where):
-    _keys(record, EXPERIMENT_KEYS, where)
+    # salience-score.py writes `declared` when a comparison is fixed before its results.
+    _keys(record, EXPERIMENT_KEYS, where, optional={"declared"})
+    if "declared" in record:
+        _keys(record["declared"], {"on", "comparison"}, f"{where} declared")
+        parse_date(record["declared"]["on"], f"{where} declared date")
     parse_date(record["started"], f"{where} started date")
     _text(record, ("hypothesis", "changed", "conclusion", "note"), where)
     if record["window_days"] is not None and not (is_count(record["window_days"]) and record["window_days"]):
