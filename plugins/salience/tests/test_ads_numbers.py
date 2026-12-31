@@ -3,7 +3,7 @@
 
 Run:  python3 plugins/salience/tests/test_ads_numbers.py
 """
-import math, os, re, unittest
+import datetime, math, os, re, unittest
 
 SKILLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills")
 ADS = os.path.join(SKILLS, "salience-ads")
@@ -101,6 +101,23 @@ class AdsNumbers(unittest.TestCase):
         old, new, extra = (int(re.search(rf"^{name}\s+(?:about )?\$([\d,]+)", card, re.M).group(1).replace(",", ""))
                            for name in ("From", "To", "Adds"))
         self.assertEqual(extra, 31 * (new - old))
+
+    def test_the_approval_card_can_answer_its_own_undo_rule(self):
+        with open(os.path.join(SKILLS, "salience-governance", "references", "approval-matrix.md"),
+                  encoding="utf-8") as fh:
+            card = " ".join(fh.read().split("Ready to change - budget")[1].split("```")[0].split())
+        budget = int(re.search(r"To \$(\d+) a day", card).group(1))
+        start = datetime.datetime.strptime(re.search(r"Starts (\d+ \w+)", card).group(1) + " 2026", "%d %B %Y")
+        found = re.search(r"Look again (\d+ \w+), after (\d+) days and about \$([\d,]+)", card)
+        self.assertTrue(found, card)
+        look = datetime.datetime.strptime(found.group(1) + " 2026", "%d %B %Y")
+        days, spend = int(found.group(2)), int(found.group(3).replace(",", ""))
+        self.assertEqual(((look - start).days, days * budget), (days, spend))
+        fewer, cost, expected = map(int, re.search(
+            r"fewer than (\d+) new qualified leads .*? \$(\d+) each, about (\d+) are expected", card).groups())
+        self.assertEqual(expected, spend // cost)
+        self.assertLess(at_most(fewer - 1, spend / cost), .05)  # seldom trips when nothing is wrong
+        self.assertGreater(at_most(fewer - 1, spend / (3 * cost)), .7)  # and mostly does when cost triples
 
     def test_an_ads_request_does_not_need_onboarding(self):
         with open(os.path.join(SKILLS, "salience", "SKILL.md"), encoding="utf-8") as fh:
