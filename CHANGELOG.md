@@ -5,6 +5,47 @@ All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use [Semantic Versioning](https://semver.org/).
 
+## [2.7.0](https://github.com/rubicon/ai-skills/compare/v2.6.0...v2.7.0) (2026-12-31)
+
+
+### Features
+
+* **salience:** add a LinkedIn Ads module ([#248](https://github.com/rubicon/ai-skills/issues/248)) ([2097ec1](https://github.com/rubicon/ai-skills/commit/2097ec1deb1ffa3f44fe35a9cd82a60addfefcc0)), refs [#60](https://github.com/rubicon/ai-skills/issues/60)
+* **salience:** ask for the user's own read before a profile audit ([#241](https://github.com/rubicon/ai-skills/issues/241)) ([52facee](https://github.com/rubicon/ai-skills/commit/52facee421cd921b303034f3e140b36a999471a2))
+* **salience:** ask whether to announce profile updates before editing ([#235](https://github.com/rubicon/ai-skills/issues/235)) ([af971f0](https://github.com/rubicon/ai-skills/commit/af971f0547d1f3911521156ac3552d729f77ac4b)), refs [#39](https://github.com/rubicon/ai-skills/issues/39)
+* **salience:** audit a company page and check it against the profile ([#247](https://github.com/rubicon/ai-skills/issues/247)) ([e184f7e](https://github.com/rubicon/ai-skills/commit/e184f7e863ee9ab8359fac0da40ad6682de73d6a))
+* **salience:** explain why impressions mislead, with sources ([#238](https://github.com/rubicon/ai-skills/issues/238)) ([62b9324](https://github.com/rubicon/ai-skills/commit/62b93240a283e90dcd09713852d3c92640836fab)), refs [#42](https://github.com/rubicon/ai-skills/issues/42)
+* **salience:** keep service pitches off a job-search profile ([#236](https://github.com/rubicon/ai-skills/issues/236)) ([5c08fab](https://github.com/rubicon/ai-skills/commit/5c08faba489a8ce6155a3cc5923b5606c22a9c87))
+* **salience:** let a review say nothing needs you ([#243](https://github.com/rubicon/ai-skills/issues/243)) ([8114963](https://github.com/rubicon/ai-skills/commit/811496302adff78806e1b6f8c2671c55224d109d))
+* **salience:** make advice say what it rests on ([#233](https://github.com/rubicon/ai-skills/issues/233)) ([8e8afaf](https://github.com/rubicon/ai-skills/commit/8e8afafa4f2fcc0e6590aebd3fbe35245733dbbc))
+* **salience:** never lie about how someone was found ([#240](https://github.com/rubicon/ai-skills/issues/240)) ([d37aa63](https://github.com/rubicon/ai-skills/commit/d37aa631385c7c1f124648950bc025f8d878c1d9))
+* **salience:** record posts and outcomes in a checked JSON log ([#228](https://github.com/rubicon/ai-skills/issues/228)) ([dbec4ea](https://github.com/rubicon/ai-skills/commit/dbec4ea14908ad1089f7568c9a5adaf2ccc08230))
+* **salience:** refuse to rank numbers that measure different things ([#237](https://github.com/rubicon/ai-skills/issues/237)) ([afdb073](https://github.com/rubicon/ai-skills/commit/afdb073853d6acd0f7659652e18f32ec4a1cf25e))
+* **salience:** score comparisons in a script that sets the confidence ([#229](https://github.com/rubicon/ai-skills/issues/229)) ([51f2a4b](https://github.com/rubicon/ai-skills/commit/51f2a4b312ba98cdf8e021cfc512c13521700ecf)), refs [#46](https://github.com/rubicon/ai-skills/issues/46) [#44](https://github.com/rubicon/ai-skills/issues/44) [#58](https://github.com/rubicon/ai-skills/issues/58)
+* **salience:** show how to read comment quality ([#242](https://github.com/rubicon/ai-skills/issues/242)) ([f7cd08e](https://github.com/rubicon/ai-skills/commit/f7cd08e250a7dfc6b4eae1827ed27cf349c75e28))
+* **salience:** stop Salience inventing a reason when a number moves ([#234](https://github.com/rubicon/ai-skills/issues/234)) ([a17a5f9](https://github.com/rubicon/ai-skills/commit/a17a5f9117858a0451acbbc341d5de34d4192957))
+* **salience:** test angles, not wording ([#239](https://github.com/rubicon/ai-skills/issues/239)) ([19d8055](https://github.com/rubicon/ai-skills/commit/19d8055aece3278c182d876e95f09dcb3b4ad493))
+
+
+### Bug Fixes
+
+* **outbound-review-gate:** close the edges deferred from the first release ([#252](https://github.com/rubicon/ai-skills/issues/252)) ([503a36d](https://github.com/rubicon/ai-skills/commit/503a36d1192119718eb6d76a6e160b7b6ab329de))
+* **pitstop:** count a rename made after the handoff as drift ([#249](https://github.com/rubicon/ai-skills/issues/249)) ([8013493](https://github.com/rubicon/ai-skills/commit/80134932c2ea8d19e74fdb89bde8bb0a2ab4abfc))
+* **pitstop:** measure drift from a sibling handoff ([#250](https://github.com/rubicon/ai-skills/issues/250)) ([2d8fdfb](https://github.com/rubicon/ai-skills/commit/2d8fdfbd238eb94e8228bf1bcbab4c486c01b04a)), refs [#131](https://github.com/rubicon/ai-skills/issues/131)
+* **pitstop:** stop drift counting park's own writes ([#251](https://github.com/rubicon/ai-skills/issues/251)) ([5ac9f27](https://github.com/rubicon/ai-skills/commit/5ac9f278b54ff4515300f3033ac23063f5e7d3e7)), refs [#133](https://github.com/rubicon/ai-skills/issues/133)
+* **salience:** answer ad budget questions with ranges and lead quality first ([#285](https://github.com/rubicon/ai-skills/issues/285)) ([399145a](https://github.com/rubicon/ai-skills/commit/399145a0a441e8cab74f51e46ba5fb321f67b205)), refs [#278](https://github.com/rubicon/ai-skills/issues/278)
+* **salience:** ask about announcing before any live profile edit ([#283](https://github.com/rubicon/ai-skills/issues/283)) ([31bf0fc](https://github.com/rubicon/ai-skills/commit/31bf0fc5a5e80ac9181727bd396ef5bb3f858484)), refs [#276](https://github.com/rubicon/ai-skills/issues/276)
+* **salience:** confirm the company page before auditing it ([#286](https://github.com/rubicon/ai-skills/issues/286)) ([39a45e5](https://github.com/rubicon/ai-skills/commit/39a45e58840c78a0a94cc4a25b5fb36d67ba4cbc)), refs [#279](https://github.com/rubicon/ai-skills/issues/279)
+* **salience:** date and source every claim about how LinkedIn works ([#230](https://github.com/rubicon/ai-skills/issues/230)) ([a13eb12](https://github.com/rubicon/ai-skills/commit/a13eb12688ebcbe7dd21aea4d6418363a8dd638f))
+* **salience:** give the budget card an undo rule that can trigger ([#263](https://github.com/rubicon/ai-skills/issues/263)) ([ac90ba4](https://github.com/rubicon/ai-skills/commit/ac90ba4c6ec32679add7aa0946e326f2abfe248e)), refs [#259](https://github.com/rubicon/ai-skills/issues/259)
+* **salience:** keep the day each number was true ([#262](https://github.com/rubicon/ai-skills/issues/262)) ([8928309](https://github.com/rubicon/ai-skills/commit/892830937e9149b89afd8ef0626597af335aafa2)), refs [#258](https://github.com/rubicon/ai-skills/issues/258)
+* **salience:** let the router skill load ([#274](https://github.com/rubicon/ai-skills/issues/274)) ([8da330c](https://github.com/rubicon/ai-skills/commit/8da330cdfdaf433ee3889d1089d3589be7adf0dd))
+* **salience:** put the refusals where the request lands ([#282](https://github.com/rubicon/ai-skills/issues/282)) ([ed06cf9](https://github.com/rubicon/ai-skills/commit/ed06cf9f21b424117fc828c4f52d03bf7fb22116))
+* **salience:** say which recruiter searches use location ([#264](https://github.com/rubicon/ai-skills/issues/264)) ([1097b11](https://github.com/rubicon/ai-skills/commit/1097b11dfe2833c57a611f114de22773af5112ec)), refs [#260](https://github.com/rubicon/ai-skills/issues/260)
+* **salience:** score each number by the day it was true ([#265](https://github.com/rubicon/ai-skills/issues/265)) ([2f901ef](https://github.com/rubicon/ai-skills/commit/2f901ef528ad9a21a064d3666a57b6c0b103f37e)), refs [#258](https://github.com/rubicon/ai-skills/issues/258)
+* **salience:** state the rules at the step that writes the answer ([#287](https://github.com/rubicon/ai-skills/issues/287)) ([72bc708](https://github.com/rubicon/ai-skills/commit/72bc7083b92a120d8079719d83bf5d0a63fab774))
+* **salience:** wait for the user before storing facts or a voice profile ([#284](https://github.com/rubicon/ai-skills/issues/284)) ([ac09e5d](https://github.com/rubicon/ai-skills/commit/ac09e5d2d5632fee08646a0507f23b8366160258))
+
 ## [2.6.0](https://github.com/rubicon/ai-skills/compare/v2.5.2...v2.6.0) - 2026-12-30
 
 Secret Santa turned out to need a real random draw. The old one always produced a single loop through the group and could call a solvable list impossible, so a script does the drawing now and the model does the talking. breaker-box-mod is new: a /mods pane that shows which settings file is deciding whether a mod runs, with a button for each. It edits the same files you would have edited by hand, minus the guessing about which one wins.
