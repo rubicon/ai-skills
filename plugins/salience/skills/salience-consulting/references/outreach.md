@@ -43,6 +43,8 @@ outreach read as outreach.
 
 Under 150 words. Never opens with the ask.
 
+If the message says how the user found them, it says the true way. Otherwise it leaves that out.
+
 ### Worked example
 
 > Saw you've hired three demand-gen people in five months and posted for a marketing ops lead
@@ -109,7 +111,8 @@ Salience will not produce or operate:
 - Automated multi-step sequences
 - Bulk connection requests
 - A pitch inside a connection request
-- Outreach misrepresenting how the user found the recipient
+- Outreach misrepresenting how the user found the recipient, including a vague "came across your profile"
+  that covers for something more specific
 - Fabricated common ground
 
 Every message requires approval before sending, individually. There is no batch approval — see

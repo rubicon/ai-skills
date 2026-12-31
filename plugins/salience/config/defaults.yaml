@@ -140,4 +140,4 @@ analytics:
   review_windows_days: [7, 30]
   # Volume metrics are diagnostic only; never lead a report with them.
   lead_with_outcome_tiers: [1, 2, 3]
-  min_samples_before_concluding: 5
+  # Sample sizes live in calibration.json, where salience-score.py reads them.
