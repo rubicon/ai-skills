@@ -72,6 +72,9 @@ from collections import namedtuple
 DEFAULT_OWNED = ""
 DEFAULT_RECEIPT_DIR = "~/.claude/state/outbound-review"
 DEFAULT_FORGEJO_HOST = "forgejo"
+GIT_ENV = ("GIT_DIR", "GIT_COMMON_DIR", "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_GLOBAL",
+           "GIT_CONFIG_SYSTEM")  # variables that can give git other remotes than the checkout's
+GH_ENV = ("GH_REPO", "GH_HOST", *GIT_ENV)  # variables that decide which repo gh posts to
 MAX_COMMAND = 256 * 1024
 MAX_TEXT = 1024 * 1024
 MAX_DEPTH = 4
@@ -104,7 +107,9 @@ class Ctx:
         self.aliases = set()
         self.vars = {}
         self.autoexport = False
-        self.env = {k: os.environ[k] for k in ("GH_REPO", "GH_HOST") if os.environ.get(k)}
+        # The hook reads the remotes under the same GIT_CONFIG_* variables it was started with, so only a command
+        # that sets one makes them unknown.
+        self.env = {k: os.environ[k] for k in GH_ENV if os.environ.get(k) and not k.startswith("GIT_CONFIG")}
 
 
 # --------------------------------------------------------------------------
@@ -222,9 +227,10 @@ def _remote_config(cwd):
     return out.stdout if out.returncode == 0 else None
 
 
-def cwd_repos(ctx):
-    """Repos gh would act on from the cwd: the `gh repo set-default` remote if one is marked, else every remote."""
-    if ctx.moved:
+def cwd_repos(ctx, env):
+    """Repos gh would act on from the cwd: the `gh repo set-default` remote if one is marked, else every remote.
+    None when a GIT_ENV variable may point git somewhere else."""
+    if ctx.moved or any(env.get(k) for k in GIT_ENV):
         return []
     stdout = _remote_config(ctx.cwd or os.getcwd())
     if stdout is None:
@@ -420,7 +426,7 @@ def naive_repos(args, ctx, env):
     if spec:
         repo = norm_repo(expand_vars(spec, ctx), default_host(ctx, env))
         return [repo] if repo else []
-    return cwd_repos(ctx)
+    return cwd_repos(ctx, env)
 
 
 def resolve_repos(values, positional, ctx, env):
@@ -438,7 +444,7 @@ def resolve_repos(values, positional, ctx, env):
     if env.get("GH_REPO"):
         repo = norm_repo(env["GH_REPO"], host)
         return [repo] if repo else []
-    return cwd_repos(ctx)
+    return cwd_repos(ctx, env)
 
 
 def selector_target(positional):
@@ -667,19 +673,22 @@ def owner_wide(host, owner):
 
 
 def api_reply_to(values, ctx):
+    """The comment a call replies to, or "" for none. With --input, gh sends the file as the body and moves the field
+    flags to the query string, so when both name one, both are part of the scope."""
+    found = []
     for flag in ("--raw-field", "--field"):
         for kv in values.get(flag, []):
             key, _, val = kv.partition("=")
             if key == "in_reply_to":
-                return val.strip()
+                found.append(val.strip())
     for path in values.get("--input", []):
         try:
             data = json.loads(read_text(path, ctx))
         except (ValueError, RecursionError, Unverifiable):
             continue
         if isinstance(data, dict) and data.get("in_reply_to") not in (None, ""):
-            return str(data["in_reply_to"])
-    return ""
+            found.append(str(data["in_reply_to"]))
+    return ",".join(dict.fromkeys(found))
 
 
 def gh_api(args, ctx, env):
@@ -714,7 +723,7 @@ def gh_api(args, ctx, env):
             raise Unverifiable("the endpoint is built by the shell")
         if segs[0] == "repos" and len(segs) >= 3:
             if "{" in segs[1] or "{" in segs[2]:
-                repos = cwd_repos(ctx)
+                repos = cwd_repos(ctx, env)
             else:
                 found = make_repo(host, segs[1], segs[2])
                 repos = [found] if found else []
@@ -750,7 +759,7 @@ GATED_TAIL_RE = re.compile(
 )
 # A function definition's opening; its body runs to the first `}` and is checked for `gh` by position, so the scan stays linear.
 FUNCTION_RE = re.compile(r"\bfunction\s+([A-Za-z_]\w*)[^{;]{0,200}\{|\b([A-Za-z_]\w*)\s*\(\s*\)\s*\{")
-INLINE_ENV_RE = re.compile(r"^(GH_REPO|GH_HOST)=(.*)$", re.S)
+INLINE_ENV_RE = re.compile(rf"^({'|'.join(GH_ENV)})=(.*)$", re.S)
 
 
 SUBST_MARK = "\x04"
@@ -1006,10 +1015,6 @@ DISPLAY = NON_EXEC | {"gh", "sed", "awk", "tr", "cut", "sort", "uniq", "less", "
                       "pbcopy", "base64", "xxd", "tar", "zip", "unzip"}
 PY_GH_RE = re.compile(r"""["']gh["']\s*,\s*["'](?:pr|issue|discussion)["']\s*,\s*["'](?:comment|review|create|new|edit|close|reopen|merge|revert)["']""")
 HELPER_ARGS = {"disposition", "hash", "--help", "-h"}
-# Programs that run the program named in their arguments.
-EXEC_WRAPPERS = {"env", "sudo", "doas", "timeout", "nohup", "xargs", "exec", "command", "time", "nice", "stdbuf",
-                 "setsid", "watch", "find", "parallel", "su", "script"}
-
 
 INTERPRETER_RE = re.compile(r"^(?:[bzdk]?a?sh|python[\d.]*|perl|ruby|node|source|\.|eval)$")
 
@@ -1127,7 +1132,7 @@ def expand_vars(value, ctx):
 
 def note_assignment(assignment, ctx, export=False):
     """NAME=value: remember literal values; G="env -u GH_TOKEN gh" makes $G an alias for gh; exported
-    GH_REPO/GH_HOST change where gh posts."""
+    GH_ENV variables change where gh posts."""
     name, _, value = assignment.partition("=")
     value = restore(value)
     if is_literal(value):
@@ -1138,7 +1143,7 @@ def note_assignment(assignment, ctx, export=False):
         words = []
     if any(os.path.basename(w) == "gh" for w in words):
         ctx.aliases.add(name)
-    if name in ("GH_REPO", "GH_HOST") and (export or ctx.autoexport):
+    if name in GH_ENV and (export or ctx.autoexport):
         ctx.env[name] = value
 
 
@@ -1199,10 +1204,14 @@ def main_thread_helper_use(toks, expanded, base, word, rest, ctx, ci=0):
 
 def rescan_arguments(toks, i, base, ctx, depth):
     """A string argument that another program runs as a shell command (watch, tmux, script -c, ssh, git -c alias,
-    git rebase --exec, vim -c, osascript -e) is scanned like a command of its own."""
+    git rebase --exec, vim -c, osascript -e) is scanned like a command of its own, also when a wrapper such as
+    sudo or timeout runs that program."""
     posts = []
     if base not in CARRIERS and not INTERPRETERS.match(base):
-        return posts
+        i, base = next(((j, os.path.basename(t)) for j, t in enumerate(toks) if j > i and not ASSIGN_RE.match(t)
+                        and (os.path.basename(t) in CARRIERS or INTERPRETERS.match(os.path.basename(t)))), (i, None))
+        if base is None:
+            return posts
     if base == "git":
         for j in range(i + 1, len(toks)):
             if "=!" not in toks[j]:
@@ -1233,11 +1242,13 @@ def rescan_arguments(toks, i, base, ctx, depth):
                 posts.append(Post([], None, None, "a gated gh call inside an argument string cannot be verified"))
         elif "do shell script" in plain:
             posts += applescript_posts(plain, ctx)
-        elif looks_like_gated(text) or runs_record(plain):
+        elif looks_like_gated(text) or runs_record(plain) or CURL_WORD_RE.search(text):
             try:
                 posts += scan(text, ctx, depth + 1)
             except Exception:
-                posts.append(Post([], None, None, "a gated gh call inside an argument string could not be parsed"))
+                # A shell would reject it too, so it is likely prose ("don't use curl"), which no receipt can unlock.
+                if looks_like_gated(text) or runs_record(plain) or names_api(text):
+                    posts.append(Post([], None, None, "a gated call inside an argument string could not be parsed"))
     return posts
 
 
@@ -1249,10 +1260,12 @@ HTTP_WRITES = {"POST", "PATCH", "PUT"}
 
 def is_api_host(host):
     """Hosts whose /api and /graphql paths are a forge API: GitHub, the configured Forgejo and enterprise hosts, and
-    any host named in the owned list. Other hosts' /api/v1 or /graphql paths are somebody else's service."""
-    known = {"api.github.com", os.environ.get("GH_HOST", "").lower(),
-             (os.environ.get("OUTBOUND_GATE_FORGEJO_HOST") or DEFAULT_FORGEJO_HOST).lower()}
-    return host in known or any(fnmatch.fnmatchcase(host, p.split("/")[0]) for p in owned_patterns() if "/" in p)
+    any host an owned pattern spells out. Other hosts' /api/v1 or /graphql paths are somebody else's service. `host`
+    has no port, so a configured port is dropped before comparing."""
+    known = ["api.github.com", os.environ.get("GH_HOST", ""),
+             os.environ.get("OUTBOUND_GATE_FORGEJO_HOST") or DEFAULT_FORGEJO_HOST]
+    known += [p.split("/")[0] for p in owned_patterns() if "/" in p]  # one with a wildcard matches no real host
+    return host in {re.sub(r":\d+$", "", h.lower()) for h in known}
 
 
 def http_target(url):
@@ -1268,6 +1281,11 @@ def http_target(url):
     if found:
         return True, make_repo(host, *found.groups())
     return bool(re.match(r"^/(?:api/(?:v1|v3|graphql)|graphql)(?:/|$)", path)) and is_api_host(host), None
+
+
+def names_api(text):
+    """Does text that cannot be parsed hold a GitHub or Forgejo API URL with a path?"""
+    return any("/" in w and http_target(w)[0] for w in re.split(r"[\s'\"]+", text))
 
 
 def curl_posts(base, args, ctx):
@@ -1355,7 +1373,7 @@ def simple_command(toks, ctx, depth):
         for tok in rest:
             if ASSIGN_RE.match(tok):
                 note_assignment(tok, ctx, export=True)
-            elif tok in ("GH_REPO", "GH_HOST") and tok in ctx.vars:
+            elif tok in GH_ENV and tok in ctx.vars:
                 ctx.env[tok] = ctx.vars[tok]
         return []
     if base == "set":
@@ -1366,11 +1384,11 @@ def simple_command(toks, ctx, depth):
     if base in ("curl", "wget"):
         return curl_posts(base, rest, ctx)
     posts = []
-    if base in EXEC_WRAPPERS or any(os.path.basename(t) in EXEC_WRAPPERS for t in toks[:i]):
+    if base not in DISPLAY:
+        # Whatever the program is, a later word that is curl or wget may be the command it runs.
         for j in range(i + 1, len(toks)):
-            if os.path.basename(toks[j]) in ("curl", "wget"):
+            if os.path.basename(toks[j]) in ("curl", "wget") and not ASSIGN_RE.match(toks[j]):
                 posts += curl_posts(os.path.basename(toks[j]), toks[j + 1:], ctx)
-                break
     if ANSI_C in word and PAIR_RE.search(" ".join(rest)):
         posts.append(Post([], None, None, "the command name uses $'...' quoting"))
     gh_at = next((j for j, tok in enumerate(toks) if os.path.basename(tok) == "gh" and not ASSIGN_RE.match(tok)), None)
