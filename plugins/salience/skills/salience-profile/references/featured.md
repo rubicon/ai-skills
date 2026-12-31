@@ -30,7 +30,8 @@ The thumbnail size is dated in `../../salience/references/platform-facts.md`.
 3. **A strong point of view** — the article or post that best shows how the user thinks
 
 Search partners use Featured to confirm the person is real and current. It is corroboration, not
-persuasion.
+persuasion. Leave out booking links, service packages and lead magnets here. They read as looking for
+clients, which is a different signal from looking for a role.
 
 ### Consulting and advisory
 1. **A lead asset that solves one acute problem** — an audit checklist, a diagnostic, a teardown template

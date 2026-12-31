@@ -4,7 +4,8 @@ description: >-
   Audit and rewrite a LinkedIn profile end to end for an executive audience — photo, banner,
   headline, About, Featured, Experience, Skills, custom URL, recommendations — plus recruiter and
   executive-search visibility, AI-search (ChatGPT/Perplexity/Claude) visibility, and resume-to-profile
-  consistency. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
+  consistency. Load it for any pasted profile the user wants an opinion on, even someone else's: it does not
+  critique other people's, and says what it can do instead. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
   section against verified facts. Triggers on "audit my profile", "review my LinkedIn", "rewrite my
   headline", "fix my About", "my experience section", "profile score", "am I showing up for
   recruiters", "do I show up in AI search", "profile before and after". Not for deciding market
@@ -21,6 +22,12 @@ fixes both, and refuses to fix the first by breaking the second.
 
 **The standard every rewrite must clear:** if a reference call or a due-diligence check tested this
 line, would it hold?
+
+**First, check whose profile it is.** This module works on the user's own. If the name is not the one in
+their record, ask before auditing. If the profile is someone else's, do not audit it, score it or quote its
+faults, and do not list them as "general patterns". Say so in one sentence. Name both exceptions: reading it
+as research, and helping a person who asked. Then offer the same work on the user's own profile. The full rule
+is under "Third-party profiles" in `salience-governance`.
 
 ---
 
@@ -195,6 +202,17 @@ to it, and an audit that reads as an attack gets dismissed rather than acted on.
   visible to recruiters without broadcasting availability to clients and boards.
 - **Do not optimize a profile the user cannot defend.** If a rewrite depends on a claim they are
   uneasy about, cut it and say why.
+- **Do not pitch services on a profile built for a job search.** No "Book a call", no "DM me to work
+  together", no booking link in Featured, no rate or package. To a search partner that says the person is
+  looking for clients. It is a different message, not a weaker version of the same one.
+- **Headline and About point to where the user is going. Experience records where they have been.** When
+  the target role differs from the current one, write the first two for the target. Never adjust a past
+  title or scope to match it.
+
+When the profile already mixes the two, say so and say what it costs: a booking link tells a search partner
+this person may not want a seat, and removing it closes a door for clients. Recommend one, based on the
+stated goal. Then do what the user chooses. For someone who really is open to both, use the options in
+`references/headline.md`, "For someone open to more than one path".
 
 ---
 

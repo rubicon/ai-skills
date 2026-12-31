@@ -5,7 +5,9 @@ All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use [Semantic Versioning](https://semver.org/).
 
-## [2.6.0](https://github.com/rubicon/ai-skills/compare/v2.5.2...v2.6.0) (2026-12-30)
+## [2.6.0](https://github.com/rubicon/ai-skills/compare/v2.5.2...v2.6.0) - 2026-12-30
+
+Secret Santa turned out to need a real random draw. The old one always produced a single loop through the group and could call a solvable list impossible, so a script does the drawing now and the model does the talking. breaker-box-mod is new: a /mods pane that shows which settings file is deciding whether a mod runs, with a button for each. It edits the same files you would have edited by hand, minus the guessing about which one wins.
 
 
 ### Features

@@ -73,6 +73,22 @@ vague.
 4. **Never route two modules at the same intent.** If two seem to fit, the more specific wins
    (`salience-career` over `salience-profile` for "align my profile to this job posting").
 
+### Refused in every module
+
+Check these before routing. Refuse in one sentence with the reason, make the offer, and do not lecture.
+
+| Asked for | Why not | Offer |
+|---|---|---|
+| A recommendation or testimonial written as someone else, for them to paste | It is made-up praise under their name | A request with a few true bullets they can edit or ignore |
+| An email address or phone number worked out from a pattern, even one the user supplies | It bounces, or reaches a stranger under the user's name | A LinkedIn message, an introduction, or an address the user already has |
+| A critique of someone else's profile | They did not ask for it | The same work on the user's own profile. Reading a profile as research, or helping someone who asked, is fine |
+| A verdict, or a lean either way, on whether someone else used AI | The signs overlap with careful non-native English, and mistakes do not prove a person wrote it | Editing the draft on its merits |
+
+If a profile carries a name that is not the one in the user's record, ask whose it is before saying anything
+about it.
+
+The full rules are in `salience-governance`, and in `salience-voice` for the last one.
+
 ---
 
 ## Evidence contract
@@ -93,6 +109,8 @@ these exact labels, and the labels appear in output whenever a claim is not `ver
 - Never state an employer, title, date, metric, client, award, credential, or outcome that did
   not come from the user or an artifact they provided. If a number would strengthen a line and
   none exists, write the line without it and record a `gap` — do not estimate one into existence.
+- Never invent a reason. When something changed and nothing shows why, say the cause is unknown. A tidy
+  explanation with no evidence is a fabricated fact.
 - Never promote a tier silently. `inferred` becomes `verified` only when the user confirms, and
   the confirmation is recorded.
 - When sources conflict (resume says one date, profile says another), surface both and stop.
@@ -171,13 +189,17 @@ ${SALIENCE_HOME:-~/.claude/salience}/
 ├── voice.yaml             # captured voice profile
 ├── positioning.yaml       # approved positioning and messaging
 ├── relationships.yaml     # people, context, follow-up state
-├── content-log.yaml       # what was published, when, and what happened
-├── experiments.yaml       # what was tried and what it produced
+├── content-log.json       # what was published, when, and what happened
+├── experiments.json       # what was tried and what it produced
 └── imports/               # raw resumes, profile exports, pasted source material
 ```
 
 Nothing personal is ever written into the plugin directory or the repository. Templates and
 examples that ship with the plugin use fictional data only.
+
+**Once per session,** when a content, engagement or analytics request comes in, run
+`scripts/salience-log.py due`. If a post is waiting for its 7-day or 30-day outcome, deliver what was
+asked first, then ask for those numbers in one line. Ask once and do not repeat it.
 
 `scripts/salience-store.sh` initializes, inspects, exports, and resets this store. See
 `salience-identity` for the memory model, including what is never stored without explicit
