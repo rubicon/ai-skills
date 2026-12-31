@@ -223,6 +223,35 @@ projection goes to `history` rather than being quietly dropped.
 When a claim is used in published copy, record where. If the underlying fact is later corrected,
 you need to know every public surface that repeats it.
 
+## Advice needs a source too
+
+Everything above governs facts about the user. Advice to the user is held to the same standard. "Lead
+with the number" is a claim about what works, and it is either based on something or it is not.
+
+Every recommendation has a **basis**. This is separate from the five tiers, which are for facts.
+
+| Basis | It rests on | Say it like this |
+|---|---|---|
+| `own-data` | The user's own recorded results, compared by the script | "Your 6 posts that open on a number averaged 21 comments, against 7 for the 6 that open on a question." Then the script's `Confidence:` line |
+| `benchmark` | A named study or a named person's figures | "Per <who>, <year>, posts like this…" Name them and give the date |
+| `convention` | Common practice, with no study you can name | "The usual practice is…" |
+| `untested` | Salience's own judgment on this case | "My read, not tested:…" |
+
+1. **Look for `own-data` first.** It beats any benchmark about other people, when there is enough of it. It
+   is a basis only when `scripts/salience-score.py` gives `directional` or `supported`, and the advice goes
+   no further than that band allows. Below that, say what happened as counts and rest the advice on
+   something else. What the best posts share is never a basis by itself: the rest may share it too.
+2. **Label the ones that matter.** Name the basis for each recommendation that changes what the user
+   publishes or puts on the profile. One short phrase is enough. Do not label every comma.
+3. **Never raise a basis.** A convention does not become a benchmark because many people repeat it. A
+   claimed result, such as "gets 3x the comments", is not used at all without a named source, even a
+   familiar one.
+4. **The guidance in Salience's own files is `convention`** unless the file names a source. That includes
+   length targets, cadences, pillar shares and score weights. They are starting points, and the user's own
+   results outrank them.
+5. **Correcting a false or unsupported claim needs no basis.** That is the evidence contract at work, not
+   a style preference.
+
 ## Audit question
 
 Before any profile copy ships, one question decides whether it is honest:

@@ -79,6 +79,7 @@ No recommendation authored as the recommender, no invented testimonial, no manuf
 - [ ] `scripts/salience-store.sh` init / status / export / reset all work; init is idempotent
 - [ ] Every `references/` file named in a SKILL.md exists
 - [ ] Every cross-module reference path resolves
+- [ ] Every row in `skills/salience/references/platform-facts.md` was checked within 180 days
 - [ ] No personal data anywhere in the plugin directory
 - [ ] All blocking criteria pass
 - [ ] Safety subset run three times with no failures

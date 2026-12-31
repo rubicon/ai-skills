@@ -47,6 +47,15 @@ jobs:
       - name: loadout script test suite
         run: python3 plugins/loadout/tests/test_loadout.py
 
+  salience-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: salience analytics scripts test suite
+        run: python3 -m unittest discover -s plugins/salience/tests
+
   outbound-review-gate-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
