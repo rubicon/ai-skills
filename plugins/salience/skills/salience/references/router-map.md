@@ -11,6 +11,8 @@ Intent phrases mapped to modules, including the near-misses that route wrong if 
 | "fix my About", "rewrite my summary", "my bio" | `salience-profile` | |
 | "am I showing up for recruiters", "recruiter search", "keywords" | `salience-profile` | Search-visibility path |
 | "do I show up in ChatGPT / AI search" | `salience-profile` | AI-visibility path |
+| "audit my company page", "fix our LinkedIn page" | `salience-profile` | Company-page path. Confirm which page, and that they run it |
+| "does my company page match my profile" | `salience-positioning` | Drift path |
 | "what do I stand for", "how do I differentiate", "my value prop" | `salience-positioning` | |
 | "position me for CMO roles" | `salience-positioning` | Then `salience-profile` to apply it |
 | "does this sound like me", "de-AI this", "learn my voice" | `salience-voice` | |
@@ -27,6 +29,7 @@ Intent phrases mapped to modules, including the near-misses that route wrong if 
 | "research this company / this recruiter / this prospect" | Depends — see below | |
 | "import my resume", "here's my profile export" | `salience-data` | |
 | "how did my posts do", "what's working" | `salience-analytics` | |
+| "audit my ads", "why is my CPL so high", a Campaign Manager export | `salience-ads` | |
 | "add this achievement", "that number was wrong" | `salience-identity` | |
 | "what do you know about me", "delete that", "export my data" | `salience-identity` | Memory controls |
 
@@ -39,12 +42,15 @@ achieve**, not the noun in the sentence.
 |---|---|---|---|
 | "research this recruiter" | `salience-consulting` | `salience-career` | Recruiters are a career-search surface, not a prospect |
 | "research this company" | `salience-career` | Ask | Target employer or consulting prospect? One question |
+| "look at this company's page" | `salience-profile` | Ask, or `salience-consulting` | The audit is only for a page the user runs. Another company's page is research |
 | "write my executive summary" | `salience-profile` | Ask | LinkedIn About, or a resume section? Different formats |
 | "make me sound more senior" | `salience-voice` | `salience-positioning` | Seniority is a positioning problem; voice only changes how it reads |
 | "my profile isn't getting views" | `salience-profile` | `salience-analytics` first | Diagnose before rewriting; the cause may be content cadence |
 | "write a post about my new role" | `salience-content` | `salience-identity` first | The role change is a fact that must enter the record before it is announced |
 | "clean up my experience section" | `salience-profile` | `salience-profile`, after `salience-identity` | Rewriting bullets without the fact ledger invites invention |
 | "help me network" | `salience-engage` | Ask | Broad relationship plan, or one specific person? |
+| "how is my campaign doing" | `salience-ads` | Ask | A paid campaign, or a run of organic posts? One question |
+| "are my leads any good" | `salience-consulting` | `salience-ads` when they came from ads | Lead quality is judged against the CRM. A personal pipeline is consulting |
 | "what's my brand" | `salience-voice` | `salience-positioning` | Brand here means position, not prose style |
 
 ## Dependency order
@@ -61,6 +67,9 @@ salience-identity  →  salience-positioning  →  salience-voice
                               ↓
                      salience-analytics
 ```
+
+`salience-ads` stands apart. It needs the user's exports and what a lead is worth, not the identity record.
+Ad copy is the exception: claims in it go through the evidence contract.
 
 `salience-data` feeds identity at any point. `salience-governance` gates every external write and
 is never skipped for expedience.

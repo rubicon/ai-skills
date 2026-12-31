@@ -12,11 +12,13 @@ Fastest start is importing what you already have. Any one of these is enough:
 
 1. Resume or CV
 2. Your LinkedIn profile text, or a data export
-   (Settings > Data privacy > Get a copy of your data)
+   (on a computer: Settings & Privacy > Data Privacy > Download your data)
 3. A bio you've used for a talk, panel, or podcast
 4. A case study, board deck, or review with real numbers
 5. Nothing - we can build it by conversation instead
 ```
+
+The export path was last checked on the date in `../../salience/references/platform-facts.md`.
 
 Hand anything received to `salience-data`. Return here to structure and confirm.
 

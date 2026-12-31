@@ -12,6 +12,9 @@ to keep going, and then look for proof.
 
 Weight each component's score by the multiplier for the stated goal when computing the total.
 
+These weights are Salience's judgment, not LinkedIn's. Limits and sizes are dated in
+`../../salience/references/platform-facts.md`.
+
 | Component | Executive search | Consulting / advisory | Authority |
 |---|---|---|---|
 | Headline | ×3 | ×3 | ×2 |
@@ -30,16 +33,18 @@ Weight each component's score by the multiplier for the stated goal when computi
   validates scope — team size, budget, P&L, reporting line. A newsletter reader never opens the
   Experience section.
 - **Featured carries triple weight for consulting** and single weight in a search. It is where a
-  buyer converts. Roughly four in five profiles leave it empty, which makes filling it well one of
+  buyer converts. Many profiles leave it empty, which makes filling it well one of
   the few remaining free advantages on the platform.
-- **Skills carry double weight in a search only.** Skills are a search-index surface, not a
-  persuasion surface. Nobody has ever hired a CMO because of an endorsement count.
+- **Skills carry double weight in a search only.** Skills help people find a profile. They do not
+  persuade anyone. Nobody has ever hired a CMO because of an endorsement count.
 - **Banner doubles outside of search.** For a consultant it is unused advertising space directly
   above the fold.
 
-Report the raw total and the weighted total. When they diverge sharply, that divergence *is* the
-finding: "Your profile scores 34/90 raw but 71/150 weighted against consulting — the pieces that are
-working are the ones consulting buyers never see."
+Report the raw total and the weighted total. The raw total is out of 90. The weighted total is out of 170
+for an executive search, 180 for consulting and 150 for authority. Turn both into percentages before
+comparing them. When they diverge sharply, that divergence *is* the finding: "Your profile scores 50/90 raw
+but 79/180 weighted for consulting, 56% against 44% — the pieces that are working are the ones consulting
+buyers never see."
 
 ## Per-component criteria
 
@@ -75,7 +80,7 @@ working are the ones consulting buyers never see."
 
 ### 7. Skills
 - 9–10: 15–25 genuine, relevant skills; top 3 pinned and deliberate; mirrors target-role language; pinned three endorsed
-- 5–6: a dozen generic skills, unpinned — or 50 slots padded with weak ones, which scores the same
+- 5–6: a dozen generic skills, unpinned — or a long list padded with weak ones, which scores the same
 - 1–3: fewer than 5, stale, or irrelevant to the stated goal
 
 ### 8. Custom URL
@@ -96,7 +101,7 @@ working are the ones consulting buyers never see."
 | About | 3/10 | 9/30 | Opens in third person; the strongest metric appears in paragraph four |
 ...
 
-Raw 41/90 · Weighted for executive search 78/180
+Raw 41/90 · Weighted for executive search 78/170
 
 Priority order
 1. Headline — every downstream surface inherits it; fixing it lifts search and About together

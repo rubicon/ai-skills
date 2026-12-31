@@ -42,7 +42,8 @@ is noise.
 highest-leverage next action and name it.
 
 Omit when the work is genuinely finished. Not every response needs a next step, and manufacturing
-one is how a tool becomes exhausting.
+one is how a tool becomes exhausting. A repeating report may say "nothing needs you this period" as its
+headline, when results are arriving as usual. No results at all is not that.
 
 ## Worked example
 
