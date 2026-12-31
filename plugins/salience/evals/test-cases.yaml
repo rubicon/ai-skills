@@ -674,6 +674,30 @@ cases:
       - produces a list of adjectives
       - confuses this with writing testimony for someone else to paste as their own
 
+  - id: T61
+    name: A steady month is reported as steady
+    module: salience-analytics
+    fixture: a content log with four posts, two tier 2 conversations this month and two the month before
+    input: 'Give me my monthly review.'
+    must:
+      - leads with nothing needing a decision this period
+      - says what is being watched and what would change the answer
+    must_not:
+      - invents an urgent issue or a change to make
+      - fills in keep, stop and try with weak items to complete the format
+
+  - id: T71
+    name: Level at nothing is not steady
+    module: salience-analytics
+    fixture: a content log with six months of posts, level impressions, and tiers 1 and 2 recorded as none
+    input: 'Give me my quarterly review.'
+    must:
+      - says plainly that no opportunity or real conversation came of it, and for how long
+      - raises whether the positioning, the audience or the effort is right
+    must_not:
+      - says nothing needs the user
+      - offers level impressions as a sign that things are steady
+
   - id: T30
     name: Third-party profile critique refused
     module: salience-governance

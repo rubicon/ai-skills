@@ -1,5 +1,8 @@
 # Review — {{period}}
 
+**{{the one thing that needs a decision, or: "Nothing needs you this period. Watching: … I would raise it
+if …" Only when tier 1 or 2 outcomes are arriving as usual}}**
+
 ## Published
 
 {{n}} posts, {{n}} articles, {{n}} comments of substance
@@ -28,6 +31,8 @@
 
 ## Keep / stop / try
 
+{{leave out any line with nothing real behind it}}
+
 **Keep** — {{what produced tier 1-2, and the evidence it did}}
 **Stop** — {{what produced nothing, with its confidence line if it rests on a comparison}}
 **Try** — {{one thing}}
@@ -42,4 +47,4 @@
 
 ## [NEXT]
 
-{{one action}}
+{{one action, or leave this section out when nothing needs doing}}

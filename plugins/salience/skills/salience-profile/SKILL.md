@@ -39,7 +39,7 @@ Detect from context; ask only if genuinely unclear.
 |---|---|---|
 | `quick` | Headline rewrite plus the three highest-leverage fixes | "I have a call tomorrow", "board meeting Thursday" |
 | `standard` | Full nine-component audit and every failing rewrite | Default. Profile overhaul |
-| `deep` | Standard, plus recruiter-search visibility, AI-search visibility, resume consistency, and a 30-day sequence | Active search, launching content, or going to market as a consultant |
+| `deep` | Standard, plus recruiter-search visibility, AI-search visibility, resume consistency, and a 30-day sequence, in which a week can honestly be "nothing, keep publishing" | Active search, launching content, or going to market as a consultant |
 | `audit-only` | Diagnosis and priority order, no rewrites | The user wants to know what is wrong and fix it themselves, or wants to react before committing to a direction |
 
 Default `standard`. Escalate to `deep` without asking when the user says they are in an active
