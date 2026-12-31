@@ -66,7 +66,8 @@ Read `references/capture.md` before starting. The record goes to
 
 6. **Validate before saving.** Show one passage in the voice beside one deliberately off it, then refine
    for at least five rounds. Name the profile lines behind each draft, so the user fixes the rule and
-   not the sentence. An unvalidated profile distorts everything written after it.
+   not the sentence. An unvalidated profile distorts everything written after it. **Write nothing to
+   `voice.yaml` until the user has answered the first test,** not even a draft marked as unvalidated.
 
 ---
 
