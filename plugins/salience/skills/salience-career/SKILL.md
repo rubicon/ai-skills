@@ -53,7 +53,12 @@ twelve "requirements" where three are real. Say which is which and why.
 
 ### 2. Match against the ledger
 Score each requirement: **strong** (verified evidence), **partial** (adjacent experience),
-**gap** (none). Cite the specific fact behind every strong match.
+**gap** (none). Cite the specific fact behind every strong match. If the record holds only a related
+number, such as a total budget when the posting asks for one part of it, the match is partial until the user
+gives the part.
+
+**Score scope on its own line, apart from skills:** team size, budget, geography and company size, the role's
+against the user's. Someone can have every skill and never have worked at that size.
 
 ### 3. Overall assessment
 Weight by what the role actually needs, not by requirement count. Missing one of three real
@@ -73,6 +78,9 @@ Partial
 
 Gap
   International expansion (EMEA)                 no evidence in record
+
+Scope, scored apart from skills: partial
+  Team 22 against about 30 · budget $40M against $25M · one region against two
 
 Read: the EMEA gap is the only real one, and it is prominent in the posting — likely a genuine
 requirement rather than boilerplate. Worth addressing directly rather than hoping it goes unnoticed.

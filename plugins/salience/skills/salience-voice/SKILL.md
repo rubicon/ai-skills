@@ -190,6 +190,9 @@ Voice check — 3 changes
   Your writing varies hard between long and very short. The evenness read as generated.
 ```
 
+**If nothing specific is left once the tells are gone, do not hand back a tidier empty line.** Put a marked
+blank where the point should be, such as "[what you learned]", and ask for it.
+
 Explain the meaningful ones. Silent correction teaches nothing and the same phrasing returns next
 draft.
 

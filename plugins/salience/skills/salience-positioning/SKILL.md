@@ -65,7 +65,9 @@ Run every draft position through this. Failing any one sends it back.
 | **Defensibility** | It cannot survive "say more about that" from a skeptical board member |
 | **Memorability** | Someone who heard it once cannot repeat it a week later without notes. A position nobody can relay is a position that never travels through a network |
 
-The substitution test is the one that kills the most drafts, and it should.
+The substitution test is the one that kills the most drafts, and it should. **Show its result with the
+position:** name the kind of peer you swapped in, and what stops the line being true of them. If nothing
+does, the draft fails, so say that and ask the question below.
 
 ### Check your own work
 

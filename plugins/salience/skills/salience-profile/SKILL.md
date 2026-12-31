@@ -166,7 +166,10 @@ the gap. Never fill the hole with an estimate.
 ### 6. Visibility layers (`deep`)
 
 - **Recruiter and executive search** — `references/search-visibility.md`
-- **AI search** — `references/ai-visibility.md`
+- **AI search** — `references/ai-visibility.md`. Report all eight checks, each Pass, Needs work or Missing,
+  and say that nothing guarantees a citation
+
+When the user asks only about visibility, run just that layer, in any mode.
 
 ### 7. Deliver
 

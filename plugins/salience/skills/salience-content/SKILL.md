@@ -121,7 +121,9 @@ user cannot share: `references/ideation.md`.
 
 ## Producing a post
 
-1. **Pillar and goal.** Which pillar, and what should a reader do or think afterward.
+1. **Pillar and goal.** Which pillar, and what should a reader do or think afterward. **Check the moment
+   too.** If the news behind the post has just hurt the user's clients or team, recommend waiting before
+   offering any draft, and say why (`../salience-voice/references/situations.md`).
 2. **Fact check first.** Every claim, number, and client reference against the ledger. Do this
    before drafting — it is faster than rewriting around a claim that fails.
 3. **Material gate.** Do not draft until all four exist. Without them the output is competent and
@@ -171,6 +173,10 @@ give it if told which it is.
 
 Rebuild for the destination; never paste. A tweet is too short and too abrupt, a blog intro assumes
 a page around it, a talk transcript reads as speech.
+
+**A source of a few lines still gets rebuilt.** Write a new first line, not the source's own, and add the
+evidence it had no room for: the mechanism and the result, from the ledger. If the ledger does not have
+them, ask one question. Keeping close to the original wording is pasting.
 
 **One source usually yields several pieces, not one.** Mine it properly:
 

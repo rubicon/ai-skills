@@ -6,8 +6,9 @@ description: >-
   consulting inquiries, advisory and speaking invitations). Learns from what the user accepts,
   rejects, and corrects. Triggers on "how did my posts do", "what's working", "did that change
   help", "review my performance", "my profile isn't getting views", "was that worth it", "why did
-  this post flop", "postmortem on this post". Not for producing content (use salience-content) or
-  auditing the profile (use salience-profile).
+  this post flop", "postmortem on this post", "A/B test these", "rank these
+  posts" or hook types by their numbers. Not for producing content (use salience-content) or auditing the
+  profile (use salience-profile).
 version: 0.1.0
 ---
 
