@@ -4,6 +4,11 @@ An increasing share of "who should I talk to about X" now begins in an AI assist
 search engine. Being citable by those systems is a distinct problem from ranking in LinkedIn search,
 and almost no profile is built for it.
 
+**Why it is worth the time:** in a 2026 study by Semrush, made with LinkedIn's help, LinkedIn was the
+second most-cited site across three AI search tools, in about 11% of answers on average. That is one
+company's study of its own prompts. It says LinkedIn pages get cited, not that this user's will. Figures
+and date: `ai-citations` in `../../salience/references/platform-facts.md`.
+
 **Be honest about the mechanism.** These systems synthesize from what they can retrieve across the
 open web. A LinkedIn profile is one input among many and often not the strongest, because much of
 LinkedIn is gated. The moves below improve the odds; none of them guarantee a citation, and anyone

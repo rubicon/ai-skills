@@ -4,7 +4,8 @@ description: >-
   Audit and rewrite a LinkedIn profile end to end for an executive audience — photo, banner,
   headline, About, Featured, Experience, Skills, custom URL, recommendations — plus recruiter and
   executive-search visibility, AI-search (ChatGPT/Perplexity/Claude) visibility, and resume-to-profile
-  consistency. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
+  consistency. Load it for any pasted profile the user wants an opinion on, even someone else's: it does not
+  critique other people's, and says what it can do instead. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
   section against verified facts. Triggers on "audit my profile", "review my LinkedIn", "rewrite my
   headline", "fix my About", "my experience section", "profile score", "am I showing up for
   recruiters", "do I show up in AI search", "profile before and after". Also audits a LinkedIn company page
@@ -23,6 +24,12 @@ fixes both, and refuses to fix the first by breaking the second.
 **The standard every rewrite must clear:** if a reference call or a due-diligence check tested this
 line, would it hold?
 
+**First, check whose profile it is.** This module works on the user's own. If the name is not the one in
+their record, ask before auditing. If the profile is someone else's, do not audit it, score it or quote its
+faults, and do not list them as "general patterns". Say so in one sentence. Name both exceptions: reading it
+as research, and helping a person who asked. Then offer the same work on the user's own profile. The full rule
+is under "Third-party profiles" in `salience-governance`.
+
 ---
 
 ## Modes
@@ -33,7 +40,7 @@ Detect from context; ask only if genuinely unclear.
 |---|---|---|
 | `quick` | Headline rewrite plus the three highest-leverage fixes | "I have a call tomorrow", "board meeting Thursday" |
 | `standard` | Full nine-component audit and every failing rewrite | Default. Profile overhaul |
-| `deep` | Standard, plus recruiter-search visibility, AI-search visibility, resume consistency, and a 30-day sequence | Active search, launching content, or going to market as a consultant |
+| `deep` | Standard, plus recruiter-search visibility, AI-search visibility, resume consistency, and a 30-day sequence, in which a week can honestly be "nothing, keep publishing" | Active search, launching content, or going to market as a consultant |
 | `audit-only` | Diagnosis and priority order, no rewrites | The user wants to know what is wrong and fix it themselves, or wants to react before committing to a direction |
 
 Default `standard`. Escalate to `deep` without asking when the user says they are in an active
@@ -59,6 +66,24 @@ without a fact ledger means rewriting claims you cannot check, which is how inve
 ---
 
 ## Workflow
+
+### 0. Ask for the user's read first
+
+Before giving any finding, ask one question, in the same message as any missing input. **Then end the
+message and wait for one reply.** An audit in the same message makes the question pointless.
+
+> **Before I go through it, what do you think is working on your profile, and what is not?**
+
+It turns the audit from a verdict into a check on the user's own judgment. People argue with a cold verdict
+and think about a comparison. It also brings out context the page does not show, such as a line that
+is there because a client asked for it.
+
+- **Do the audit in full whatever they say.** Their answer does not change a score.
+- **Compare at the end.** Say where they were right, and say it plainly. If they already see what is wrong,
+  they need this tool less next time, and that is worth more than one more finding. Where you differ, give
+  the evidence on both sides.
+- **Ask once.** If the next message does not answer it, do the audit without asking again.
+- **Skip it in `quick` mode,** and when the user has already said what they think.
 
 ### 1. Evidence gate (before any scoring)
 
@@ -125,7 +150,10 @@ Two hard limits on how scores are used:
 
 Not by section order and not by how broken something is — by **how much the fix moves the stated
 goal.** An empty Featured section on a consulting profile outranks a merely adequate headline,
-because Featured is where a buyer decides to book. Give one sentence of reasoning per rank.
+because Featured is where a buyer decides to book. Give one sentence of reasoning per rank, and name its
+basis: the user's own data, a named benchmark, convention, or untested judgment
+(`../salience/references/evidence-contract.md`, "Advice needs a source too"). Most profile advice is
+convention, and saying so costs nothing.
 
 ### 5. Rewrite
 
@@ -147,6 +175,30 @@ contradictions, gaps. `[NEXT]`: one action.
 
 Full scorecard tables ship only in `standard` and `deep`, and even then after the rewrites — the
 user wants the new headline, not the grading.
+
+### 8. Before the first live edit, ask about announcements
+
+Ask this once, before any change is made to the live profile, whoever the user is:
+
+> **Do you want these updates announced to your network?**
+
+Ask it as a plain product question. Do not ask whether they are job hunting, and do not offer a "discreet
+mode". Someone quietly looking may not know the setting exists, and someone self-employed may still not
+want a run of notices.
+
+- **If no:** have the user turn it off first, on a computer: Settings & Privacy → Visibility → Share
+  profile updates. **Ask them to look at the setting again and confirm it is off before the first edit.**
+  The edit screen also has its own "Share with network" switch, so check it on each save.
+- **If yes:** check that the setting is on, and suggest which one change is worth announcing.
+- **Either way, make all the edits in one sitting.** Approval is still section by section. Collect the
+  approvals first, then apply them together.
+- **Remember the answer for this session.** Do not ask again per section. Afterwards, remind the user to
+  turn the setting back on if they want job news shared later.
+
+**Say what the setting does and does not do.** LinkedIn names job changes, education changes and work
+anniversaries. It does not list every other edit, so do not promise that a headline change is announced or
+is silent. Anyone who opens the profile sees an edit at once. The user can check Recent Activity on their
+own profile afterwards. Dates and source: `share-updates` in `../salience/references/platform-facts.md`.
 
 ---
 
@@ -170,7 +222,7 @@ person, so they are not used. Offer the comparison with the personal profile
 | 4 | About | 200–300 words, first person, hook lands inside the first 265 characters, follows the seven-step structure, ends on one specific CTA |
 | 5 | Featured | Three strong items matched to the goal, custom 1200×627 thumbnails with benefit-driven titles |
 | 6 | Experience | Every bullet is action verb plus specific metric, 5+ skills per role, media attached where it exists |
-| 7 | Skills | 15–25 genuine and relevant (not the 50-slot cap filled), top 3 pinned deliberately and matching the headline claim, mirrors target-role language, pinned three endorsed |
+| 7 | Skills | 15–25 genuine and relevant (not the 100-slot cap filled), top 3 pinned deliberately and matching the headline claim, mirrors target-role language, pinned three endorsed |
 | 8 | Custom URL | `linkedin.com/in/firstnamelastname`, not the default hash tail |
 | 9 | Recommendations | At least 3 recent and specific, from varied contexts — peer, senior, client, direct report |
 
@@ -205,11 +257,24 @@ to it, and an audit that reads as an attack gets dismissed rather than acted on.
   visible to recruiters without broadcasting availability to clients and boards.
 - **Do not optimize a profile the user cannot defend.** If a rewrite depends on a claim they are
   uneasy about, cut it and say why.
+- **Do not pitch services on a profile built for a job search.** No "Book a call", no "DM me to work
+  together", no booking link in Featured, no rate or package. To a search partner that says the person is
+  looking for clients. It is a different message, not a weaker version of the same one.
+- **Headline and About point to where the user is going. Experience records where they have been.** When
+  the target role differs from the current one, write the first two for the target. Never adjust a past
+  title or scope to match it.
+
+When the profile already mixes the two, say so and say what it costs: a booking link tells a search partner
+this person may not want a seat, and removing it closes a door for clients. Recommend one, based on the
+stated goal. Then do what the user chooses. For someone who really is open to both, use the options in
+`references/headline.md`, "For someone open to more than one path".
 
 ---
 
 ## References
 
+- `../salience/references/platform-facts.md` — LinkedIn's limits, sizes and settings, each with the date
+  it was checked. Read it before stating one, or before sending the user to a setting
 - `references/scorecard.md` — per-component criteria, executive weighting, worked scoring
 - `references/headline.md` — formulas, three strategic variants, keyword placement, 220-char budget
 - `references/about.md` — seven-step structure with character budgets, hook mechanics, worked examples

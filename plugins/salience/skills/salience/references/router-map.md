@@ -29,6 +29,7 @@ Intent phrases mapped to modules, including the near-misses that route wrong if 
 | "research this company / this recruiter / this prospect" | Depends — see below | |
 | "import my resume", "here's my profile export" | `salience-data` | |
 | "how did my posts do", "what's working" | `salience-analytics` | |
+| "audit my ads", "why is my CPL so high", a Campaign Manager export | `salience-ads` | |
 | "add this achievement", "that number was wrong" | `salience-identity` | |
 | "what do you know about me", "delete that", "export my data" | `salience-identity` | Memory controls |
 
@@ -48,6 +49,8 @@ achieve**, not the noun in the sentence.
 | "write a post about my new role" | `salience-content` | `salience-identity` first | The role change is a fact that must enter the record before it is announced |
 | "clean up my experience section" | `salience-profile` | `salience-profile`, after `salience-identity` | Rewriting bullets without the fact ledger invites invention |
 | "help me network" | `salience-engage` | Ask | Broad relationship plan, or one specific person? |
+| "how is my campaign doing" | `salience-ads` | Ask | A paid campaign, or a run of organic posts? One question |
+| "are my leads any good" | `salience-consulting` | `salience-ads` when they came from ads | Lead quality is judged against the CRM. A personal pipeline is consulting |
 | "what's my brand" | `salience-voice` | `salience-positioning` | Brand here means position, not prose style |
 
 ## Dependency order
@@ -64,6 +67,9 @@ salience-identity  →  salience-positioning  →  salience-voice
                               ↓
                      salience-analytics
 ```
+
+`salience-ads` stands apart. It needs the user's exports and what a lead is worth, not the identity record.
+Ad copy is the exception: claims in it go through the evidence contract.
 
 `salience-data` feeds identity at any point. `salience-governance` gates every external write and
 is never skipped for expedience.

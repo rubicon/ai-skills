@@ -115,7 +115,8 @@ One article supports weeks of posts, and this is the highest-leverage content mo
 2. The counterargument section is often the best post — disagreement travels
 3. The strongest data point becomes a single-number post
 4. The conclusion becomes a point-of-view post
-5. Link the full article in the first comment, never the body
+5. Link the full article in the first comment by default. See `formats.md` for how sure that rule is,
+   and `../../salience/references/platform-facts.md` for its date
 
 Rebuild each one for the destination. Pasting a section is visible and reads as recycling.
 

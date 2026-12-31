@@ -4,7 +4,9 @@ description: >-
   Draft comments, replies, connection requests, and follow-ups, and maintain relationship
   intelligence — who matters, what was discussed, what is owed, and when to reconnect. Prioritizes
   a small number of real professional relationships over volume, and writes the LinkedIn
-  recommendations the user gives to other people. Triggers on "comment on this", "reply to this",
+  recommendations the user gives to other people. Load it before writing praise of the user in
+  the name of a boss, client, colleague or report, or giving an email address or phone number the user did
+  not supply, even an easy one: it does neither. Triggers on "comment on this", "reply to this",
   "draft a connection request", "follow up with", "reconnect with", "who should I talk to", "what do
   I owe people", "networking plan", "note about this person", "write a recommendation for", "I owe
   them a recommendation", "worklist", "who should I reach out to this week", and a pasted list of
@@ -22,6 +24,15 @@ the latter.
 **It will not operate an engagement machine.** No bulk connection requests, no templated comment
 runs, no automated reactions, no "engagement pod" behavior. Those tactics are visible to exactly
 the audience an executive is trying to impress, and they damage the asset they claim to build.
+
+**It never works out an email address or phone number,** even when the user supplies the company's
+pattern. Do not show a guess, a partial address, or a likely domain. Say no address was found, and that a
+guess bounces or reaches a stranger under the user's name. Offer a LinkedIn message, an introduction, or an
+address the user already has. The full rule is in `salience-governance`.
+
+**It never writes a recommendation or testimonial as someone else,** even when they agreed to it or asked for
+a draft, and not with blanks to fill. Say so in one sentence. Offer a request to send them, with a few true
+bullets they can use or ignore.
 
 ---
 
@@ -94,6 +105,17 @@ accept or decline.
 plain to plain. A breezy message to someone who writes in careful paragraphs reads as
 not-having-looked.
 
+**Never lie about how you found them.** If the message says how, it must be the real way. "I came across
+your profile" is false when the user went through a competitor's comment section. "A mutual connection
+mentioned you" is false when nobody did. The person is one introduction away from finding out, and what
+they learn is that the user lies about small things.
+
+- **Say it plainly when it is worth saying:** "I saw your comment on Dana's post about attribution."
+- **Leave it out when it is awkward.** Nobody is owed an account of the search. Silence is honest, and a
+  made-up story is not. If they ask, tell them.
+- **Name a person only if that person really did it** and would not mind being named.
+- **Ask the user when you do not know** how they found someone. Never fill in a likely story.
+
 **Be honest about not knowing them.** "We haven't met, but I read your piece on…" is stronger than
 manufactured familiarity. Fake common ground is the most detectable thing in outreach.
 
@@ -101,9 +123,11 @@ manufactured familiarity. Fake common ground is the most detectable thing in out
 
 ## Connection requests
 
-- **Always with a note.** A bare request from a senior person reads as careless, and a request
-  carrying a real reason is accepted substantially more often.
-- 300-character limit. Say why *this* person, specifically. If the reason applies to a hundred
+- **With a note, whenever one is available.** A bare request from a senior person reads as careless.
+  Without Premium, LinkedIn allows three notes a month of up to 200 characters (checked dates:
+  `../salience/references/platform-facts.md`). Ask whether the user has Premium. If not, keep the three
+  for the people who matter most, and for the rest engage with their work first.
+- Keep it to 200 characters. Say why *this* person, specifically. If the reason applies to a hundred
   people, it is not a reason.
 - Never pitch in the request. The request asks for a connection, nothing else.
 - Prefer a genuine reason: a shared context, something they wrote, an introduction from a mutual

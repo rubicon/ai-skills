@@ -1,5 +1,7 @@
 # Experience, Skills, Custom URL, Recommendations
 
+Platform limits and settings here are dated in `../../salience/references/platform-facts.md`.
+
 ## Experience
 
 ### Formula
@@ -128,14 +130,14 @@ version is also the legally safer one.
 
 ### Skills per role
 
-Tag at least 5 skills per role. This is a search-index surface: skills attached to a role carry
-more weight than skills floating in the Skills section alone.
+Tag at least 5 skills per role. It shows where each skill was used, and skills tagged to a role do not
+count toward the limit on the Skills section.
 
 ---
 
 ## Skills
 
-- **Quality over count.** The cap is 50, but filling it is not the goal — a profile padded with
+- **Quality over count.** The cap is 100, but filling it is not the goal — a profile padded with
   weak, unendorsed skills dilutes the strong ones and reads as unfocused to the human who opens it
   after the search returns it. Roughly 15–25 genuine, relevant skills is the working range for an
   executive. List a skill because it is real and relevant, never to use a slot.
@@ -144,8 +146,8 @@ more weight than skills floating in the Skills section alone.
   Communication, Teamwork", the profile is arguing with itself.
 - **Mirror the target vocabulary.** In an active search, mirror the language of the job descriptions
   being targeted — recruiters search the terms their postings use.
-- **Endorsements matter for indexing.** A skill with zero endorsements carries little search weight.
-  Prioritize getting at least one on the pinned three.
+- **Endorsements help.** LinkedIn says they make it more likely the user is found for that skill. It
+  does not say by how much. Get at least one on each of the pinned three first.
 - **Remove stale skills.** Anything unused in 3+ years is noise that dilutes the signal.
 
 **Executive skill set** — pair leadership terms with functional and technical ones. A profile listing
@@ -162,8 +164,9 @@ Do not list a skill the user cannot discuss for ten minutes under questioning.
 
 `linkedin.com/in/firstnamelastname` — never the default hash tail.
 
-Profile → Edit public profile & URL → Edit custom URL. Under a minute, and it improves how the
-profile resolves in search engines, in email signatures, and on a résumé header.
+On a computer, view the profile, click Edit next to **Public profile & URL**, then edit the custom URL.
+Under a minute, and it reads better in email signatures and on a résumé header. LinkedIn allows five
+changes in six months.
 
 If the exact name is taken, prefer `firstnamelastname` plus a role word over adding digits.
 `/in/morganreyes-cmo` reads deliberate; `/in/morgan-reyes-8823a41` reads like an unfinished profile.
@@ -196,8 +199,8 @@ either way. And glad to write yours first if that's useful.
 
 ### Rules
 
-- **Reciprocate first** where possible. Writing theirs first roughly doubles the response rate and
-  is the right thing to do regardless.
+- **Reciprocate first** where possible. People tend to answer a favor, and it is the right thing to do
+  regardless.
 - **Never draft a recommendation as the recommender and present it as theirs.** Offering bullets a
   human then edits and submits is normal professional courtesy. Writing the recommendation and
   having someone paste it is fabricated social proof, and Salience will not produce it.

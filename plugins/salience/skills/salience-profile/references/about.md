@@ -16,6 +16,9 @@ The hook is not a stylistic preference. Most readers never expand the section, s
 characters have to carry the entire pitch on their own. Draft the hook first, count it, and confirm
 it survives the cut before writing anything else.
 
+The cutoff is commonly reported and not confirmed by LinkedIn, so check it on the live profile. Limits are
+dated in `../../salience/references/platform-facts.md`.
+
 Do not pad to 2,600 characters. A tight 220-word About outperforms a complete one, and length past
 about 300 words earns nothing on a section that is largely read above the fold.
 
