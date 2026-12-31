@@ -186,13 +186,17 @@ ${SALIENCE_HOME:-~/.claude/salience}/
 ├── voice.yaml             # captured voice profile
 ├── positioning.yaml       # approved positioning and messaging
 ├── relationships.yaml     # people, context, follow-up state
-├── content-log.yaml       # what was published, when, and what happened
-├── experiments.yaml       # what was tried and what it produced
+├── content-log.json       # what was published, when, and what happened
+├── experiments.json       # what was tried and what it produced
 └── imports/               # raw resumes, profile exports, pasted source material
 ```
 
 Nothing personal is ever written into the plugin directory or the repository. Templates and
 examples that ship with the plugin use fictional data only.
+
+**Once per session,** when a content, engagement or analytics request comes in, run
+`scripts/salience-log.py due`. If a post is waiting for its 7-day or 30-day outcome, deliver what was
+asked first, then ask for those numbers in one line. Ask once and do not repeat it.
 
 `scripts/salience-store.sh` initializes, inspects, exports, and resets this store. See
 `salience-identity` for the memory model, including what is never stored without explicit

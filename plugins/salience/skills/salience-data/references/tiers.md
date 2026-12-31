@@ -36,10 +36,11 @@ Free, and takes minutes to request.
 
 **Two separate exports, and they are easy to confuse.** The data archive carries profile, positions,
 skills, recommendations, connections, and `Shares.csv` (every post the user has written — the best
-voice-capture source available). Separately, accounts with creator analytics can export
-**per-post performance**, which is the only first-party path to real outcome data. Where that export
-exists, it feeds `salience-analytics` directly; where it does not, outcome tracking is what the user
-records plus what they paste. Check rather than assume, and say which the user has.
+voice-capture source available). Separately, creator analytics can export **per-post performance**,
+which is the only first-party path to real outcome data at this tier. `salience-analytics` loads that
+file into the content log in one step. Without it, the user pastes the numbers and they are recorded
+the same way. Check rather than assume, and say which the user has. Steps:
+`../../salience-analytics/references/outcome-tracking.md`.
 
 Limitation: a point-in-time snapshot. It does not update, and it says nothing about anyone else.
 

@@ -42,9 +42,42 @@ behavior.
 
 ---
 
-## What to track
+## Record first
 
-`${SALIENCE_HOME:-~/.claude/salience}/content-log.yaml` and `experiments.yaml`:
+A review can only read what was recorded, so recording comes before judging. The record is
+`content-log.json` and `experiments.json` in `${SALIENCE_HOME:-~/.claude/salience}`. Read and write
+them only with the script. Never edit the files by hand, and never ask the user to learn the format.
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/salience-log.py" status
+```
+
+**Start every review with `status` and `due`.** If `status` says `empty`, tell the user nothing is
+recorded yet, give the `next` step it names, and stop. Do not write a reading from nothing. If it
+lists `needs_conversion`, say that an older log holds records this one lacks, and convert them
+before reviewing.
+
+| When | Run |
+|---|---|
+| A post goes live, or the user says they published one | `add` with the date, link, pillar, format, hook, claim and goal |
+| The user pastes numbers or reports a result | `outcome ID --observed DATE --source paste` (or `reported`) |
+| The user has a LinkedIn analytics export | `import FILE`, then `label` each post it lists as `unlabelled` |
+| `due` lists a post | Ask for its numbers and for any tier 1–3 outcome, in one question |
+
+- **Fill in what you know.** Pillar, format, hook and claim come from the draft. Ask only for what
+  is missing, and show the user what was written.
+- **Label a post when it is published.** A pillar or hook chosen after the numbers are in is chosen
+  by the numbers.
+- **Not asked, none, and zero are different.** Leave out what was not asked. Use `--none 1` when the
+  user confirms there was no tier 1 outcome, and `--impressions 0` only for a real zero.
+- **`due` covers the follow-ups.** A 7-day outcome can be recorded from day 5 to day 10, and a
+  30-day outcome from day 26 to day 37. Nothing runs in the background: the check happens when the
+  user opens Salience. A window that closed is only counted, under `missed`. Leave it missing and do
+  not raise it. Later results are still recorded, under their own date.
+
+Commands, fields and the export steps: `references/outcome-tracking.md`.
+
+## What to track
 
 **Per published item:** date, pillar, format, hook type, the claim made, the goal, and outcomes at
 7 and 30 days across all four tiers.
@@ -205,4 +238,4 @@ these tools waste a user's time on the wrong problem.
 
 ## References
 
-- `references/outcome-tracking.md` — schemas, the review templates, worked diagnosis
+- `references/outcome-tracking.md` — recording commands, the export, the review templates, worked diagnosis
