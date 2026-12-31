@@ -6,7 +6,8 @@ description: >-
   budgets, lead forms, cost per lead against CRM results, scaling, and a weekly digest. Works from files the
   user downloads from Campaign Manager and their CRM. Triggers on "audit my LinkedIn ads", "why is my CPL so
   high", "where is my ad budget going", "are these leads any good", "should I scale this campaign", "is
-  this ad worn out", "is my conversion tracking right", "weekly ads report", "Campaign Manager export". Not
+  this ad worn out", "is my conversion tracking right", "weekly ads report", "Campaign Manager export", and any
+  question about moving budget between campaigns, or request to pause an ad or change its budget. Not
   for organic posts (use salience-content) or how posts performed (use salience-analytics).
 version: 0.1.0
 ---
@@ -35,7 +36,8 @@ it was one.
 4. **Give a cause only with evidence.** Cost per lead rose 40% and the cause is unknown is a real finding.
    List possible causes as things to check.
 5. **Small counts get a range.** See "How many is enough" below. When a count is too small to act on, say
-   how many more would settle it.
+   how many more would settle it. Any cost per lead or per qualified lead from fewer than 50 is given with its
+   range, in the reply itself.
 6. **Do not judge leads younger than the sales cycle.** Ask how long a deal takes. Leads newer than that
    have no opportunity rate yet.
 7. **"Nothing needs changing" is a valid answer.** Say it, and say what is being watched.
@@ -115,7 +117,9 @@ cover chance only. They do not cover broken tracking or a bad week.
 
 ## Delivering it
 
-1. **The one thing that matters,** with its amount in money. Or: nothing needs changing.
+1. **The one thing that matters,** with its amount in money. Or: nothing needs changing. When CRM counts
+   are in hand, open with the share of leads that qualifies, as counts ("9 of 82 against 14 of 27"), and put
+   cost second.
 2. **The change to make,** ready to approve: which campaign, from what to what, what it saves or risks, and
    what result would mean undoing it.
 3. **`[VERIFY]`** — broken or missing data, ranges, leads too young to judge, and causes not known.
