@@ -6,7 +6,7 @@ Capability by access path. Choose the highest available; report the tier when it
 |---|---|---|---|---|
 | Audit own profile | Yes | Yes, best | Partial | No |
 | Own career history | Yes | Yes, best | No | No |
-| Own posts and engagement stats | Manual | Historical only | Yes | Yes |
+| Own post statistics | Manual | Yes, by analytics export | Vetted apps only | Yes |
 | Publish post / comment / reply | No | No | Yes | Varies |
 | React to a post | No | No | Yes | Varies |
 | Read a third-party public post | Paste | No | **No** | Yes |
@@ -16,6 +16,8 @@ Capability by access path. Choose the highest available; report the tier when it
 | Job listings | Paste | No | **No** | Yes, via job-board aggregators |
 | Messaging | No | Own archive | **No** | No |
 | Company page management | No | No | Yes, if admin | No |
+
+Dates and sources for the platform claims here: `../../salience/references/platform-facts.md`.
 
 The official API does not support people search, third-party profile reads, jobs, or messaging. A
 tool claiming those capabilities is not using the official API — know what it is actually doing
@@ -32,20 +34,23 @@ toward a paid path for work that does not need one.
 ## Tier 1 — LinkedIn data export
 
 First-party, complete, and the best source for the user's own history. Prefer it for onboarding.
-Free, and takes minutes to request.
+Free, and takes minutes to request. Some files, including `Shares.csv`, can take up to 48 hours.
 
 **Two separate exports, and they are easy to confuse.** The data archive carries profile, positions,
 skills, recommendations, connections, and `Shares.csv` (every post the user has written — the best
-voice-capture source available). Separately, accounts with creator analytics can export
-**per-post performance**, which is the only first-party path to real outcome data. Where that export
-exists, it feeds `salience-analytics` directly; where it does not, outcome tracking is what the user
-records plus what they paste. Check rather than assume, and say which the user has.
+voice-capture source available). Separately, creator analytics can export **per-post performance**,
+which is the only first-party path to real outcome data at this tier. `salience-analytics` loads that
+file into the content log in one step. Without it, the user pastes the numbers and they are recorded
+the same way. Check rather than assume, and say which the user has. Steps:
+`../../salience-analytics/references/outcome-tracking.md`.
 
 Limitation: a point-in-time snapshot. It does not update, and it says nothing about anyone else.
 
 ## Tier 2 — official API via MCP
 
-For publishing and reading the user's own post performance. Requires OAuth with the right scopes.
+For publishing. Any app can be given permission to post, comment and like for the user. Reading the
+user's own post statistics needs a separate permission from a program LinkedIn vets, so most tools
+cannot do it. Test it before relying on it.
 
 Real constraints worth stating up front: URNs must come from API calls rather than being
 constructed; company-page actions require admin status with organizational scopes; and the scope

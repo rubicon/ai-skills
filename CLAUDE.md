@@ -85,6 +85,7 @@ description: >-
 5. Put the skill under release-please. In `release-please-config.json` add `"skills/<skill-name>": { "package-name": "<skill-name>", "extra-files": ["SKILL.md"] }`; in `.release-please-manifest.json` add `"skills/<skill-name>": "<starting version>"`; and mark the `SKILL.md` version line `version: 0.1.0  # x-release-please-version`. `scripts/validate-skills.sh` fails when either entry is missing.
 6. Update the skills table in root `README.md`. Leave the root `CHANGELOG.md` alone; release-please generates it.
 7. Commit with `feat:` prefix; open a PR on GitHub.
+8. After the PR merges, push the baseline tag `<skill-name>-v<starting version>` and close the release PR release-please opened for the skill (see Versioning and Changelogs in `docs/process/ai-skills-repo-overlay.md`).
 
 **Pre-merge checklist:**
 
@@ -112,6 +113,7 @@ do not transcribe it.
 6. Put the plugin under release-please. In `release-please-config.json` add `"plugins/<plugin-name>": { "package-name": "<plugin-name>", "extra-files": [{ "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }] }`; in `.release-please-manifest.json` add `"plugins/<plugin-name>": "<starting version>"`. `scripts/validate-skills.sh` fails when either entry is missing.
 7. Leave the root `CHANGELOG.md` alone; release-please generates it.
 8. Run `bash scripts/validate-skills.sh`; commit with `feat:` prefix; open a PR on GitHub.
+9. After the PR merges, push the baseline tag `<plugin-name>-v<starting version>` and close the release PR release-please opened for the plugin (see Versioning and Changelogs in `docs/process/ai-skills-repo-overlay.md`).
 
 See the Plugin Structure Rule in `docs/process/ai-skills-repo-overlay.md` for the full convention.
 
@@ -123,7 +125,7 @@ Key points:
 
 - Issue → `dev/<issue-number>-<short-kebab-description>` branch → PR → merge. No direct pushes to `main`.
 - Semantic commit prefixes: `feat:`, `fix:`, `docs:`, `chore:`.
-- Update `CHANGELOG.md` before tagging a release.
+- release-please writes every `CHANGELOG.md` release entry and tag when its release PR merges. Do not update a changelog or push a release tag by hand. The exceptions are a new package's first entry and baseline tag, and the edit to house format after a release.
 - Create GitHub releases only when public skill content changes. Releases should reflect skill additions, updates, or removals that affect end users.
 
 ## Git Hosting

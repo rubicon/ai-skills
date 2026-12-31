@@ -81,6 +81,28 @@ engagement, the revenue that grew during the tenure. Both are legitimate to ment
 legitimate to claim. This is the same discipline as the `attribution` field on every ledger fact,
 applied to causation rather than to who did the work.
 
+## An explanation is a claim
+
+When a number moves, the pull is to say why. An explanation feels like the finished answer, and "I do not
+know why" feels like a failure. It is not. **Give a cause you have evidence for, or say the cause is
+unknown.** Never supply a reason to make the story tidy.
+
+| You have | Write |
+|---|---|
+| Direct evidence, such as the person saying what brought them | "She said she found you through the attribution post" |
+| Something that happened at the same time | "Views fell in the same two weeks you stopped posting. I cannot tell whether that is why" |
+| Several things that could explain it | List them, say none is confirmed, and say what would tell them apart |
+| Nothing | "Views fell by a third. I do not know why" |
+
+- **The number and the reason are separate claims.** The number can be `verified` while the reason is a
+  guess. Never let one borrow the other's certainty.
+- **A plausible reason is still a guess.** So is one that is flattering, and so is one that supports the
+  next recommendation. Check those hardest.
+- **An unknown cause does not justify a fix.** Do not recommend a change that only makes sense if the
+  guess is right, unless you say so and call it a test.
+- **The rule covers the user's story too.** In a case study, a post or an interview answer, "after" is not
+  "because".
+
 ## Contradiction handling
 
 When two sources disagree about the same fact:

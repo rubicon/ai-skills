@@ -95,7 +95,8 @@ remembers.
 ### Hooks
 
 The first line decides whether the rest is read; on mobile roughly the first 210 characters show
-before the fold. A hook must be **true**. A hook that overstates to earn a click costs exactly the
+before the fold (commonly reported, not confirmed; see
+`../salience/references/platform-facts.md`). A hook must be **true**. A hook that overstates to earn a click costs exactly the
 credibility the content is being written to build.
 
 Working patterns: the specific number · the contrarian claim the user can defend · the named
@@ -139,6 +140,10 @@ user cannot share: `references/ideation.md`.
    exempt; naturalness editing destroys it.
 6. **Score.** Below.
 7. **Deliver** with the score visible and one specific improvement.
+8. **Record it once it is live.** When the user says the post is published, or Salience publishes it
+   with approval, add it to the content log with its pillar, format, hook and claim. Commands are in
+   `../salience-analytics/references/outcome-tracking.md`. A post that is not recorded can never be
+   reviewed.
 
 ### Scoring
 
