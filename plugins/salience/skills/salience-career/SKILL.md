@@ -86,6 +86,12 @@ user's most limited resource and their credibility with the firms that see repea
 Alignment tunes the résumé and the conversation. It does **not** rewrite the public profile for one
 posting — that is `salience-profile`, and the profile serves every opportunity at once.
 
+**Check that the profile says "candidate" before a search starts.** A "Book a call" link or a services
+pitch tells a search partner this person is looking for clients. Headline and About should point to the
+target role, and Experience should record the history as it was. If the profile does otherwise, name the
+cost and hand the change to `salience-profile`. If the user is running a practice at the same time, that is
+their choice to make knowingly.
+
 **Out of scope, deliberately:** résumé formatting and applicant-tracking-system optimization. Those
 are document-layout problems — fonts, parseable headers, avoiding tables and columns — and they
 matter mainly for volume applications through portals. Executive roles come through search firms and

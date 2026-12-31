@@ -4,7 +4,9 @@ All notable changes to this skill are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The version tracks the `version:` field in `SKILL.md`.
 
-## [4.1.0](https://github.com/rubicon/ai-skills/compare/secret-santa-generator-v4.0.1...secret-santa-generator-v4.1.0) (2026-12-30)
+## [4.1.0](https://github.com/rubicon/ai-skills/compare/secret-santa-generator-v4.0.1...secret-santa-generator-v4.1.0) - 2026-12-30
+
+The skill used to shuffle the names in the model's head and pair each person with the next one, so every draw came out as a single loop through the whole group. It could also declare a draw impossible when a valid one existed, which is a poor way to lose a Secret Santa. A script now picks at random from every valid assignment and says "impossible" only when it can prove it. There is also an opt-in rule that keeps two people from drawing each other. Names with spaces and hyphens survive the trip.
 
 
 ### Features
