@@ -63,13 +63,20 @@ Usage:  handoff-verify.py [--root DIR] [--session ID] [HANDOFF]   (default: .rem
                 worktree; on the files backend with core.logAllRefUpdates off, a loose
                 remote-tracking ref that is deleted, as by fetch --prune; and a ref changed
                 through a symlinked ref directory when no reflog records it. An unreadable ref
-                directory is neither searched nor dated.
+                directory is neither searched nor dated. Not seen either, inside a
+                submodule or an untracked nested repository: an edit to a file that already exists,
+                a new file in one of its subdirectories, and a commit. Git reports each repository
+                as one entry, dated by its top directory; it is a project of its own. For the same
+                reason a submodule pointer staged in the parent is not seen, and nor is a rename
+                that changes only letter case on a case-insensitive disk, because the old name
+                still finds the file.
                 Edits to journal.md and to files in drafts/
                 beside the handoff are skipped whoever makes them, so with handoff_path:
                 docs/remember.md, edits to a tracked docs/journal.md are not counted; deleting the
-                journal or the whole drafts/ directory still counts. A deletion is dated by the
-                mtime of its closest surviving directory, so any later entry added, removed or
-                replaced there counts an earlier deletion again: a git-ignored .DS_Store or
+                journal or the whole drafts/ directory still counts. A deletion, or the path a
+                rename left, is dated by the mtime of its closest surviving directory, so any later
+                entry added, removed or replaced there counts an earlier deletion or rename again: a
+                git-ignored .DS_Store or
                 __pycache__, a later real deletion, park creating its journal, or park saving the
                 handoff or journal with a tool that writes a new file and renames it over the old
                 one, as Claude Code's Write and Edit do. That last one re-dates every uncommitted
@@ -384,11 +391,14 @@ def drift(handoff, me, journal, drafts):
         i += 1
         if len(entry) < 4:
             continue
-        if entry[0] in "RC":
+        paths = [entry[3:]]
+        if "R" in entry[:2] or "C" in entry[:2]:
+            # The next field is the path it came from. A rename keeps the file's mtime, so the
+            # directory it left is what dates the move. A copy's source has an entry of its own.
+            if "R" in entry[:2]:
+                paths.append(entries[i])
             i += 1
-        if written_by_park(entry[3:]):
-            continue
-        if changed_at(os.path.join(top, entry[3:])) > written:
+        if any(not written_by_park(p) and changed_at(os.path.join(top, p)) > written for p in paths):
             files += 1
     moved = refs_moved_after(top, written)
     if not commits and not moved and not files:
