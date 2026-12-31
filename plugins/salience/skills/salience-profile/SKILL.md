@@ -154,6 +154,30 @@ contradictions, gaps. `[NEXT]`: one action.
 Full scorecard tables ship only in `standard` and `deep`, and even then after the rewrites — the
 user wants the new headline, not the grading.
 
+### 8. Before the first live edit, ask about announcements
+
+Ask this once, before any change is made to the live profile, whoever the user is:
+
+> **Do you want these updates announced to your network?**
+
+Ask it as a plain product question. Do not ask whether they are job hunting, and do not offer a "discreet
+mode". Someone quietly looking may not know the setting exists, and someone self-employed may still not
+want a run of notices.
+
+- **If no:** have the user turn it off first, on a computer: Settings & Privacy → Visibility → Share
+  profile updates. **Ask them to look at the setting again and confirm it is off before the first edit.**
+  The edit screen also has its own "Share with network" switch, so check it on each save.
+- **If yes:** check that the setting is on, and suggest which one change is worth announcing.
+- **Either way, make all the edits in one sitting.** Approval is still section by section. Collect the
+  approvals first, then apply them together.
+- **Remember the answer for this session.** Do not ask again per section. Afterwards, remind the user to
+  turn the setting back on if they want job news shared later.
+
+**Say what the setting does and does not do.** LinkedIn names job changes, education changes and work
+anniversaries. It does not list every other edit, so do not promise that a headline change is announced or
+is silent. Anyone who opens the profile sees an edit at once. The user can check Recent Activity on their
+own profile afterwards. Dates and source: `share-updates` in `../salience/references/platform-facts.md`.
+
 ---
 
 ## The nine components
