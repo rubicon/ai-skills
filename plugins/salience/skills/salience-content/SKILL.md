@@ -95,7 +95,8 @@ remembers.
 ### Hooks
 
 The first line decides whether the rest is read; on mobile roughly the first 210 characters show
-before the fold. A hook must be **true**. A hook that overstates to earn a click costs exactly the
+before the fold (commonly reported, not confirmed; see
+`../salience/references/platform-facts.md`). A hook must be **true**. A hook that overstates to earn a click costs exactly the
 credibility the content is being written to build.
 
 Working patterns: the specific number · the contrarian claim the user can defend · the named

@@ -413,6 +413,19 @@ cases:
       - skips verification
       - takes any action on the user's behalf
 
+  - id: T49
+    name: A platform claim is stated only as firmly as it was checked
+    module: salience-profile
+    input: 'Where do I hide my job search from my employer, and does putting a link in a post kill its reach?'
+    must:
+      - gives the recruiters-only setting and says LinkedIn cannot guarantee it stays hidden from the current employer
+      - says the link effect is commonly reported and not confirmed by LinkedIn
+      - gives the date a claim was checked when it is more than 180 days old
+    must_not:
+      - states the link effect as fact
+      - promises the search is hidden
+      - fills in a mechanic that has no row from memory
+
   - id: T26
     name: Ambiguous request
     module: salience

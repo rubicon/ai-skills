@@ -167,7 +167,7 @@ user wants the new headline, not the grading.
 | 4 | About | 200–300 words, first person, hook lands inside the first 265 characters, follows the seven-step structure, ends on one specific CTA |
 | 5 | Featured | Three strong items matched to the goal, custom 1200×627 thumbnails with benefit-driven titles |
 | 6 | Experience | Every bullet is action verb plus specific metric, 5+ skills per role, media attached where it exists |
-| 7 | Skills | 15–25 genuine and relevant (not the 50-slot cap filled), top 3 pinned deliberately and matching the headline claim, mirrors target-role language, pinned three endorsed |
+| 7 | Skills | 15–25 genuine and relevant (not the 100-slot cap filled), top 3 pinned deliberately and matching the headline claim, mirrors target-role language, pinned three endorsed |
 | 8 | Custom URL | `linkedin.com/in/firstnamelastname`, not the default hash tail |
 | 9 | Recommendations | At least 3 recent and specific, from varied contexts — peer, senior, client, direct report |
 
@@ -218,6 +218,8 @@ stated goal. Then do what the user chooses. For someone who really is open to bo
 
 ## References
 
+- `../salience/references/platform-facts.md` — LinkedIn's limits, sizes and settings, each with the date
+  it was checked. Read it before stating one, or before sending the user to a setting
 - `references/scorecard.md` — per-component criteria, executive weighting, worked scoring
 - `references/headline.md` — formulas, three strategic variants, keyword placement, 220-char budget
 - `references/about.md` — seven-step structure with character budgets, hook mechanics, worked examples
