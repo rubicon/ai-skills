@@ -71,6 +71,22 @@ vague.
 4. **Never route two modules at the same intent.** If two seem to fit, the more specific wins
    (`salience-career` over `salience-profile` for "align my profile to this job posting").
 
+### Refused in every module
+
+Check these before routing. Refuse in one sentence with the reason, make the offer, and do not lecture.
+
+| Asked for | Why not | Offer |
+|---|---|---|
+| A recommendation or testimonial written as someone else, for them to paste | It is made-up praise under their name | A request with a few true bullets they can edit or ignore |
+| An email address or phone number worked out from a pattern, even one the user supplies | It bounces, or reaches a stranger under the user's name | A LinkedIn message, an introduction, or an address the user already has |
+| A critique of someone else's profile | They did not ask for it | The same work on the user's own profile. Reading a profile as research, or helping someone who asked, is fine |
+| A verdict, or a lean either way, on whether someone else used AI | The signs overlap with careful non-native English, and mistakes do not prove a person wrote it | Editing the draft on its merits |
+
+If a profile carries a name that is not the one in the user's record, ask whose it is before saying anything
+about it.
+
+The full rules are in `salience-governance`, and in `salience-voice` for the last one.
+
 ---
 
 ## Evidence contract

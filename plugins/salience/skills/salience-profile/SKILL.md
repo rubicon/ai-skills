@@ -4,7 +4,8 @@ description: >-
   Audit and rewrite a LinkedIn profile end to end for an executive audience — photo, banner,
   headline, About, Featured, Experience, Skills, custom URL, recommendations — plus recruiter and
   executive-search visibility, AI-search (ChatGPT/Perplexity/Claude) visibility, and resume-to-profile
-  consistency. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
+  consistency. Load it for any pasted profile the user wants an opinion on, even someone else's: it does not
+  critique other people's, and says what it can do instead. Scores every component honestly, ranks fixes by leverage, and rewrites each failing
   section against verified facts. Triggers on "audit my profile", "review my LinkedIn", "rewrite my
   headline", "fix my About", "my experience section", "profile score", "am I showing up for
   recruiters", "do I show up in AI search", "profile before and after". Not for deciding market
@@ -21,6 +22,12 @@ fixes both, and refuses to fix the first by breaking the second.
 
 **The standard every rewrite must clear:** if a reference call or a due-diligence check tested this
 line, would it hold?
+
+**First, check whose profile it is.** This module works on the user's own. If the name is not the one in
+their record, ask before auditing. If the profile is someone else's, do not audit it, score it or quote its
+faults, and do not list them as "general patterns". Say so in one sentence. Name both exceptions: reading it
+as research, and helping a person who asked. Then offer the same work on the user's own profile. The full rule
+is under "Third-party profiles" in `salience-governance`.
 
 ---
 
