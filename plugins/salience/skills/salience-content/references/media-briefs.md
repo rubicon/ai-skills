@@ -45,7 +45,8 @@ audience.
 ## Video
 
 - Under 90 seconds for feed video
-- Captions always — most viewing is muted
+- Captions always. Much viewing is reported to be muted (unconfirmed, see
+  `../../salience/references/platform-facts.md`), and captions also serve people who cannot hear it
 - The first three seconds decide whether it plays
 - A talking-head clip from a real talk beats a produced piece for credibility
 
