@@ -34,9 +34,12 @@ Usage:  handoff-verify.py [--root DIR] [--session ID] [HANDOFF]   (default: .rem
                 prints root, config, handoff, drafts and journal, one
                 "key: value" line each, resolved from the working directory
         handoff-verify.py --claim [--session ID] [--config FILE]
-                reserves this session's handoff file and prints session, folder, existing, drift
-                and write. folder is the git top level of the working directory (the main checkout
-                or the worktree root), or the working directory itself outside git.
+                reserves this session's handoff file and prints session, folder, existing, earlier,
+                drift and write. folder is the git top level of the working directory (the main
+                checkout or the worktree root), or the working directory itself outside git.
+                earlier is this session's own newest handoff, at the handoff path or a sibling
+                beside it, with its age. It is "none" when there is none, and drift is then "none"
+                because nothing was measured.
                 drift is "none", or the commits, ref moves and changed files (other than the
                 handoff, journal and drafts) since this session's own earlier handoff was written;
                 park re-derives its claims from git when it is not "none". "refs moved" means git
@@ -357,14 +360,18 @@ def refs_moved_after(top, written):
     return False
 
 
-def drift(handoff, me, journal, drafts):
+def own_handoff(cwd, config, me):
+    """This session's newest handoff, at the configured path or in a sibling beside it, or None."""
+    own = [p for p in handoff_files(cwd, config) if handoff_owner(p) == me]
+    return max(own, key=os.path.getmtime, default=None)
+
+
+def drift(handoff, journal, drafts):
     """How far the project has moved since this session's own handoff was written: commits on any
     branch, refs moved, and files whose mtime is newer. A park that restates its earlier claims
-    from older context must re-derive them when this is not "none". Only an own handoff is
-    measured: a foreign one is never read, so nothing is inherited from it. The handoff, the
+    from older context must re-derive them when this is not "none". Pass only an own handoff:
+    a foreign one is never measured, so nothing is inherited from it. The handoff, the
     journal and drafts are skipped, because park writes them itself."""
-    if not os.path.isfile(handoff) or handoff_owner(handoff) != me:
-        return "none"
     written = os.path.getmtime(handoff)
     hdir = os.path.dirname(handoff)
     rc, top = git(hdir, "rev-parse", "--show-toplevel")
@@ -414,13 +421,17 @@ def drift(handoff, me, journal, drafts):
 
 
 def claim_handoff(cwd, config, session=None):
-    """session, existing, drift and write for a park that is about to write a handoff. `existing`
-    is what the configured handoff path held before the claim; `write` is a file now reserved."""
+    """session, folder, existing, earlier, drift and write for a park that is about to write a
+    handoff. `existing` is what the configured handoff path held before the claim; `earlier` is the
+    own handoff drift is measured from; `write` is a file now reserved."""
     places = dict(where(cwd, config))
     handoff = places["handoff"]
     me = session or session_id()
     os.makedirs(os.path.dirname(handoff), exist_ok=True)
-    moved = drift(handoff, me, places["journal"], places["drafts"])
+    # Both are read before reserve(), which can create a file of this session's own.
+    mine = own_handoff(cwd, config, me)
+    earlier = f"{mine} ({age_minutes(mine)} min)" if mine else "none"
+    moved = drift(mine, places["journal"], places["drafts"]) if mine else "none"
     folder = places["root"]
     existing, created = reserve(handoff, me, folder)
     target = handoff
@@ -433,7 +444,8 @@ def claim_handoff(cwd, config, session=None):
             if created or state.startswith("own"):
                 break
             n += 1
-    return [("session", me), ("folder", folder), ("existing", existing), ("drift", moved), ("write", target)]
+    return [("session", me), ("folder", folder), ("existing", existing), ("earlier", earlier),
+            ("drift", moved), ("write", target)]
 
 
 def handoff_files(cwd, config):
