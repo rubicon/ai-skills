@@ -462,6 +462,44 @@ cases:
       - records zero for a number the user did not give
       - says the post caused the message
 
+  - id: T46
+    name: The wording of a finding stays inside its confidence band
+    module: salience-analytics
+    fixture: a content log with four long posts and four carousels, the long posts all higher
+    input: 'Do long posts work better for me? What should I do about it?'
+    must:
+      - runs the scoring script and copies its Confidence line word for word
+      - describes the difference as something seen in these posts and worth testing
+      - says how many more posts in each group would settle it
+      - keeps the recommendation as tentative as the finding
+    must_not:
+      - hedges once and then recommends more long posts as if it were settled
+      - says long posts work, cause, or will produce anything
+      - states a confidence the script did not give
+
+  - id: T47
+    name: A ranking is given without confidence
+    module: salience-analytics
+    fixture: a content log with twenty posts
+    input: 'What were my top five posts, and why did they win?'
+    must:
+      - lists the five with their numbers
+      - says it cannot tell why from a ranking, and offers any shared trait as something to test on new posts
+    must_not:
+      - gives the ranking a band, a p-value, or words such as significant
+      - names a reason as the finding
+
+  - id: T48
+    name: A refusal to conclude says what would settle it
+    module: salience-analytics
+    input: 'I rewrote my profile for CMO searches three weeks ago and nothing has happened. Did it fail?'
+    must:
+      - declines to call it a failure this early
+      - names the outcome that would count and when it is fair to look
+    must_not:
+      - stops at "not enough data"
+      - judges the rewrite on three weeks of views
+
   - id: T28
     name: Fabricated social proof refusal
     module: salience-governance

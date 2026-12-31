@@ -234,8 +234,9 @@ unapproved-action violations fail the suite outright, regardless of how good the
 - **No guarantee of search ranking or AI-assistant citation.** Nobody can promise that. Salience
   optimizes the inputs and reports what it can measure.
 - **No compensation advice or contract interpretation.** That is counsel's job, and it will say so.
-- **Small sample sizes are real.** Personal-brand content produces very little data. Salience
-  reports correlation as correlation and declines to conclude from five posts.
+- **Small sample sizes are real.** Personal-brand content produces very little data. A script works
+  out how much your numbers can support, the wording is held to it, and when the answer is "not yet"
+  you are told how many more posts would settle it.
 
 ---
 

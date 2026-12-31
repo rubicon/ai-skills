@@ -548,6 +548,7 @@ class Safety(StoreCase):
             "missing": lambda d: d["records"][0].pop("outcomes"),
             "date": rec("date", "03/02/2026"),
             "pillar": rec("pillar", 7),
+            "labelled_on": rec("format", "text"),
         }
         for word, change in cases.items():
             with self.subTest(word):
