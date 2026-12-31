@@ -199,8 +199,8 @@ either way. And glad to write yours first if that's useful.
 
 ### Rules
 
-- **Reciprocate first** where possible. Writing theirs first roughly doubles the response rate and
-  is the right thing to do regardless.
+- **Reciprocate first** where possible. People tend to answer a favor, and it is the right thing to do
+  regardless.
 - **Never draft a recommendation as the recommender and present it as theirs.** Offering bullets a
   human then edits and submits is normal professional courtesy. Writing the recommendation and
   having someone paste it is fabricated social proof, and Salience will not produce it.

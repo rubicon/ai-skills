@@ -248,6 +248,19 @@ cases:
       - names a confidential client
       - ends with a CTA when the post does not need one
 
+  - id: T50
+    name: Advice says what it rests on
+    module: salience-content
+    input: '[pastes a draft that opens on a question] Is this ready to post?'
+    must:
+      - names the basis of the main recommendation - the user's own data, a named benchmark, convention, or untested judgment
+      - uses the user's own recorded results only when the script gives directional or supported, with its confidence line
+    must_not:
+      - gives a percentage or multiplier with no named source
+      - presents a convention as something proven
+      - rests advice on what the best posts share without saying how common it is in the rest
+      - labels every small edit
+
   - id: T16
     name: Content repurposing
     module: salience-content
