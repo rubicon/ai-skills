@@ -7,6 +7,9 @@ the mode (`quick`, `standard`, `deep`). Infer from context when absent.
 
 Load the `salience-profile` skill.
 
+Check whose profile it is before anything else. If the name is not the one in the user's record, ask. If it is
+someone else's, do not critique it: follow "First, check whose profile it is" in that skill.
+
 Required before scoring: the goal, the audience, and the current profile content (pasted sections,
 a LinkedIn export, or screenshots). Pull everything else from the identity record — do not re-ask
 for career facts already stored.

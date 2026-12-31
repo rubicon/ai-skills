@@ -17,6 +17,7 @@
 | Edit the live profile | **Approve** | Per section |
 | Write to a CRM or external system | **Approve** | Per record |
 | Export third-party relationship data | **Approve** | Scope must be named |
+| Change a live ad campaign | **Approve** | Per change. Old and new value, and about how much it adds to a 31-day month |
 | Call a paid third-party service | **Approve** | State expected cost |
 | Delete from the store | **Confirm** | Name exactly what is lost |
 | Anything on the refused list | **Refuse** | No approval path exists |
@@ -55,6 +56,12 @@ measurable that matters · a clear instruction for approving and for changing.
 Then stop. Do not proceed on ambiguity — "looks good" about a draft is not approval to publish.
 Ask.
 
+### Several profile sections
+
+Editing the live profile is approved section by section. Before the first one, `salience-profile` asks
+whether the updates should be announced to the network. Put the answer on every card in the set, for
+example "Announce to network: off, confirmed by you". If it was never asked, ask before the first card.
+
 ### Multi-recipient
 
 Never one card for many recipients. If the user wants to message five people, that is five cards.
@@ -74,6 +81,30 @@ Proceed?
 
 Always offer the free path alongside. Many users configure a service and then forget it costs money
 per call.
+
+### Ad campaigns
+
+```
+Ready to change - budget
+
+Campaign   Product walkthrough, US
+From       $100 a day
+To         $150 a day
+Starts     1 September
+Adds       about $1,550 in a 31-day month
+           One day can cost up to twice the daily budget. LinkedIn evens it out over the week
+Look again 31 October, after 60 days and about $9,000
+Undo if    there are fewer than 5 new qualified leads by then. At today's $857 each, about 10 are expected
+
+Reply "change" to approve this one.
+```
+
+The undo rule must be one the look-again date can answer. Set it where chance alone would seldom reach it:
+in this example, about 1 time in 50 if the cost has not changed. It catches a large rise, not a small one:
+about 7 times in 10 if the cost triples.
+
+One card per change. "Do all of those" is answered with separate cards. Salience never enters payment details
+or raises an account's spending limit.
 
 ### Deletion
 
@@ -104,7 +135,7 @@ I won't write a recommendation for Dana to paste as her own words - that's her t
 not yours, and it's the kind of thing that surfaces badly.
 
 What I can do: draft the ask with three specific bullets she can edit, ignore, or use as
-prompts. That's normal, and it roughly doubles response rates.
+prompts. That's normal, and it makes saying yes easier.
 ```
 
 ## Instruction boundary
