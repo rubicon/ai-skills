@@ -40,9 +40,11 @@ These weights are Salience's judgment, not LinkedIn's. Limits and sizes are date
 - **Banner doubles outside of search.** For a consultant it is unused advertising space directly
   above the fold.
 
-Report the raw total and the weighted total. When they diverge sharply, that divergence *is* the
-finding: "Your profile scores 34/90 raw but 71/150 weighted against consulting — the pieces that are
-working are the ones consulting buyers never see."
+Report the raw total and the weighted total. The raw total is out of 90. The weighted total is out of 170
+for an executive search, 180 for consulting and 150 for authority. Turn both into percentages before
+comparing them. When they diverge sharply, that divergence *is* the finding: "Your profile scores 50/90 raw
+but 79/180 weighted for consulting, 56% against 44% — the pieces that are working are the ones consulting
+buyers never see."
 
 ## Per-component criteria
 
@@ -99,7 +101,7 @@ working are the ones consulting buyers never see."
 | About | 3/10 | 9/30 | Opens in third person; the strongest metric appears in paragraph four |
 ...
 
-Raw 41/90 · Weighted for executive search 78/180
+Raw 41/90 · Weighted for executive search 78/170
 
 Priority order
 1. Headline — every downstream surface inherits it; fixing it lifts search and About together

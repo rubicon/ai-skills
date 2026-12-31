@@ -55,6 +55,9 @@ exists. This is exactly the situation the ledger's `history` field exists for.
 Post bodies, comment threads, engagement rosters. Tier 0 (paste), Tier 2 (own posts via official
 API), or Tier 3 (third-party retrieval). See `tiers.md`.
 
+A creator-analytics export (`.xlsx` or `.csv` with impressions per post) is not part of the data
+archive above. Hand it to `salience-analytics`, which loads it into the content log.
+
 ## Normalization rules
 
 - **Dates** to `YYYY-MM`; record `date_precision: year` when the month is unknown
