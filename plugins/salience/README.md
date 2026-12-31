@@ -48,9 +48,10 @@ nothing behind it, and it is the only claim here that would not survive a refere
 | **Career** | Role alignment against real postings, recruiter conversations, interview prep, compensation framing |
 | **Consulting** | Offer design, proof assets, prospect research, outreach that is not a template |
 | **Analytics** | Outcome tracking that leads with conversations started, not impressions |
+| **Ads** | Reads your LinkedIn Ads exports: what is measured properly, where money is wasted, who saw it, and what the leads turned into in your CRM. Recommends, never touches the account |
 | **Governance** | The approval gate. Nothing reaches the outside world without you saying so, per item, every time |
 
-Twelve modules. You never choose one — say what you want and the router does.
+Thirteen modules. You never choose one — say what you want and the router does.
 
 ---
 

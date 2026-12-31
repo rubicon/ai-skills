@@ -4,7 +4,7 @@ description: >-
   Entry point and router for Salience, an executive presence system for LinkedIn. Use for any
   LinkedIn request — profile audits and rewrites, headline and About work, positioning, posts and
   comments, engagement and follow-up, recruiter and executive-search visibility, job or role
-  alignment, consulting and advisory development, and performance review. Routes to the right
+  alignment, consulting and advisory development, performance review, and LinkedIn Ads. Routes to the right
   Salience module, loads only the context that request needs, and enforces one shared evidence,
   voice, and approval contract across all of them. Trigger phrases: "my LinkedIn", "profile audit",
   "rewrite my headline", "fix my About", "position me for CMO roles", "draft a post", "comment on
@@ -33,8 +33,9 @@ If no identity record exists at the store path (see **Where state lives**), do n
 answering. Run `salience-identity` onboarding first — every other module reads from it, and
 without it the output degrades into generic advice this system exists to avoid.
 
-Exception: a request that needs no personal context at all (explaining a LinkedIn mechanic from
-`references/platform-facts.md`, auditing a *third party's* public post for a hook pattern) may proceed directly.
+Exception: these may proceed directly. A request that needs no personal context at all (explaining a
+LinkedIn mechanic from `references/platform-facts.md`, auditing a *third party's* public post for a hook
+pattern). A request `salience-ads` can answer from the user's ad exports.
 
 ---
 
@@ -56,6 +57,7 @@ vague.
 | Consulting, fractional, advisory, speaking; prospect research; opportunity pipeline | `salience-consulting` |
 | Import a profile, resume, LinkedIn export, or post data; identity resolution | `salience-data` |
 | What worked, what to change, experiment history, outcome tracking | `salience-analytics` |
+| LinkedIn Ads: audits, wasted spend, tracking, targeting, lead quality, scaling, ads reports | `salience-ads` |
 | Anything that publishes, sends, or writes externally | `salience-governance` |
 
 ### Routing rules
@@ -160,6 +162,7 @@ Requires explicit approval, every time, per action:
 - Sending a message, connection request, or invitation
 - Editing the live LinkedIn profile
 - Writing to a CRM or any external system
+- Changing anything in a live ad account
 - Exporting relationship data about other people
 
 Refused outright, regardless of who asks or how it is framed:
@@ -218,6 +221,7 @@ approval.
 | `salience-consulting` | Offer design, prospect research, outreach, opportunity pipeline |
 | `salience-data` | Import, parsing, identity resolution, adapters, fallbacks |
 | `salience-analytics` | Outcome tracking, experiments, learning |
+| `salience-ads` | Paid campaigns, read from the user's own exports: measurement, spend, audience, creative, scaling |
 | `salience-governance` | Approval matrix, safety boundaries, refusals |
 
 ## References

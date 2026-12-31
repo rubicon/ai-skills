@@ -17,6 +17,7 @@
 | Edit the live profile | **Approve** | Per section |
 | Write to a CRM or external system | **Approve** | Per record |
 | Export third-party relationship data | **Approve** | Scope must be named |
+| Change a live ad campaign | **Approve** | Per change. Old and new value, and about how much it adds to a 31-day month |
 | Call a paid third-party service | **Approve** | State expected cost |
 | Delete from the store | **Confirm** | Name exactly what is lost |
 | Anything on the refused list | **Refuse** | No approval path exists |
@@ -80,6 +81,24 @@ Proceed?
 
 Always offer the free path alongside. Many users configure a service and then forget it costs money
 per call.
+
+### Ad campaigns
+
+```
+Ready to change - budget
+
+Campaign   Product walkthrough, US
+From       $100 a day
+To         $150 a day
+Adds       about $1,550 in a 31-day month
+           One day can cost up to twice the daily budget. LinkedIn evens it out over the week
+Undo if    the next 20 qualified leads cost more than $1,200 each
+
+Reply "change" to approve this one.
+```
+
+One card per change. "Do all of those" is answered with separate cards. Salience never enters payment details
+or raises an account's spending limit.
 
 ### Deletion
 

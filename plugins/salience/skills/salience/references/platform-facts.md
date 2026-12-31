@@ -93,3 +93,17 @@ when the page was opened again.
 | `api-own-posts` | Reading a member's own post statistics needs a separate permission, `r_member_postAnalytics`, from a program LinkedIn vets | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/members/post-statistics |
 | `api-post-text` | Reading back a member's own posts is closed to new applicants | verified 2026-12-29 | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview |
 | `api-limits` | People search, other members' profiles, job listings and messaging are not open to developers in general | verified 2026-12-29 | Not among the open permissions listed at https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access |
+
+## Ads
+
+| ID | Claim | Status | Source |
+|---|---|---|---|
+| `ads-export` | Campaign Manager exports CSV files. Performance can be split by day or month, and Demographics cannot. Off-LinkedIn placements have their own reports | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a441785 |
+| `ads-demographics` | Demographics figures are approximate, usually within three of the real count. Small groups are hidden, and one member can be in several categories | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a424171 |
+| `ads-audience-size` | At least 300 members are needed. LinkedIn suggests at least 50,000, and at least 300,000 for Sponsored Content and Messaging | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a423690 |
+| `ads-window` | Conversion windows are 1, 7, 30 or 90 days, and longer for some server-sent types. The default is 90 days for clicks and 90 for views. Older pages say 30 and 7, so check the account | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a426359 |
+| `ads-credit` | Most conversion types credit the last ad touched. A setting decides whether every ad set touched gets credit, or only the last | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a426349 |
+| `ads-dedupe` | A conversion sent by both the browser tag and the server counts once only when both carry the same event ID. LinkedIn keeps the browser one | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a5967630 |
+| `ads-form-fields` | A lead form can have up to 12 fields. LinkedIn fills in most of them from the member's profile | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a425337 |
+| `ads-daily-budget` | One day's spend can be up to twice the daily budget. With no end date, a week's spend stays within seven times the daily budget | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a422101 |
+| `ads-bidding` | Three bid types: maximum delivery, which is automatic and aims to spend the full budget, a cost cap, or manual. With the last two, how much is spent depends on the cap or the bid | verified 2026-12-29 | https://www.linkedin.com/help/lms/answer/a421112 |

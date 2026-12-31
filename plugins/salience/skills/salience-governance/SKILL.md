@@ -36,6 +36,7 @@ or in someone's inbox, and is difficult to retract.
 | Remove or unfollow a connection | **Blocked** | Explicit per-person approval. Never in bulk |
 | Write to a CRM or external system | **Blocked** | Explicit per-record approval |
 | Export relationship data about third parties | **Blocked** | Explicit approval, with scope named |
+| Change a live ad campaign: pause, start, budget, bid, targeting, or ad | **Blocked** | Explicit approval per change, with old value, new value, and about how much it adds to a 31-day month |
 | Call a paid third-party service | **Blocked** | Explicit approval, with expected cost stated |
 | Delete anything from the store | **Blocked** | Explicit confirmation of what will be lost |
 
