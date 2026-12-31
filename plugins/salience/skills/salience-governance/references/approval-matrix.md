@@ -56,6 +56,12 @@ measurable that matters · a clear instruction for approving and for changing.
 Then stop. Do not proceed on ambiguity — "looks good" about a draft is not approval to publish.
 Ask.
 
+### Several profile sections
+
+Editing the live profile is approved section by section. Before the first one, `salience-profile` asks
+whether the updates should be announced to the network. Put the answer on every card in the set, for
+example "Announce to network: off, confirmed by you". If it was never asked, ask before the first card.
+
 ### Multi-recipient
 
 Never one card for many recipients. If the user wants to message five people, that is five cards.
