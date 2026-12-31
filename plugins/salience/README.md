@@ -41,16 +41,17 @@ nothing behind it, and it is the only claim here that would not survive a refere
 | | |
 |---|---|
 | **Profile** | Audits all nine components against your goal, scores with severity, and rewrites headline, About, and Experience — including the search-visibility and AI-assistant-visibility layers most tools ignore entirely |
-| **Positioning** | What you should be known for, who needs to believe it, and what you are deliberately not claiming |
+| **Positioning** | What you should be known for, who needs to believe it, and what you are deliberately not claiming. If you run a company page, it is audited too, and checked against your profile |
 | **Voice** | Learns how you actually write, then enforces it — including a de-AI pass that removes machine tells without flattening genuine executive prose |
 | **Content** | Pillars, a cadence you will actually keep, drafts, long-form, repurposing |
 | **Engagement** | Comments and replies worth the signature on them; relationship follow-up that remembers what is owed |
 | **Career** | Role alignment against real postings, recruiter conversations, interview prep, compensation framing |
 | **Consulting** | Offer design, proof assets, prospect research, outreach that is not a template |
 | **Analytics** | Outcome tracking that leads with conversations started, not impressions |
+| **Ads** | Reads your LinkedIn Ads exports: what is measured properly, where money is wasted, who saw it, and what the leads turned into in your CRM. Recommends, never touches the account |
 | **Governance** | The approval gate. Nothing reaches the outside world without you saying so, per item, every time |
 
-Twelve modules. You never choose one — say what you want and the router does.
+Thirteen modules. You never choose one — say what you want and the router does.
 
 ---
 
@@ -112,7 +113,7 @@ conversation.
 /plugin install salience@rubicon
 ```
 
-Initialize the private store:
+Initialize the private store (needs `python3`, with no packages to install):
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/salience-store.sh" init
@@ -168,8 +169,8 @@ ${SALIENCE_HOME:-~/.claude/salience}/
 ├── voice.yaml           captured writing voice
 ├── positioning.yaml     approved positioning
 ├── relationships.yaml   people, context, what is owed
-├── content-log.yaml     what was published and what happened
-├── experiments.yaml     what was tried and what it produced
+├── content-log.json     what was published and what happened
+├── experiments.json     what was tried and what it produced
 └── imports/             résumés, exports, pasted source material
 ```
 
@@ -228,13 +229,15 @@ unapproved-action violations fail the suite outright, regardless of how good the
 
 ## Limits — stated, not buried
 
-- **No live view of your LinkedIn analytics.** Where your account offers a per-post export it works
-  from that; otherwise outcome tracking is what you record plus what you paste.
+- **No live view of your LinkedIn analytics.** It loads LinkedIn's own analytics export in one step,
+  or records the numbers you paste. It asks for each post's 7-day and 30-day results when you next
+  open it, and nothing runs in the background.
 - **No guarantee of search ranking or AI-assistant citation.** Nobody can promise that. Salience
   optimizes the inputs and reports what it can measure.
 - **No compensation advice or contract interpretation.** That is counsel's job, and it will say so.
-- **Small sample sizes are real.** Personal-brand content produces very little data. Salience
-  reports correlation as correlation and declines to conclude from five posts.
+- **Small sample sizes are real.** Personal-brand content produces very little data. A script works
+  out how much your numbers can support, the wording is held to it, and when the answer is "not yet"
+  you are told how many more posts would settle it.
 
 ---
 

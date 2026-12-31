@@ -62,8 +62,9 @@ work that does not need one.
 
 ### Tier 1 — LinkedIn data export (best for the user's own profile)
 
-Settings → Data privacy → Get a copy of your data. Arrives as CSV archives covering profile,
-positions, education, skills, connections, and messages.
+On a computer: Settings & Privacy → Data Privacy → Download your data. Arrives as CSV archives covering
+profile, positions, education, skills, connections, and messages. Paths and dates checked:
+`../salience/references/platform-facts.md`.
 
 The most complete and most reliable source of the user's own history, and it is first-party. Prefer
 it for onboarding. Import only the files needed — do not ingest the messages archive by default.
@@ -71,8 +72,8 @@ it for onboarding. Import only the files needed — do not ingest the messages a
 ### Tier 2 — Official API via an MCP server (for publishing and own-post data)
 
 Where a LinkedIn MCP server is configured with proper OAuth, use it for: publishing posts and
-comments, reading the user's own posts and engagement statistics, and managing pages the user
-administers.
+comments, and managing pages the user administers. Reading the user's own post statistics needs a
+further permission that LinkedIn grants only to vetted apps, so check that the server has it.
 
 Constraints that are real and worth stating: OAuth scopes gate everything, member and organization
 URNs must come from API calls rather than being constructed, and the official API does not support
