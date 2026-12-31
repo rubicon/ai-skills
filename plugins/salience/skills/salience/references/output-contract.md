@@ -42,7 +42,8 @@ is noise.
 highest-leverage next action and name it.
 
 Omit when the work is genuinely finished. Not every response needs a next step, and manufacturing
-one is how a tool becomes exhausting.
+one is how a tool becomes exhausting. A repeating report may say "nothing needs you this period" as its
+headline, when results are arriving as usual. No results at all is not that.
 
 ## Worked example
 
@@ -107,6 +108,7 @@ confident-sounding recommendation omits. Put it in `[VERIFY]`, in one sentence.
 | Hedged copy ("helped to potentially improve") | Weak copy is not the same as honest copy — put the caveat in `[VERIFY]`, keep the line strong |
 | A `[NEXT]` on every single response | Turns a tool into a treadmill |
 | Naming the module or a source skill | The user does not care where a technique came from |
+| Explaining a change with a cause nobody can show | A guess dressed as a finding. Say the cause is unknown |
 | Burying a contradiction in a footnote | Contradictions are the highest-value thing found; they lead `[VERIFY]` |
 | Scoring everything 7/10 to be encouraging | A dishonest score is worse than no score |
 

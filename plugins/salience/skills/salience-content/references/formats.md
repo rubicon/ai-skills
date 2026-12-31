@@ -20,7 +20,8 @@ up with a feed of tactics and no evidence of judgment.
 ## Hooks
 
 The first line decides whether the rest is read. Roughly the first 210 characters show before the
-fold on mobile.
+fold on mobile. LinkedIn does not publish that number. Platform claims here are dated in
+`../../salience/references/platform-facts.md`.
 
 **A hook must be true.** A hook that overstates to earn the click spends exactly the credibility the
 content was written to build. This is the single most common failure in executive content, and the
@@ -118,7 +119,9 @@ flat posts are missing the "but".
 **Whitespace is structural on LinkedIn.** Unbroken text renders as a grey slab on mobile and is
 skipped regardless of quality.
 
-**Links go in the first comment.** Links in the body suppress distribution.
+**Links go in the first comment.** This is the cautious habit, not a known rule. It is commonly reported
+that a link in the body lowers reach, the outside studies disagree, and LinkedIn has not said. When the
+link is the point of the post, putting it in the body is a fair choice.
 
 **Not every post needs a CTA.** An executive whose every post ends in an ask reads as selling. Most
 posts should end on a thought.

@@ -2,8 +2,9 @@
 
 ## LinkedIn data export
 
-Settings > Data privacy > Get a copy of your data. Arrives as a ZIP of CSVs, typically within
-minutes for the basic archive.
+On a computer: Settings & Privacy > Data Privacy > Download your data. Arrives as a ZIP of CSVs. Profile,
+Positions and Skills come within minutes. Shares, Connections and Messages can take up to 48 hours. The
+download link lasts 72 hours. Checked dates: `../../salience/references/platform-facts.md`.
 
 | File | Carries | Use |
 |---|---|---|
@@ -12,8 +13,8 @@ minutes for the basic archive.
 | `Education.csv` | Institutions, degrees, dates | Credentials |
 | `Skills.csv` | Listed skills | Current skills state |
 | `Recommendations_Received.csv` | Text, author, date | Proof points and voice samples |
-| `Connections.csv` | Name, company, position, connected date | Relationship seeding. Large — import selectively |
-| `Endorsement_Received_Info.csv` | Skill endorsements | Which skills carry search weight |
+| `Connections.csv` | Name, public profile link and connected date. The link is the best key for matching a person. Files made before 20 December 2026 also have company and position | Relationship seeding. Large — import selectively |
+| `Endorsement_Received_Info.csv` | Skill endorsements | Which skills others vouch for |
 | `Shares.csv` | Posts and articles | Voice samples and content history |
 | `messages.csv` | Full message history | **Do not import by default.** Ask first, import narrowly |
 
@@ -53,6 +54,9 @@ exists. This is exactly the situation the ledger's `history` field exists for.
 
 Post bodies, comment threads, engagement rosters. Tier 0 (paste), Tier 2 (own posts via official
 API), or Tier 3 (third-party retrieval). See `tiers.md`.
+
+A creator-analytics export (`.xlsx` or `.csv` with impressions per post) is not part of the data
+archive above. Hand it to `salience-analytics`, which loads it into the content log.
 
 ## Normalization rules
 
