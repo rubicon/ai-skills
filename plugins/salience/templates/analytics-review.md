@@ -34,13 +34,14 @@ if …" Only when tier 1 or 2 outcomes are arriving as usual}}**
 {{leave out any line with nothing real behind it}}
 
 **Keep** — {{what produced tier 1-2, and the evidence it did}}
-**Stop** — {{what produced nothing across enough samples to say so}}
+**Stop** — {{what produced nothing, with its confidence line if it rests on a comparison}}
 **Try** — {{one thing}}
 
 ## What I can't conclude from this
 
 {{required. The limits that keep this from being over-fitted:}}
-- {{sample size too small to separate X from Y}}
+- {{the `Confidence:` line for each comparison, word for word}}
+- {{what would settle it: how many more posts, in which group}}
 - {{data that does not exist — dwell time, referral path}}
 - {{confounds — two things changed at once, an external event}}
 

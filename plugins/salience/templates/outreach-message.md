@@ -45,4 +45,5 @@ Then stop. Silence is an answer.
 
 - Every claim about them traces to a public source: {{list}}
 - No fabricated common ground
+- How the user found them is stated truthfully, or not mentioned: {{the real way}}
 - Requires approval before sending

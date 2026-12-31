@@ -17,7 +17,7 @@ Mode: {{quick | standard | deep}}
 
 **After** — recommended
 ```
-{{variant A, 220 chars max}}
+{{variant A, 220 chars max — limits: skills/salience/references/platform-facts.md}}
 ```
 
 Alternates
@@ -53,6 +53,12 @@ Hook lands at character {{n}}: "{{the first 265 characters}}"
 | {{original bullet}} | {{action verb + specific metric}} |
 
 ### {{other sections rewritten}}
+
+---
+
+## Your read, and mine
+
+{{where the user was right / where we differ and the evidence — omit if they did not give a read}}
 
 ---
 

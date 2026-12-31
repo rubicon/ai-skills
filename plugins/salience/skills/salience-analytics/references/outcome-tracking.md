@@ -1,51 +1,106 @@
 # Outcome Tracking
 
-## Schemas
+## Recording
 
-`content-log.yaml`
-```yaml
-- id: post-2026-07-14
-  date: 2026-07-14
-  pillar: measurement
-  format: long-post
-  hook_type: specific-number
-  claim: "fact-001"
-  goal: "search visibility with PE operating partners"
-  outcomes:
-    d7:
-      tier1: []
-      tier2: ["Priya Raman (Kestrel) commented, then messaged"]
-      tier3: ["4 profile views from target-profile companies", "2 saves"]
-      tier4: { impressions: 4200, reactions: 61, comments: 9 }
-    d30:
-      tier1: ["Kestrel intro to a CMO search at a PE-backed data company"]
-      tier2: []
-      tier3: ["11 target-profile profile views"]
-      tier4: { impressions: 5100, reactions: 68, comments: 11 }
-  note: "The tier-1 outcome came through a comment thread, not the post itself."
+`LOG` below stands for `"${CLAUDE_PLUGIN_ROOT}/scripts/salience-log.py"`. It checks every record and
+writes the whole file or nothing. Every command prints JSON.
+
+### A post
+
+```bash
+LOG add --date 2026-07-14 --pillar measurement --format long-post --hook specific-number \
+    --claim fact-001 --goal "search visibility with PE operating partners" --url "<post link>"
 ```
 
-That last note is the point of the whole schema. The impressions did nothing; one comment thread
-produced the only thing that mattered.
+It returns the record's id and the two dates to come back on.
 
-`experiments.yaml`
-```yaml
-- id: exp-004
-  hypothesis: "Leading the headline with the CAC number rather than the title increases
-               profile views from search-firm partners"
-  changed: "Headline v2 -> v3"
-  started: 2026-06-01
-  window_days: 30
-  baseline: { search_appearances: 84, views: 61, target_profile_share: 0.18 }
-  result:   { search_appearances: 79, views: 94, target_profile_share: 0.41 }
-  conclusion: "Search appearances flat, views up 54%, target share more than doubled.
-               The keyword surface didn't change; what changed is who clicked through."
-  confidence: medium
-  note: "One 30-day window, one change, no control. Directional only."
+### What it produced
+
+```bash
+LOG outcome post-2026-07-14 --observed 2026-07-21 --source paste \
+    --impressions 4200 --reactions 61 --comments 9 \
+    --none 1 --tier2 "Priya Raman (Kestrel) commented, then messaged" --tier3 "2 saves"
+LOG outcome post-2026-07-14 --observed 2026-08-13 --source reported \
+    --tier1 "Kestrel intro to a CMO search at a PE-backed data company"
 ```
 
-Record confidence and its limits. An experiment with no control over one month is directional, and
-saying so protects the user from over-fitting to noise.
+`--observed` is the day the numbers were true, not the day they were typed. The script files each
+reading by its age: 5–10 days is the 7-day outcome, 26–37 days is the 30-day outcome, and anything
+else is kept separately under its own date. The two are separate measurements of one post, never two
+posts' worth of evidence.
+
+Numbers it accepts: impressions, members-reached, engagements, reactions, comments, reposts, saves,
+sends. Each window holds one value per number, with the day it was true. A number that was missing and is
+added on a later day keeps that later day, under `observed_on`. A different number for the same day is
+refused unless `--replace` is given. A number from another day in the same window is growth, not a mistake:
+the one already there stays, and the answer lists it under `kept`. A date in the future is refused.
+
+The point of the text tiers is the second command above. The impressions did nothing. One comment
+thread produced the only thing that mattered, and it surfaced a month later.
+
+### LinkedIn's export
+
+This is a different download from the data archive that holds positions and connections. LinkedIn
+documents two forms, both on a computer, from the creator analytics page
+(https://www.linkedin.com/help/linkedin/answer/a704175 and
+https://www.linkedin.com/help/linkedin/answer/a701208, verified 2026-12-29):
+
+- **Export** at the top right gives an Excel file for the chosen dates.
+- **Export** on the post performance table gives a CSV with each post's lifetime totals. It shows
+  the five newest posts until **Load more** is clicked. LinkedIn says this table is still rolling
+  out, so the user may not have it.
+
+```bash
+LOG import ~/Downloads/<file>.xlsx                       # dates read from the file name
+LOG import ~/Downloads/<file>.xlsx --from 2026-07-01 --as-of 2026-07-31
+LOG import ~/Downloads/<file>.csv --as-of 2026-07-31     # the day it was exported
+```
+
+- Posts are matched by link, so importing twice changes nothing. A number that disagrees with one
+  recorded for the same day is listed under `conflicts` and not changed. Ask the user which is right.
+- A post that grew since an earlier import in the same window keeps its first numbers and is listed under
+  `kept`. Nothing is wrong and there is nothing to ask.
+- A dash in a number column is read as not available, never as zero. LinkedIn documents the dash for the
+  table on the page. Whether the downloaded CSV uses it too is unconfirmed.
+- The Excel file counts only the chosen dates. A post published before the first day is skipped,
+  because its numbers would be partial. Export a longer range to include it.
+- Imported posts have no pillar, format or hook. Read each one, propose labels, and run
+  `LOG label ID --pillar … --format … --hook …` once the user agrees.
+- LinkedIn does not publish the column layout, so the script finds columns by their headings and
+  stops with a message when it does not recognise them. If that happens, use the paste path.
+
+### By paste
+
+No export is needed. Ask the user to open the post's analytics and paste what it shows, then record
+it with `outcome --source paste`. This is a full path, not a reduced one.
+
+### An experiment
+
+```bash
+LOG experiment add --id exp-004 --started 2026-06-01 --window-days 30 \
+    --hypothesis "Leading the headline with the CAC number raises views from search partners" \
+    --changed "Headline v2 to v3" --baseline search_appearances=84 --baseline views=61
+LOG experiment observe exp-004 --date 2026-06-08 --group after --metric views --value 23
+LOG experiment result exp-004 --result search_appearances=79 --result views=94 \
+    --conclusion "Search appearances flat, views up. The keywords did not change; who clicked did." \
+    --note "One 30-day window, one change, no control. Directional only."
+```
+
+Use `observe` when single measurements exist, such as one week's views. Never split a total into
+made-up measurements. Always record the limits. An experiment with no control over one month is
+directional, and saying so protects the user from over-fitting to noise.
+
+### An older YAML log
+
+Earlier versions kept `content-log.yaml` and `experiments.yaml`. An empty one needs nothing. When
+`status` lists one under `needs_conversion`, enter each record with the commands above, show the
+user the count from both files, and once they agree run `LOG converted content-log.yaml`. That
+renames the old file and keeps it. Do not review from a log that is only partly converted.
+
+### Correcting and removing
+
+`--replace` corrects numbers and tiers. `LOG remove ID` deletes a record for good, so confirm the id
+with the user first. `LOG show` prints everything.
 
 ## The 30-day review
 
@@ -76,8 +131,8 @@ every analytics tool.
 
 1. **Report correlation as correlation.** "The three posts before that inquiry were all measurement
    pillar" — not "that pillar generated it."
-2. **Refuse conclusions from too little data.** Two posts is not a trend. Say "not enough yet."
-   The configured floor is five samples.
+2. **The script sets the confidence.** Score every comparison and keep to the wording its band allows.
+   When it cannot support a conclusion, say what would. See `confidence.md`.
 3. **Prefer the boring explanation.** Cadence, timing, and audience size explain more variance than
    hook selection.
 4. **Never invent a metric.** If it is unavailable, say what would be needed to know it.

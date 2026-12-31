@@ -1,11 +1,13 @@
 # Featured
 
-The only section where the user chooses what a visitor sees first. Roughly four in five profiles
-leave it empty or fill it with defaults, which makes it one of the few genuinely free advantages
-still available on the platform.
+The only section where the user chooses what a visitor sees first. Many profiles leave it empty or
+fill it with defaults, which makes it one of the few genuinely free advantages still available on the
+platform.
 
 For a consultant or advisor it is the conversion surface. For an executive in search it is
 supporting evidence. Weight accordingly.
+
+The thumbnail size is dated in `../../salience/references/platform-facts.md`.
 
 ## Rules
 
@@ -28,7 +30,8 @@ supporting evidence. Weight accordingly.
 3. **A strong point of view** — the article or post that best shows how the user thinks
 
 Search partners use Featured to confirm the person is real and current. It is corroboration, not
-persuasion.
+persuasion. Leave out booking links, service packages and lead magnets here. They read as looking for
+clients, which is a different signal from looking for a role.
 
 ### Consulting and advisory
 1. **A lead asset that solves one acute problem** — an audit checklist, a diagnostic, a teardown template

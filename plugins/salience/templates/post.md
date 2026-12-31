@@ -17,7 +17,7 @@ Goal: {{what a reader should think or do}}
 {{close — one thought, or one question. Not a CTA on every post}}
 ```
 
-{{n}} characters · link (if any) goes in the first comment
+{{n}} characters · link (if any) goes in the first comment by default (`skills/salience/references/platform-facts.md`)
 
 ---
 
