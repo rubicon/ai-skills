@@ -5,8 +5,8 @@ description: >-
   career history, achievements, metrics, expertise, target roles and audiences, consulting
   services, proof points, and the verified-fact ledger behind them. Also owns memory controls:
   inspecting, correcting, removing, and exporting stored personal data. Use for onboarding, for
-  "add this achievement", "that number is wrong", "what do you know about me", "forget that",
-  "export my data", or whenever another module hits a missing or contradictory fact. Not for
+  "add this achievement", "that number is wrong", "my resume and my LinkedIn give different dates",
+  "what do you know about me", "forget that", "export my data", or whenever another module hits a missing or contradictory fact. Not for
   writing profile copy (use salience-profile) or deciding market position (use salience-positioning).
 version: 0.2.0
 ---
@@ -72,11 +72,13 @@ Fastest start is importing what you already have. Any one of these is enough:
    applications, writing samples), point me at the directory and I will work from
    what is there. Best option by a distance if it exists.
 2. Resume or CV (any format)
-3. Your LinkedIn profile text (copy from "Edit profile", or a Settings → Get a copy of your data export)
+3. Your LinkedIn profile text (copy from "Edit profile", or a LinkedIn data export)
 4. A bio you have used for a talk, panel, or podcast
 5. A case study, board deck, or performance review with real numbers
 6. Nothing — we can build it by conversation instead
 ```
+
+If the user needs the steps for the export, they are in `../salience-data/references/import-paths.md`.
 
 Hand anything received to `salience-data` for parsing, then return here to structure it. A
 directory goes to `salience-data`'s corpus path, which surveys the structure and proposes a read
@@ -97,6 +99,9 @@ From the import, extract and show back for confirmation. Never accept your own p
 
 Show contradictions immediately. A resume and a LinkedIn export disagreeing about a date is the
 single most common finding and the most valuable one.
+
+**Stop there and wait for the answer. Write no role or fact to `identity.yaml` until the user has confirmed
+it.** A resume can be the source of a fact, but only the user can say it was read correctly.
 
 ### Step 3 — Fill the gaps that matter
 
@@ -177,6 +182,9 @@ Support all five, plainly, on request:
 | "Forget that" | Remove the entry. Confirm what was removed. If it appears in `used_in` surfaces, say so — removing a fact does not unpublish copy. |
 | "Export my data" | `scripts/salience-store.sh export` — a portable, readable archive of everything stored. |
 | "Reset what you've learned about my preferences" | Clear learned preferences and voice corrections while preserving verified career facts. These are different things and must be separately resettable. |
+
+Answer "what do you know about me" by also offering all four of the others: correct, remove, export and
+reset.
 
 Always distinguish, when asked, between **facts about the user** and **inferences Salience drew.**
 A user is entitled to know which is which without reading YAML.

@@ -11,6 +11,7 @@
 #     plugin.json parses, has a name, and a SemVer version when present
 #   - each skill bundled at plugins/<name>/skills/<skill>/SKILL.md gets the same
 #     frontmatter checks as skills/ (it needs no README.md or CHANGELOG.md of its own)
+#   - no plugin has a command and a bundled skill with the same name
 #   - .claude-plugin/marketplace.json, when present, parses and has name, owner.name, plugins[]
 #   - every skills/<name>/ and plugins/<name>/ has an entry in release-please-config.json
 #     (under packages) and in .release-please-manifest.json, so none is left on hand-bumped versions
@@ -207,6 +208,10 @@ PY
   for skill in "${dir}"skills/*/SKILL.md; do
     [ -f "$skill" ] || continue
     check_frontmatter "$skill" "plugin $name: $(basename "$(dirname "$skill")")"
+    # A command and a skill with one name are one slash name, and the command's
+    # text is what loads. The skill can then never be read.
+    shadow="${dir}commands/$(basename "$(dirname "$skill")").md"
+    [ ! -e "$shadow" ] || err "plugin $name: $shadow hides the skill of the same name"
   done
 done
 

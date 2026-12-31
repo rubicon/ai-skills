@@ -34,9 +34,12 @@ Usage:  handoff-verify.py [--root DIR] [--session ID] [HANDOFF]   (default: .rem
                 prints root, config, handoff, drafts and journal, one
                 "key: value" line each, resolved from the working directory
         handoff-verify.py --claim [--session ID] [--config FILE]
-                reserves this session's handoff file and prints session, folder, existing, drift
-                and write. folder is the git top level of the working directory (the main checkout
-                or the worktree root), or the working directory itself outside git.
+                reserves this session's handoff file and prints session, folder, existing, earlier,
+                drift and write. folder is the git top level of the working directory (the main
+                checkout or the worktree root), or the working directory itself outside git.
+                earlier is this session's own newest handoff, at the handoff path or a sibling
+                beside it, with its age. It is "none" when there is none, and drift is then "none"
+                because nothing was measured.
                 drift is "none", or the commits, ref moves and changed files (other than the
                 handoff, journal and drafts) since this session's own earlier handoff was written;
                 park re-derives its claims from git when it is not "none". "refs moved" means git
@@ -63,17 +66,28 @@ Usage:  handoff-verify.py [--root DIR] [--session ID] [HANDOFF]   (default: .rem
                 worktree; on the files backend with core.logAllRefUpdates off, a loose
                 remote-tracking ref that is deleted, as by fetch --prune; and a ref changed
                 through a symlinked ref directory when no reflog records it. An unreadable ref
-                directory is neither searched nor dated.
-                Edits to journal.md and to files in drafts/
-                beside the handoff are skipped whoever makes them, so with handoff_path:
-                docs/remember.md, edits to a tracked docs/journal.md are not counted; deleting the
-                journal or the whole drafts/ directory still counts. A deletion is dated by the
-                mtime of its closest surviving directory, so any later entry added, removed or
-                replaced there counts an earlier deletion again: a git-ignored .DS_Store or
-                __pycache__, a later real deletion, park creating its journal, or park saving the
-                handoff or journal with a tool that writes a new file and renames it over the old
-                one, as Claude Code's Write and Edit do. That last one re-dates every uncommitted
-                deletion in the handoff's directory on each park.
+                directory is neither searched nor dated. Not seen either, inside a
+                submodule or an untracked nested repository: an edit to a file that already exists,
+                a new file in one of its subdirectories, and a commit. Git reports each repository
+                as one entry, dated by its top directory; it is a project of its own. For the same
+                reason a submodule pointer staged in the parent is not seen, and nor is a rename
+                that changes only letter case on a case-insensitive disk, because the old name
+                still finds the file.
+                Park's own writes are skipped, whoever makes them: edits to journal.md and to files
+                in drafts/ beside the handoff, any session's stamped handoff there, and one that
+                --prune moved away, until that move is staged. So with handoff_path:
+                docs/remember.md, edits to a tracked docs/journal.md are not counted, and nor is a
+                stamped handoff deleted by hand.
+                Deleting a tracked journal, or a tracked drafts/ directory whole, still counts;
+                deleting one git does not track is not seen.
+                A deletion, or the path a rename left, is dated by the mtime of its closest
+                surviving directory, so any later entry added, removed or replaced there counts an
+                earlier deletion or rename again: a git-ignored .DS_Store or __pycache__, a later
+                real deletion, another session's handoff, --prune, or park creating its journal or
+                saving it with a tool that writes a new file and renames it over the old one, as
+                Claude Code's Write and Edit do. Saving the handoff that way does not count, because
+                in its own directory a deletion must be more than a second newer than the handoff;
+                one made within that second is missed.
                 park writes the handoff to "write:", which already holds a "Session: <id>" and
                 "Folder: <folder>" stub. "write:" is the handoff path unless another session (or
                 an unstamped file) owns it, then a sibling named for this session. The reservation
@@ -122,6 +136,8 @@ SCOPES = ("session", "project", "everything")
 # The desktop app and the CLI both set the first; only the desktop app sets the second.
 SESSION_VARS = ("CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_HOST_SESSION_ID")
 PRUNE_DAYS = 30
+# Seconds a save by rename may take to update the handoff's directory after the handoff itself.
+SAVE_GAP = 1
 MODES = {"--where": {"--config"}, "--list": {"--config", "--scope", "--session"},
          "--claim": {"--config", "--session"}, "--prune": {"--config", "--days"}}
 # A hung git (stale lock, slow network filesystem) must end as exit 2 through run(),
@@ -293,14 +309,20 @@ def identity(path):
     return st.st_dev, st.st_ino
 
 
-def changed_at(path):
-    """A path's own mtime; for a symlink, the link's and not its target's. A deleted path has none,
-    so it takes that of the closest directory still on disk, which the deletion updated: a file
-    removed before the handoff is not drift after it. What else re-dates that directory is listed
-    under the --claim limits at the top of this file."""
+def changed_after(path, handoff):
+    """Whether path changed after the handoff was written, by its own mtime; for a symlink, the
+    link's and not its target's. A deleted path has none, so it takes that of the closest directory
+    still on disk, which the deletion updated: a file removed before the handoff is not drift after
+    it. In the handoff's own directory, saving the handoff by rename updates that mtime too, so
+    there it has to be later by more than SAVE_GAP. What else re-dates a directory is listed under
+    the --claim limits at the top of this file."""
+    written = os.path.getmtime(handoff)
+    if os.path.lexists(path):
+        return os.lstat(path).st_mtime > written
     while not os.path.lexists(path):
         path = os.path.dirname(path)
-    return os.lstat(path).st_mtime
+    beside = identity(path) == identity(os.path.dirname(handoff))
+    return os.lstat(path).st_mtime > written + (SAVE_GAP if beside else 0)
 
 
 REMOTE_REF_DIR = os.path.join("refs", "remotes")
@@ -350,14 +372,19 @@ def refs_moved_after(top, written):
     return False
 
 
-def drift(handoff, me, journal, drafts):
+def own_handoff(cwd, config, me):
+    """This session's newest handoff, at the configured path or in a sibling beside it, or None."""
+    own = [p for p in handoff_files(cwd, config) if handoff_owner(p) == me]
+    return max(own, key=os.path.getmtime, default=None)
+
+
+def drift(handoff, others, places):
     """How far the project has moved since this session's own handoff was written: commits on any
     branch, refs moved, and files whose mtime is newer. A park that restates its earlier claims
-    from older context must re-derive them when this is not "none". Only an own handoff is
-    measured: a foreign one is never read, so nothing is inherited from it. The handoff, the
-    journal and drafts are skipped, because park writes them itself."""
-    if not os.path.isfile(handoff) or handoff_owner(handoff) != me:
-        return "none"
+    from older context must re-derive them when this is not "none". Pass only an own handoff:
+    a foreign one is never measured, so nothing is inherited from it. The handoff, the
+    journal and drafts at `places` are skipped, because park writes them itself, and so are
+    `others`, every session's stamped handoffs, and a stamped handoff that --prune moved away."""
     written = os.path.getmtime(handoff)
     hdir = os.path.dirname(handoff)
     rc, top = git(hdir, "rev-parse", "--show-toplevel")
@@ -368,10 +395,22 @@ def drift(handoff, me, journal, drafts):
     since = time.strftime("%Y-%m-%d %H:%M:%S %z", time.localtime(int(written) + 1))
     rc, out = git(top, "rev-list", "--all", "--count", f"--since={since}")
     commits = int(out) if rc == 0 and out.isdigit() else 0
-    own, drafts_dir = {identity(handoff), identity(journal)} - {None}, identity(drafts)
+    own, drafts_dir = {identity(p) for p in (places["journal"], *others)} - {None}, identity(places["drafts"])
+
+    def pruned(rel):
+        """Whether rel is a stamped handoff gone from the handoff's directory. The stamp is looked
+        for in git's index, which --prune leaves alone when it moves the file."""
+        full = os.path.join(top, rel)
+        name = os.path.basename(rel)
+        if name != os.path.basename(places["handoff"]) and not re.fullmatch(r"remember-.*\.md", name):
+            return False
+        if os.path.lexists(full) or identity(os.path.dirname(full)) != identity(hdir):
+            return False
+        return git(top, "grep", "--cached", "-q", "-E", "^Session:[[:blank:]]*[^[:space:]]+[[:space:]]*$",
+                   "--", f":(literal){rel}")[0] == 0
 
     def written_by_park(rel):
-        if identity(os.path.join(top, rel)) in own:
+        if identity(os.path.join(top, rel)) in own or pruned(rel):
             return True
         parents = rel.split("/")[:-1]
         return drafts_dir is not None and any(
@@ -384,11 +423,14 @@ def drift(handoff, me, journal, drafts):
         i += 1
         if len(entry) < 4:
             continue
-        if entry[0] in "RC":
+        paths = [entry[3:]]
+        if "R" in entry[:2] or "C" in entry[:2]:
+            # The next field is the path it came from. A rename keeps the file's mtime, so the
+            # directory it left is what dates the move. A copy's source has an entry of its own.
+            if "R" in entry[:2]:
+                paths.append(entries[i])
             i += 1
-        if written_by_park(entry[3:]):
-            continue
-        if changed_at(os.path.join(top, entry[3:])) > written:
+        if any(not written_by_park(p) and changed_after(os.path.join(top, p), handoff) for p in paths):
             files += 1
     moved = refs_moved_after(top, written)
     if not commits and not moved and not files:
@@ -404,13 +446,18 @@ def drift(handoff, me, journal, drafts):
 
 
 def claim_handoff(cwd, config, session=None):
-    """session, existing, drift and write for a park that is about to write a handoff. `existing`
-    is what the configured handoff path held before the claim; `write` is a file now reserved."""
+    """session, folder, existing, earlier, drift and write for a park that is about to write a
+    handoff. `existing` is what the configured handoff path held before the claim; `earlier` is the
+    own handoff drift is measured from; `write` is a file now reserved."""
     places = dict(where(cwd, config))
     handoff = places["handoff"]
     me = session or session_id()
     os.makedirs(os.path.dirname(handoff), exist_ok=True)
-    moved = drift(handoff, me, places["journal"], places["drafts"])
+    # Both are read before reserve(), which can create a file of this session's own.
+    mine = own_handoff(cwd, config, me)
+    earlier = f"{mine} ({age_minutes(mine)} min)" if mine else "none"
+    stamped = [p for p in handoff_files(cwd, config) if handoff_owner(p)]
+    moved = drift(mine, stamped, places) if mine else "none"
     folder = places["root"]
     existing, created = reserve(handoff, me, folder)
     target = handoff
@@ -423,7 +470,8 @@ def claim_handoff(cwd, config, session=None):
             if created or state.startswith("own"):
                 break
             n += 1
-    return [("session", me), ("folder", folder), ("existing", existing), ("drift", moved), ("write", target)]
+    return [("session", me), ("folder", folder), ("existing", existing), ("earlier", earlier),
+            ("drift", moved), ("write", target)]
 
 
 def handoff_files(cwd, config):

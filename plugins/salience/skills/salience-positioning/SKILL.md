@@ -6,7 +6,7 @@ description: >-
   make each defensible. Covers CMO/VP-level positioning, fractional and advisory positioning, and
   the career-narrative work behind a move or a pivot. Triggers on "what do I stand for", "how do I
   differentiate", "my value proposition", "position me for CMO roles", "how do I explain the move",
-  "what's my story", "make me sound more senior". Not for writing the profile copy that expresses
+  "what's my story", "make me sound more senior", "does my company page match my profile". Not for writing the profile copy that expresses
   it (use salience-profile) or capturing writing style (use salience-voice).
 version: 0.1.0
 ---
@@ -118,6 +118,13 @@ discretion, loyalty, and the fact that current colleagues read the profile. Hand
 - Signal direction through what is discussed, not through declared intent
 - Keep availability in the recruiter-only setting, not in public copy
 
+## Two public surfaces
+
+A user with a consulting or fractional firm has a company page as well as a profile, and a prospect reads
+both. Check them against each other and against the approved position whenever the position changes, or when
+the user asks. A disagreement is a contradiction: show both and ask. Method, severities, and the differences
+that do not count: `references/surface-drift.md`.
+
 ## Career narrative
 
 For a move, a pivot, or a gap, produce a narrative that is **true, brief, and forward-facing.**
@@ -139,4 +146,5 @@ one clause and move to what came of it. The evasive version is always more damag
 ## References
 
 - `references/frameworks.md` — the five questions expanded, competitive mapping, worked examples
+- `references/surface-drift.md` — comparing a company page with the personal profile
 - `references/executive-narrative.md` — moves, pivots, gaps, and the employed-and-exploring case
