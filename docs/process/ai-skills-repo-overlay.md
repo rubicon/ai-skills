@@ -72,7 +72,7 @@ The baseline check is `bash scripts/validate-skills.sh` (structure + frontmatter
 
 ## Versioning and Changelogs (release-please)
 
-Every directory under `skills/` and `plugins/` is a release-please package: it has an entry in `release-please-config.json` and in `.release-please-manifest.json`, and `scripts/validate-skills.sh` fails, locally and in CI, when either is missing. release-please bumps the version from Conventional Commits PR titles and writes the release heading into the package's `CHANGELOG.md`, so nobody hand-bumps `version:` in `SKILL.md` or `version` in `plugin.json`. Where this section and Release and Tagging below disagree for a package under release-please (for example, updating `CHANGELOG.md` by hand before tagging), this section governs.
+The repository root (package `.`, released as `ai-skills`) and every directory under `skills/` and `plugins/` are release-please packages. release-please writes the root `CHANGELOG.md` from the same PR titles, and it is not hand-edited apart from the edit to house format after a release. Each skill and plugin has an entry in `release-please-config.json` and in `.release-please-manifest.json`, and `scripts/validate-skills.sh` fails, locally and in CI, when either is missing. release-please bumps the version from Conventional Commits PR titles and writes the release heading into the package's `CHANGELOG.md`, so nobody hand-bumps `version:` in `SKILL.md` or `version` in `plugin.json`. Where this section and Release and Tagging below disagree for a package under release-please (for example, updating `CHANGELOG.md` by hand before tagging), this section governs.
 
 **Changelog rule: a package's `CHANGELOG.md` carries no hand-written `## [Unreleased]` section.**
 
@@ -81,14 +81,30 @@ Every directory under `skills/` and `plugins/` is a release-please package: it h
 - Headings written by hand before a package joined release-please (`## [1.0.0] — 2026-09-03`) stay as history. A new package's first entry is written by hand once, at its starting version, and the manifest starts at that same version.
 - Do not add new `[Unreleased]` stubs. Delete an existing empty one the next time you edit that file by hand.
 
+**A new package needs a baseline tag.** release-please looks for the tag `<name>-v<starting version>`. When there is none, the merge that adds the package also opens a release PR for a version above the starting one. After that merge:
+
+1. Push a lightweight tag on the squash commit: `git tag --no-sign <name>-v<starting version> <squash commit> && git push origin <name>-v<starting version>`.
+2. Close the release PR release-please opened for that package, with a comment naming the tag.
+
+Without the tag, the first release skips the starting version and its compare link is a 404.
+
 ## Release and Tagging
 
 This repository does not produce distributable artifacts on the private side. Release discipline applies in simplified form:
 
 - Use `vX.Y.Z` tags for meaningful milestones.
-- Release titles use version-only: `X.Y.Z`.
-- Product name (for release notes): **Rubicon AI Skills**.
-- Release notes begin with: `Rubicon AI Skills vX.Y.Z (YYYY-MM-DD)`.
+- Every new release object gets the title, first line and opening paragraph below. release-please does not write the first line or the paragraph, and as configured here it puts a `v` in the title, so edit the release after its PR merges.
+
+  | | Root release | Skill or plugin release |
+  |---|---|---|
+  | Tag | `vX.Y.Z` | `<package>-vX.Y.Z` |
+  | Title | `X.Y.Z` | `<package> X.Y.Z` |
+  | First line | `Rubicon AI Skills vX.Y.Z (YYYY-MM-DD)` | `<package> vX.Y.Z (YYYY-MM-DD)` |
+
+  A component title carries the package name because a bare version in the release list does not say which package it belongs to. `<package>` is the `package-name` in `release-please-config.json`.
+- An opening paragraph of 3 to 5 sentences follows the first line, then release-please's sections. If the compare link is a 404, point it at the release instead.
+- Give the matching `CHANGELOG.md` entry the same opening paragraph, and write its heading as `## [X.Y.Z](<link>) - YYYY-MM-DD`. This goes through a PR and is the only hand edit to a released entry. The heading must still start with the version, or release-please puts the next entry in the wrong place.
+- This format applies to new releases. Whether to rewrite older ones that still have release-please's title and notes is undecided (https://github.com/rubicon/ai-skills/issues/161).
 - Do not hand-edit `CHANGELOG.md` before tagging; release-please writes the release heading (see Versioning and Changelogs).
 - No release zip or checksum artifact is required.
 - Public GitHub releases are appropriate only when public skill content changes.

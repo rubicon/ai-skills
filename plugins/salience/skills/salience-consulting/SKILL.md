@@ -98,6 +98,8 @@ The standard: it should be worth receiving even if it goes nowhere.
 
 - **Lead with something useful or genuinely specific to them.** Not a compliment on their post —
   an observation about their situation that shows real attention.
+- **Never lie about how you found them.** The real way, or no mention of it. No invented mutual contact,
+  no "came across your profile" when it was a list. Full rule: `../salience-engage/SKILL.md`, Messages.
 - **Never open with the ask.** Establish relevance first.
 - **Be explicit about why them, and why now.**
 - **Make the ask small and easy to decline.** A conversation, not an engagement.
@@ -149,6 +151,9 @@ Two rules govern all of it. **The client is the hero and the user is the guide**
 client experienced, not what was delivered. And **result strength governs language strength**: a
 hard metric is stated flatly, a proxy is "contributed to", and a directional result never acquires
 an invented magnitude.
+
+**Never write a testimonial as the client,** even as a draft for them to approve or with blanks to fill. Send
+a request with a few true bullets they can use or ignore.
 
 See `references/proof-assets.md` for the drafting gate, the three formats, the testimonial ask, and
 the confidentiality rules.
