@@ -1,6 +1,6 @@
 {
-  ".": "2.5.2",
-  "skills/secret-santa-generator": "4.0.1",
+  ".": "2.6.0",
+  "skills/secret-santa-generator": "4.1.0",
   "skills/work-evidence-research": "1.0.1",
   "skills/rubicon-wordpress-version-lab": "1.0.1",
   "skills/identity-theft": "0.1.1",
@@ -23,5 +23,5 @@
   "plugins/outbound-review-gate": "0.1.0",
   "plugins/right-stuff-guard": "0.1.0",
   "plugins/session-id-mod": "0.3.2",
-  "plugins/breaker-box-mod": "0.1.0"
+  "plugins/breaker-box-mod": "0.2.0"
 }
