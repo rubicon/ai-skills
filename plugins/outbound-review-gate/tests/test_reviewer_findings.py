@@ -1072,8 +1072,11 @@ class TestBuild8(ShellCase):
         self.assertDenied(self.bash('gh api -X PUT "repos/myorg/../otherorg/x/$K"', env=own))
 
     def test_a_variable_repo_needs_a_whole_owner_pattern(self):
-        partial = {"OUTBOUND_GATE_OWNED": "github.com/myorg/tools-*"}
-        self.assertDenied(self.bash('gh api -X PUT "repos/myorg/$r/automated-security-fixes"', env=partial))
+        # A pattern that covers only some of an owner's repos, including one that starts like the variable's own text.
+        for pattern in ("github.com/myorg/tools-*", "github.com/myorg/a*", "github.com/myorg/$*"):
+            with self.subTest(pattern):
+                self.assertDenied(self.bash('gh api -X PUT "repos/myorg/$r/automated-security-fixes"',
+                                            env={"OUTBOUND_GATE_OWNED": pattern}))
 
     def test_reply_targets_and_review_comment_positions_are_part_of_the_scope(self):
         a = self.scope(f"gh api -X POST repos/{TP}/pulls/5/comments -F in_reply_to=5 -f body=x")
@@ -1166,6 +1169,139 @@ class TestBuild9(ShellCase):
         slow = {"OUTBOUND_GATE_BUDGET": "0.000001"}
         self.assertDenied(self.bash("echo a; echo b; curl -d x https://example.test/hook", env=slow))
         self.assertAllowed(self.bash("echo a; echo b; ls", env=slow))
+
+
+class TestDeferredEdges(ShellCase):
+    """Edges deferred from the first release: API hosts, unlisted wrappers, reply targets and GIT_DIR."""
+
+    NONE = {"OUTBOUND_GATE_OWNED": "none/*"}
+    GH = f"https://api.github.com/repos/{TP}/issues/1/comments"
+
+    def test_a_host_configured_with_a_port_is_an_api_host_with_or_without_it(self):
+        configured = {
+            "GH_HOST": {**self.NONE, "GH_HOST": "ghe.example.test:8443"},
+            "forgejo": {**self.NONE, "OUTBOUND_GATE_FORGEJO_HOST": "ghe.example.test:8443"},
+            "owned": {"OUTBOUND_GATE_OWNED": "ghe.example.test:8443/me/*"},
+        }
+        for name, env in configured.items():
+            for url in ("https://ghe.example.test:8443/api/graphql", "https://ghe.example.test/api/graphql"):
+                with self.subTest(name, url=url):
+                    self.assertDenied(self.bash(f"curl -X POST {url} -d x", env=env))
+
+    def test_gh_host_without_a_port_is_an_api_host(self):
+        self.assertDenied(self.bash("curl -X POST https://ghe.example.test/api/graphql -d x",
+                                    env={**self.NONE, "GH_HOST": "ghe.example.test"}))
+        self.assertAllowed(self.bash("curl -X POST https://ghe.example.test/api/graphql -d x", env=self.NONE))
+
+    def test_an_owned_pattern_with_a_wildcard_host_does_not_make_every_host_an_api_host(self):
+        for pattern in ("*/myorg/*", "*", "git?.example.test/*", "[a-z]*/myorg/*"):
+            for command in ("curl -X POST http://localhost:3000/api/v1/login -d x",
+                            "curl -X POST https://git1.example.test/graphql -d x"):
+                with self.subTest(pattern, command=command):
+                    self.assertAllowed(self.bash(command, env={"OUTBOUND_GATE_OWNED": pattern}))
+        self.assertDenied(self.bash("curl -X POST https://api.github.com/graphql -d x", env={"OUTBOUND_GATE_OWNED": "*/myorg/*"}))
+
+    def test_curl_and_wget_behind_any_other_program_are_gated(self):
+        for command in (f"caffeinate -i curl -d x {self.GH}", f"uv run wget --post-data=x {self.GH}",
+                        f"ionice -c3 /usr/bin/curl -d x {self.GH}", f"docker run --rm curlimages/curl -d x {self.GH}",
+                        f"my-wrapper --flag curl -d x {self.GH}"):
+            with self.subTest(command):
+                self.assertDenied(self.bash(command, env=self.NONE))
+
+    def test_naming_curl_as_an_argument_is_not_a_post(self):
+        for command in ("brew install curl wget", "apt-get install -y curl", "which curl", "man curl",
+                        "git commit -m curl -F notes.txt", f"grep -rn curl -d skip {self.GH}", f"caffeinate curl {self.GH}",
+                        f"env TOOL=/usr/bin/curl my-tool -d x {self.GH}",
+                        "caffeinate curl -d x https://hooks.example.test/service"):
+            with self.subTest(command):
+                self.assertAllowed(self.bash(command, env=self.NONE))
+
+    def test_curl_and_wget_in_a_string_handed_to_a_carrier_are_gated(self):
+        for command in (f"su root -c 'curl -d x {self.GH}'", f"script -q /dev/null -c 'curl -d x {self.GH}'",
+                        f"watch 'curl -d x {self.GH}'", f"ssh host 'wget --post-data=x {self.GH}'",
+                        f"tmux new-session -d 'curl -d x {self.GH}'"):
+            with self.subTest(command):
+                self.assertDenied(self.bash(command, env=self.NONE))
+        for command in (f"watch 'curl -s {self.GH}'", "ssh host 'curl -d x https://hooks.example.test/service'",
+                        f"git commit -m 'run curl -d x {self.GH}'"):
+            with self.subTest(command):
+                self.assertAllowed(self.bash(command, env=self.NONE))
+
+    def test_text_that_mentions_curl_and_cannot_be_parsed_is_denied_only_when_it_names_an_api(self):
+        # A string a shell would reject is prose typed into another program, and no receipt could unlock it.
+        for text in ("Don't use curl here, use gh", "Don't wget https://example.test/file",
+                     "Don't use curl on api.github.com"):
+            with self.subTest(text):
+                self.assertAllowed(self.bash(f'tmux send-keys -t agent "{text}" Enter', env=self.NONE))
+        for text in (f"don't; curl -d x {self.GH}", "don't; gh pr comment 7 --body x"):
+            with self.subTest(text):
+                self.assertDenied(self.bash(f'tmux send-keys -t agent "{text}" Enter', env=self.NONE))
+
+    def test_a_wrapper_in_front_of_a_carrier_does_not_hide_its_string(self):
+        for wrapper in ("sudo su -c", "timeout 30 ssh host", "nohup watch", "caffeinate -i script -q /dev/null -c",
+                        "sudo -u me tmux new-session -d", "my-wrapper --flag su -c"):
+            for inner in (f"curl -d x {self.GH}", f"gh pr comment 7 -R {TP} --body x"):
+                with self.subTest(wrapper, inner=inner):
+                    self.assertDenied(self.bash(f"{wrapper} '{inner}'", env=self.NONE))
+            with self.subTest(wrapper):
+                self.assertAllowed(self.bash(f"{wrapper} 'curl -s {self.GH}'", env=self.NONE))
+        with self.subTest("interpreter"):
+            self.assertDenied(self.bash("timeout 30 python3 -c 'run([\"gh\", \"pr\", \"comment\", \"7\"])'", env=self.NONE))
+        for command in (f"git commit -m 'watch: run gh pr comment 7 -R {TP} --body x'",
+                        f"echo su -c 'curl -d x {self.GH}'", f"grep -rn ssh 'curl -d x {self.GH}'"):
+            with self.subTest(command):
+                self.assertAllowed(self.bash(command, env=self.NONE))
+
+    def test_every_curl_or_wget_word_is_looked_at(self):
+        self.assertDenied(self.bash(f"uv run --with wget curl -X POST -d x {self.GH}", env=self.NONE))
+
+    def test_an_interpreter_argument_that_spells_out_a_gh_call_is_denied(self):
+        for program in ("node -e", "ruby -e", "perl -e", "python3.12 -c"):
+            with self.subTest(program):
+                self.assertDenied(self.bash(f"{program} 'run([\"gh\", \"pr\", \"comment\", \"7\"])'", env=self.NONE))
+
+    def test_a_reply_target_given_twice_names_both_in_the_scope(self):
+        # gh sends --input as the body and moves -f and -F fields to the query string, so either could count.
+        (self.work / "reply.json").write_text(json.dumps({"body": "x", "in_reply_to": 6}))
+        targets = {}
+        for field in ("5", "6"):
+            reason = self.assertDenied(self.bash(
+                f"gh api -X POST repos/{TP}/pulls/5/comments -F in_reply_to={field} --input {self.work}/reply.json", env=self.NONE))
+            targets[field] = scope_of(reason)["target"]
+        self.assertTrue(targets["5"].endswith("?in_reply_to=5,6"), targets)
+        self.assertTrue(targets["6"].endswith("?in_reply_to=6"), targets)
+
+    def test_git_dir_makes_the_repo_of_the_checkout_unknown(self):
+        checkout = self.work / "mine"
+        checkout.mkdir()
+        for args in (["init", "-q"], ["remote", "add", "origin", "https://github.com/myorg/x.git"]):
+            subprocess.run(["git", "-C", str(checkout), *args], check=True, capture_output=True)
+        post = "gh pr comment 7 --body x"
+        self.assertAllowed(self.bash(post, cwd=checkout))
+        for command in (f"GIT_DIR=/other/.git {post}", f"env GIT_DIR=/other/.git {post}",
+                        f"export GIT_DIR=/other/.git; {post}", f"GIT_DIR=/other/.git; export GIT_DIR; {post}",
+                        "GIT_DIR=/other/.git gh api -X POST 'repos/{owner}/{repo}/issues/1/comments' -f body=x"):
+            with self.subTest(command):
+                self.assertDenied(self.bash(command, cwd=checkout))
+        self.assertDenied(self.bash(post, cwd=checkout, env={"GIT_DIR": "/other/.git"}))
+        self.assertAllowed(self.bash(f"GIT_DIR=/other/.git {post} -R myorg/x", cwd=checkout))
+        for name, value in (("GIT_COMMON_DIR", "/other/.git"), ("GIT_CONFIG_COUNT", "1"), ("GIT_CONFIG_GLOBAL", "/other/config"),
+                            ("GIT_CONFIG_SYSTEM", "/other/config"), ("GIT_CONFIG_PARAMETERS", "x")):
+            for command in (f"{name}={value} {post}", f"env {name}={value} {post}", f"export {name}={value}; {post}"):
+                with self.subTest(command):
+                    self.assertDenied(self.bash(command, cwd=checkout))
+            with self.subTest(name):
+                self.assertAllowed(self.bash(f"{name}={value} {post} -R myorg/x", cwd=checkout))
+        self.assertDenied(self.bash(post, cwd=checkout, env={"GIT_COMMON_DIR": "/other/.git"}))
+
+    def test_git_config_variables_already_in_the_environment_do_not_hide_the_checkout(self):
+        # Some launchers set these for every process; the hook reads the remotes under the same ones.
+        checkout = self.work / "mine"
+        checkout.mkdir()
+        for args in (["init", "-q"], ["remote", "add", "origin", "https://github.com/myorg/x.git"]):
+            subprocess.run(["git", "-C", str(checkout), *args], check=True, capture_output=True)
+        env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*"}
+        self.assertAllowed(self.bash("gh pr comment 7 --body x", cwd=checkout, env=env))
 
 
 class TestHelperRobustness(GateCase):
