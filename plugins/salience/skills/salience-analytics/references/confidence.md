@@ -31,7 +31,9 @@ look different from the rest. That is true of pure noise. List them and stop the
 share looks like a reason, declare it and test it on posts not yet published.
 
 **Declare before looking.** A comparison thought of after seeing the numbers fits those numbers.
-`declare` fixes the groups, the metric and the dates first, and cannot be edited. The script
+`declare` fixes the groups, the metric and the dates first, and cannot be edited. Each post also has to be
+labelled before any of its numbers come in, or on the day it is published. A later label could have been
+chosen by the result, so the comparison counts as exploratory. The script
 takes today's date from the computer, so a declaration cannot be back-dated and the wait cannot be skipped. Do not run
 `compare` on a declared question while it is running. `score` gives no result until the last outcome
 is due. If the user declares many questions at once, say that about one in twenty will look true by
