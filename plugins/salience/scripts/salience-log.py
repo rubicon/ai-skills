@@ -68,16 +68,25 @@ def reading_for(post, observed):
 
 
 def merge_numbers(reading, observed, numbers, source, replace=False):
-    """Add numbers to a reading. Returns the ones that differ from the record."""
-    clashes = {k: v for k, v in numbers.items() if reading["tier4"].get(k, v) != v}
-    if clashes and not replace:
-        numbers = {k: v for k, v in numbers.items() if k not in clashes}
-    if numbers and (replace or not reading["tier4"]):
-        reading["observed"] = observed
+    """Add numbers to a reading. Returns the ones it did not take: conflicts, and growth with the day kept.
+
+    A different number for the same day is a conflict. From another day both are true, and the first stays.
+    """
+    clashes = {} if replace else {k: v for k, v in numbers.items() if reading["tier4"].get(k, v) != v}
+    kept = {k: store.day_of(reading, k) for k in clashes if store.day_of(reading, k) != observed}
+    numbers = {k: v for k, v in numbers.items() if k not in clashes}
+    days = {k: store.day_of(reading, k) for k in reading["tier4"]}
+    days.update({k: observed for k in numbers if replace or k not in days})
     reading["tier4"].update(numbers)
+    reading.pop("observed_on", None)
+    if days and reading["observed"] not in days.values():
+        reading["observed"] = min(days.values())
+    own = {k: d for k, d in days.items() if d != reading["observed"]}
+    if own:
+        reading["observed_on"] = own
     if numbers and source not in reading["sources"]:
         reading["sources"].append(source)
-    return {} if replace else clashes
+    return {k: v for k, v in clashes.items() if k not in kept}, kept
 
 
 def cmd_init(a):
@@ -123,9 +132,8 @@ def cmd_outcome(a):
             raise StoreError(f"{metric} cannot be negative")
     with store.editing(POSTS) as doc:
         window, reading = reading_for(store.find(doc, a.id), a.observed)
-        recorded_on = reading["observed"]
-        clashes = merge_numbers(reading, a.observed, numbers, a.source, a.replace)
-        if clashes and recorded_on == a.observed:
+        clashes, kept = merge_numbers(reading, a.observed, numbers, a.source, a.replace)
+        if clashes:
             raise StoreError("already recorded with a different value: " + ", ".join(
                 f"{k} is {reading['tier4'][k]}, not {v}" for k, v in clashes.items())
                 + ". Add --replace to correct it")
@@ -140,8 +148,8 @@ def cmd_outcome(a):
         if a.source not in reading["sources"]:
             reading["sources"].append(a.source)
     out = {"id": a.id, "window": window, "recorded": reading}
-    if clashes:  # The post grew between two days in one window. Both are true, and a window holds one.
-        out["kept"] = {"observed": recorded_on, "metrics": sorted(clashes)}
+    if kept:
+        out["kept"] = kept
     return out
 
 
@@ -180,11 +188,9 @@ def cmd_import(a):
             else:
                 before = json.dumps(post)
             window, reading = reading_for(post, as_of)
-            recorded_on = reading["observed"]
-            clashes = merge_numbers(reading, as_of, item["metrics"], "linkedin-export")
-            if clashes and recorded_on != as_of:
-                out["kept"].append({"id": post["id"], "window": window, "observed": recorded_on})
-                clashes = {}
+            clashes, kept = merge_numbers(reading, as_of, item["metrics"], "linkedin-export")
+            if kept:
+                out["kept"].append({"id": post["id"], "window": window, "numbers": kept})
             for metric, value in clashes.items():
                 out["conflicts"].append({"id": post["id"], "window": window, "metric": metric,
                                          "recorded": reading["tier4"][metric], "export": value})
