@@ -53,7 +53,7 @@ when the page was opened again.
 |---|---|---|---|
 | `search-order` | Search order is personal to the searcher. LinkedIn names their profile, their network, their past searches, similar searches by others, and which profiles match | verified 2026-12-29 | https://www.linkedin.com/help/recruiter/answer/a524188 |
 | `search-advice` | LinkedIn advises standard job titles, listed skills, complete positions and education, and closer connections. It may act on search-engine tricks | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a521944 |
-| `recruiter-filters` | Recruiters can filter by location: current, open to relocate, or both, within about 100 miles. They can also filter by industry, and a member with none listed is then left out | verified 2026-12-29 | https://www.linkedin.com/help/recruiter/answer/a417339 and https://www.linkedin.com/help/recruiter/answer/a1425422 |
+| `recruiter-filters` | In an on-site search, location finds people within about 100 miles or open to relocating there. A hybrid search also takes people open to relocating to the wider state or country. A remote search does not use location. Recruiters can also filter by industry, and a member with none listed is then left out | verified 2026-12-29 | https://www.linkedin.com/help/recruiter/answer/a417339 and https://www.linkedin.com/help/recruiter/answer/a1425422 |
 | `endorsements` | LinkedIn says endorsements make it more likely you are found for that skill | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a565106 |
 | `search-weights` | The headline and skills weigh most, the first 50 characters of a headline weigh more, a skill with no endorsement counts for little, and a quiet profile ranks lower | unverified 2026-12-29 | No LinkedIn page found that gives weights |
 | `open-to-work` | Three audiences: all members, which adds the photo frame; recruiters only; or only you. LinkedIn tries to hide it from recruiters at your current company and says it cannot guarantee that | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a507508 |
@@ -68,9 +68,19 @@ when the page was opened again.
 | `post-limit` | A post holds 3,000 characters | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a528176 |
 | `post-fold` | A post shows about 210 characters before "see more" on a phone | unverified 2026-12-29 | No LinkedIn page found. It varies with the screen |
 | `links-in-posts` | A link in the post body lowers its reach, and one in the first comment does not | unverified 2026-12-29 | Outside studies disagree with each other. No LinkedIn statement found |
+| `feed-dwell` | LinkedIn's feed ranking uses how long people stay on a post. It lowers a post it predicts people will skip | verified 2026-12-29 | https://www.linkedin.com/blog/engineering/feed/understanding-feed-dwell-time (May 2020) |
+| `feed-dwell-now` | A 2026 paper on the current feed ranker still predicts long stays and skips, along with clicks, likes, comments and shares. The length that counts depends on the kind of post, and no number of seconds is given. It does not mention saves or sends | benchmark 2026-12-29 | A research paper by LinkedIn staff, not a LinkedIn help page. Hertel and others, 2026: https://arxiv.org/html/2602.12354v1 |
+| `saves-sends-shown` | LinkedIn's post analytics count saves and sends | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a701208 |
+| `signal-shift` | Impressions and likes have lost value as signals, while time spent, saves and shares have gained | benchmark 2026-12-29 | Richard van der Blom's yearly reports, as summarized by others. The report itself was not opened, and LinkedIn does not confirm it |
 | `muted-video` | Most video is watched without sound | unverified 2026-12-29 | No LinkedIn page found |
 | `invitation-note` | Without Premium, three invitations a month can carry a note, up to 200 characters each. With Premium, any number can | verified 2026-12-29 | https://www.linkedin.com/help/linkedin/answer/a563153 |
 | `auto-like` | Some publishing tools like the post as they publish it | unverified 2026-12-29 | Seen in one tool. Check the tool being used |
+
+## AI assistants
+
+| ID | Claim | Status | Source |
+|---|---|---|---|
+| `ai-citations` | LinkedIn was the second most-cited site across three AI search tools: 14.3% of ChatGPT Search answers, 13.5% of Google AI Mode answers, 5.3% of Perplexity answers. January and February 2026, 325,000 prompts | benchmark 2026-12-29 | Semrush, March 2026, made with LinkedIn's help: https://www.semrush.com/blog/linkedin-ai-visibility-study/ |
 
 ## Data and access
 
