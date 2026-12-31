@@ -5,6 +5,15 @@ All notable changes to this plugin are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use [Semantic Versioning](https://semver.org/).
 
+## [0.4.1](https://github.com/rubicon/ai-skills/compare/pitstop-v0.4.0...pitstop-v0.4.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **pitstop:** count a rename made after the handoff as drift ([#249](https://github.com/rubicon/ai-skills/issues/249)) ([8013493](https://github.com/rubicon/ai-skills/commit/80134932c2ea8d19e74fdb89bde8bb0a2ab4abfc))
+* **pitstop:** measure drift from a sibling handoff ([#250](https://github.com/rubicon/ai-skills/issues/250)) ([2d8fdfb](https://github.com/rubicon/ai-skills/commit/2d8fdfbd238eb94e8228bf1bcbab4c486c01b04a)), refs [#131](https://github.com/rubicon/ai-skills/issues/131)
+* **pitstop:** stop drift counting park's own writes ([#251](https://github.com/rubicon/ai-skills/issues/251)) ([5ac9f27](https://github.com/rubicon/ai-skills/commit/5ac9f278b54ff4515300f3033ac23063f5e7d3e7)), refs [#133](https://github.com/rubicon/ai-skills/issues/133)
+
 ## [0.4.0](https://github.com/rubicon/ai-skills/compare/pitstop-v0.3.3...pitstop-v0.4.0) (2026-11-07)
 
 
