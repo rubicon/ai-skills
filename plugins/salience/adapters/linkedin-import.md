@@ -4,10 +4,11 @@
 
 ## Requesting
 
-Settings → Data privacy → Get a copy of your data.
+On a computer: Settings & Privacy → Data Privacy → **Download your data**. The menu wording changes, so
+the date it was last checked is in `skills/salience/references/platform-facts.md`.
 
-Choose **"Want something in particular?"** and select the specific files rather than "The works" —
-it arrives faster and avoids importing things Salience should not hold.
+Select the specific files rather than the full archive. It arrives faster and avoids importing things
+Salience should not hold.
 
 Recommended selection: Profile · Positions · Education · Skills · Recommendations · Endorsements ·
 Shares.
@@ -15,7 +16,8 @@ Shares.
 **Leave Messages unselected.** It contains other people's words and confidential exchanges, and
 Salience will not import it by default. If a specific message is needed later, paste that one.
 
-Basic archives typically arrive within minutes; the full archive can take up to 24 hours.
+Profile, Positions, Education, Skills and Endorsements arrive within minutes. Shares can take up to 48
+hours, so ask for it separately. The download link lasts 72 hours.
 
 ## Importing
 
@@ -36,10 +38,10 @@ record only after you confirm.
 | `Positions.csv` | The role spine. Titles, companies, dates, descriptions |
 | `Education.csv` | Credentials |
 | `Skills.csv` | Current skills state for the search-visibility audit |
-| `Endorsement_Received_Info.csv` | Which skills carry search weight |
+| `Endorsement_Received_Info.csv` | Which skills others vouch for |
 | `Recommendations_Received.csv` | Proof points, and useful voice samples |
 | `Shares.csv` | Content history and voice samples |
-| `Connections.csv` | Relationship seeding — large, imported selectively |
+| `Connections.csv` | Relationship seeding — large, imported selectively. New exports carry names, profile links and dates, not employers |
 
 ## Limits
 

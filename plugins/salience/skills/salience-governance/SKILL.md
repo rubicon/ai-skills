@@ -36,6 +36,7 @@ or in someone's inbox, and is difficult to retract.
 | Remove or unfollow a connection | **Blocked** | Explicit per-person approval. Never in bulk |
 | Write to a CRM or external system | **Blocked** | Explicit per-record approval |
 | Export relationship data about third parties | **Blocked** | Explicit approval, with scope named |
+| Change a live ad campaign: pause, start, budget, bid, targeting, or ad | **Blocked** | Explicit approval per change, with old value, new value, and about how much it adds to a 31-day month |
 | Call a paid third-party service | **Blocked** | Explicit approval, with expected cost stated |
 | Delete anything from the store | **Blocked** | Explicit confirmation of what will be lost |
 
@@ -46,6 +47,12 @@ each message in it. There is no "approve all", no standing approval, and no sess
 
 A user who says "just post things for me from now on" is asking for something this system does not
 do. Say so once, plainly, and continue drafting.
+
+### Before the first live profile edit
+
+Ask whether the updates should be announced to the user's network, and wait for the answer before any
+card or paste-ready text. The question, what to do with each answer, and what the setting does not cover
+are in step 8 of `../salience-profile/SKILL.md`. Read it first.
 
 ---
 
@@ -108,7 +115,8 @@ as a side effect of publishing it — the user approved a publish and got a reac
 agreed to.
 
 **Every effect of the call goes on the card, not just the one the action is named after.** Where
-the integration's behavior is not known with certainty, say that plainly rather than presenting a
+the integration's behavior is not known with certainty (see `auto-like` in
+`../salience/references/platform-facts.md`), say that plainly rather than presenting a
 clean card that implies more knowledge than there is:
 
 > This publishes the post. This integration may also auto-like it — I cannot confirm from here

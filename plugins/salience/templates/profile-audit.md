@@ -17,7 +17,7 @@ Mode: {{quick | standard | deep}}
 
 **After** — recommended
 ```
-{{variant A, 220 chars max}}
+{{variant A, 220 chars max — limits: skills/salience/references/platform-facts.md}}
 ```
 
 Alternates
