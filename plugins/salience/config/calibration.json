@@ -1,0 +1,24 @@
+{
+  "about": "Group sizes for salience-score.py. The reasoning is in skills/salience-analytics/references/confidence.md, and tests recompute the numbers.",
+  "alpha": 0.05,
+  "surfaces": {
+    "post": {
+      "unit": "posts",
+      "directional_min": 4,
+      "supported_min": 26,
+      "smaller_effect_min": 64
+    },
+    "outreach": {
+      "unit": "messages",
+      "directional_min": 50,
+      "supported_min": 200,
+      "smaller_effect_min": 435
+    },
+    "profile": {
+      "unit": "weeks",
+      "directional_min": 4,
+      "supported_min": null,
+      "smaller_effect_min": null
+    }
+  }
+}
