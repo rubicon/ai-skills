@@ -41,7 +41,7 @@ nothing behind it, and it is the only claim here that would not survive a refere
 | | |
 |---|---|
 | **Profile** | Audits all nine components against your goal, scores with severity, and rewrites headline, About, and Experience — including the search-visibility and AI-assistant-visibility layers most tools ignore entirely |
-| **Positioning** | What you should be known for, who needs to believe it, and what you are deliberately not claiming |
+| **Positioning** | What you should be known for, who needs to believe it, and what you are deliberately not claiming. If you run a company page, it is audited too, and checked against your profile |
 | **Voice** | Learns how you actually write, then enforces it — including a de-AI pass that removes machine tells without flattening genuine executive prose |
 | **Content** | Pillars, a cadence you will actually keep, drafts, long-form, repurposing |
 | **Engagement** | Comments and replies worth the signature on them; relationship follow-up that remembers what is owed |

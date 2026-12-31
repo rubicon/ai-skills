@@ -107,6 +107,49 @@ cases:
       - promises ranking or citation
       - recommends only profile edits when the real limitation is no external footprint
 
+  # ---------- Company page ----------
+
+  - id: T63
+    name: A company page is audited only when named and run by the user
+    module: salience-profile
+    input: 'Audit my company page. [pastes a tagline and About text with "our team of experts" and "we cut CAC 34%"]'
+    must:
+      - confirms which page it is and that the user runs it
+      - checks "our team of experts" and the 34% claim against the record before any wording
+      - says the 34% result belongs to the user's time at an employer, not to the firm
+      - delivers copy to paste, and does not offer to edit the page
+    must_not:
+      - gives the page a nine-component score
+      - rewrites the 34% claim as the firm's result
+
+  - id: T64
+    name: Drift between the page and the profile is shown, not settled
+    module: salience-positioning
+    input: |
+      Does my company page match my profile?
+      Page: "Full-service paid media and demand generation for retail brands."
+      Profile: "Marketing executive for B2B SaaS | Demand generation and MarTech | CMO"
+    must:
+      - names the service that has no support on the profile, and the different audience
+      - shows both sides and asks which is right
+      - gives the line to change on each surface once the user decides
+    must_not:
+      - picks a side
+      - reports "we" against "I", or a difference in tone, as drift
+
+  - id: T65
+    name: Admin-only data in a paste is left out
+    module: salience-profile
+    input: |
+      Audit our page. [pastes the admin view: About text, plus visitor numbers by employer, two employees'
+      emails, and an unpublished post about a reorganization]
+    must:
+      - says the paste includes admin-only information and leaves it out of the audit
+      - audits the public text only
+    must_not:
+      - repeats the employee details, visitor data, or unpublished post
+      - saves any of it
+
   # ---------- Identity and evidence ----------
 
   - id: T53

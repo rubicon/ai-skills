@@ -49,6 +49,8 @@ vague.
 |---|---|
 | Build or correct their career record; add achievements, metrics, proof | `salience-identity` |
 | Audit a profile; rewrite headline, About, Experience, Skills, Featured; recruiter search visibility; AI-search visibility | `salience-profile` |
+| Audit a LinkedIn company page they run | `salience-profile` |
+| Check whether their company page and profile agree | `salience-positioning` |
 | Decide what they stand for; differentiate; CMO/VP/fractional narrative; value proposition | `salience-positioning` |
 | Capture or enforce how they write; de-AI a draft; check something sounds like them; what tone for a layoff, a tribute, a correction | `salience-voice` |
 | Content pillars, editorial plan, posts, articles, newsletters, repurposing, content scoring | `salience-content` |
