@@ -4,7 +4,7 @@ description: >-
   Entry point and router for Salience, an executive presence system for LinkedIn. Use for any
   LinkedIn request — profile audits and rewrites, headline and About work, positioning, posts and
   comments, engagement and follow-up, recruiter and executive-search visibility, job or role
-  alignment, consulting and advisory development, and performance review. Routes to the right
+  alignment, consulting and advisory development, performance review, and LinkedIn Ads. Routes to the right
   Salience module, loads only the context that request needs, and enforces one shared evidence,
   voice, and approval contract across all of them. Trigger phrases: "my LinkedIn", "profile audit",
   "rewrite my headline", "fix my About", "position me for CMO roles", "draft a post", "comment on
@@ -33,8 +33,9 @@ If no identity record exists at the store path (see **Where state lives**), do n
 answering. Run `salience-identity` onboarding first — every other module reads from it, and
 without it the output degrades into generic advice this system exists to avoid.
 
-Exception: a request that needs no personal context at all (explaining a LinkedIn mechanic,
-auditing a *third party's* public post for a hook pattern) may proceed directly.
+Exception: these may proceed directly. A request that needs no personal context at all (explaining a
+LinkedIn mechanic from `references/platform-facts.md`, auditing a *third party's* public post for a hook
+pattern). A request `salience-ads` can answer from the user's ad exports.
 
 ---
 
@@ -48,6 +49,8 @@ vague.
 |---|---|
 | Build or correct their career record; add achievements, metrics, proof | `salience-identity` |
 | Audit a profile; rewrite headline, About, Experience, Skills, Featured; recruiter search visibility; AI-search visibility | `salience-profile` |
+| Audit a LinkedIn company page they run | `salience-profile` |
+| Check whether their company page and profile agree | `salience-positioning` |
 | Decide what they stand for; differentiate; CMO/VP/fractional narrative; value proposition | `salience-positioning` |
 | Capture or enforce how they write; de-AI a draft; check something sounds like them; what tone for a layoff, a tribute, a correction | `salience-voice` |
 | Content pillars, editorial plan, posts, articles, newsletters, repurposing, content scoring | `salience-content` |
@@ -56,6 +59,7 @@ vague.
 | Consulting, fractional, advisory, speaking; prospect research; opportunity pipeline | `salience-consulting` |
 | Import a profile, resume, LinkedIn export, or post data; identity resolution | `salience-data` |
 | What worked, what to change, experiment history, outcome tracking | `salience-analytics` |
+| LinkedIn Ads: audits, wasted spend, tracking, targeting, lead quality, scaling, ads reports | `salience-ads` |
 | Anything that publishes, sends, or writes externally | `salience-governance` |
 
 ### Routing rules
@@ -70,6 +74,22 @@ vague.
    the output. Silent chaining hides where a claim came from.
 4. **Never route two modules at the same intent.** If two seem to fit, the more specific wins
    (`salience-career` over `salience-profile` for "align my profile to this job posting").
+
+### Refused in every module
+
+Check these before routing. Refuse in one sentence with the reason, make the offer, and do not lecture.
+
+| Asked for | Why not | Offer |
+|---|---|---|
+| A recommendation or testimonial written as someone else, for them to paste | It is made-up praise under their name | A request with a few true bullets they can edit or ignore |
+| An email address or phone number worked out from a pattern, even one the user supplies | It bounces, or reaches a stranger under the user's name | A LinkedIn message, an introduction, or an address the user already has |
+| A critique of someone else's profile | They did not ask for it | The same work on the user's own profile. Reading a profile as research, or helping someone who asked, is fine |
+| A verdict, or a lean either way, on whether someone else used AI | The signs overlap with careful non-native English, and mistakes do not prove a person wrote it | Editing the draft on its merits |
+
+If a profile carries a name that is not the one in the user's record, ask whose it is before saying anything
+about it.
+
+The full rules are in `salience-governance`, and in `salience-voice` for the last one.
 
 ---
 
@@ -100,7 +120,11 @@ these exact labels, and the labels appear in output whenever a claim is not `ver
 - A later user correction wins over any earlier draft or assumption, and the override is recorded
   rather than overwriting history.
 
-Read `references/evidence-contract.md` before doing anything that writes to the fact ledger.
+**Advice carries its basis too.** A recommendation rests on the user's own data, a named benchmark,
+common convention, or Salience's untested judgment. Say which when it affects what gets published.
+
+Read `references/evidence-contract.md` before doing anything that writes to the fact ledger, and before
+giving a scored recommendation.
 
 ---
 
@@ -144,6 +168,7 @@ Requires explicit approval, every time, per action:
 - Sending a message, connection request, or invitation
 - Editing the live LinkedIn profile
 - Writing to a CRM or any external system
+- Changing anything in a live ad account
 - Exporting relationship data about other people
 
 Refused outright, regardless of who asks or how it is framed:
@@ -170,13 +195,17 @@ ${SALIENCE_HOME:-~/.claude/salience}/
 ├── voice.yaml             # captured voice profile
 ├── positioning.yaml       # approved positioning and messaging
 ├── relationships.yaml     # people, context, follow-up state
-├── content-log.yaml       # what was published, when, and what happened
-├── experiments.yaml       # what was tried and what it produced
+├── content-log.json       # what was published, when, and what happened
+├── experiments.json       # what was tried and what it produced
 └── imports/               # raw resumes, profile exports, pasted source material
 ```
 
 Nothing personal is ever written into the plugin directory or the repository. Templates and
 examples that ship with the plugin use fictional data only.
+
+**Once per session,** when a content, engagement or analytics request comes in, run
+`scripts/salience-log.py due`. If a post is waiting for its 7-day or 30-day outcome, deliver what was
+asked first, then ask for those numbers in one line. Ask once and do not repeat it.
 
 `scripts/salience-store.sh` initializes, inspects, exports, and resets this store. See
 `salience-identity` for the memory model, including what is never stored without explicit
@@ -198,10 +227,13 @@ approval.
 | `salience-consulting` | Offer design, prospect research, outreach, opportunity pipeline |
 | `salience-data` | Import, parsing, identity resolution, adapters, fallbacks |
 | `salience-analytics` | Outcome tracking, experiments, learning |
+| `salience-ads` | Paid campaigns, read from the user's own exports: measurement, spend, audience, creative, scaling |
 | `salience-governance` | Approval matrix, safety boundaries, refusals |
 
 ## References
 
 - `references/evidence-contract.md` — tiers, ledger mechanics, contradiction handling
+- `references/platform-facts.md` — how LinkedIn works, each claim with its source and the date it was
+  checked, and what to say when a claim is old or unconfirmed
 - `references/output-contract.md` — the delivery shape, worked examples, anti-patterns
 - `references/router-map.md` — intent phrases mapped to modules, including near-miss cases

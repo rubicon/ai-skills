@@ -17,7 +17,10 @@
 set -euo pipefail
 
 STORE="${SALIENCE_HOME:-$HOME/.claude/salience}"
-FILES=(identity.yaml voice.yaml positioning.yaml relationships.yaml content-log.yaml experiments.yaml)
+# The first four are YAML, for people to read. The last two are JSON, because
+# scripts read and check them; salience-log.py owns their format.
+FILES=(identity.yaml voice.yaml positioning.yaml relationships.yaml content-log.json experiments.json)
+LOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/salience-log.py"
 
 usage() {
   sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
@@ -36,10 +39,12 @@ cmd_init() {
       skipped=$((skipped + 1))
       continue
     fi
+    created=$((created + 1))
+    case "$f" in *.json) continue ;; esac
     # Seed with a header only. Salience fills these in; an empty file is valid.
     printf '# Salience %s\n# Private. Never commit this file.\n' "$f" > "$STORE/$f"
-    created=$((created + 1))
   done
+  python3 "$LOG" init > /dev/null
 
   # The store frequently sits inside a directory the user syncs or backs up.
   # Refuse to let it be picked up by a git repo that happens to contain it.
@@ -59,14 +64,22 @@ cmd_status() {
   printf '%-22s %10s  %s\n' "FILE" "BYTES" "MODIFIED"
   for f in "${FILES[@]}"; do
     if [ -e "$STORE/$f" ]; then
-      # BSD stat on macOS; -f, not -c.
+      # wc and date -r behave the same on macOS and Linux; stat does not.
       printf '%-22s %10s  %s\n' "$f" \
-        "$(stat -f %z "$STORE/$f")" \
-        "$(stat -f %Sm -t '%Y-%m-%d %H:%M' "$STORE/$f")"
+        "$(wc -c < "$STORE/$f" | tr -d ' ')" \
+        "$(date -r "$STORE/$f" '+%Y-%m-%d %H:%M')"
     else
       printf '%-22s %10s  %s\n' "$f" "-" "absent"
     fi
   done
+  echo
+  python3 "$LOG" status | python3 -c '
+import json, sys
+s = json.load(sys.stdin)
+def count(n, noun): return f"{n} {noun}" + ("" if n == 1 else "s")
+print("Recorded:", count(s["posts"], "post") + ",", s["with_d7"], "with a 7-day outcome,",
+      s["with_d30"], "with a 30-day outcome,", count(s["experiments"], "experiment"))
+if s["next"]: print("Next:", s["next"])'
   if [ -d "$STORE/imports" ]; then
     echo
     echo "imports/: $(find "$STORE/imports" -type f | wc -l | tr -d ' ') file(s)"
@@ -89,19 +102,20 @@ cmd_reset() {
   # separately resettable. This clears the former and never touches the latter.
   echo "This clears learned preferences and keeps verified career facts:"
   echo
-  echo "  CLEARED   voice.yaml, experiments.yaml"
-  echo "  KEPT      identity.yaml, positioning.yaml, relationships.yaml, content-log.yaml, imports/"
+  echo "  CLEARED   voice.yaml, experiments.json"
+  echo "  KEPT      identity.yaml, positioning.yaml, relationships.yaml, content-log.json, imports/"
   echo
   printf 'Type "reset" to confirm: '
   read -r reply
   [ "$reply" = "reset" ] || die "aborted"
 
   local stamp; stamp="$(date +%Y%m%d-%H%M%S)"
-  for f in voice.yaml experiments.yaml; do
+  # experiments.yaml is where older versions kept experiments.
+  for f in voice.yaml experiments.json experiments.yaml; do
     [ -e "$STORE/$f" ] || continue
     mv "$STORE/$f" "$STORE/$f.pre-reset-$stamp"
-    printf '# Salience %s\n# Private. Never commit this file.\n' "$f" > "$STORE/$f"
   done
+  cmd_init > /dev/null
   echo "Reset. Previous versions kept as *.pre-reset-$stamp."
 }
 

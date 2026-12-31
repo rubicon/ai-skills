@@ -36,15 +36,60 @@ Rank every result by this. Report in this order, always.
 **Tier 4 is diagnostic only.** It explains distribution; it never justifies an activity on its own.
 When a user asks how a post did, lead with tiers 1–3 and mention tier 4 only as explanation.
 
+**This is also how the feed works, as far as LinkedIn has said.** Its engineers describe ranking posts by
+whether people stop and stay, and lowering the ones they expect to be skipped. An impression only means the
+post was on a screen. So when a user asks why a number that went up should be ignored, there are two
+answers: it is not the outcome they want, and a view is not the same as someone reading.
+
+Keep the claim to its size. LinkedIn has not published a number of seconds, a table of weights, or a rule
+for saves and sends. One analyst, Richard van der Blom, is reported as finding that likes and impressions
+have lost value while time spent, saves and shares have gained. That comes from other people's summaries.
+The report itself was not opened. Say so, credit van der Blom, and never give it as LinkedIn's. Do not
+repeat precise cut-offs that circulate without a source. Rows `feed-dwell` to `signal-shift` in
+`../salience/references/platform-facts.md` hold the sources and dates.
+
 Say plainly when the honest answer is "this produced nothing yet." Executive content compounds
 slowly, and a system that manufactures encouragement from impression counts trains the wrong
 behavior.
 
 ---
 
-## What to track
+## Record first
 
-`${SALIENCE_HOME:-~/.claude/salience}/content-log.yaml` and `experiments.yaml`:
+A review can only read what was recorded, so recording comes before judging. The record is
+`content-log.json` and `experiments.json` in `${SALIENCE_HOME:-~/.claude/salience}`. Read and write
+them only with the script. Never edit the files by hand, and never ask the user to learn the format.
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/salience-log.py" status
+```
+
+**Start every review with `status` and `due`.** If `status` says `empty`, tell the user nothing is
+recorded yet, give the `next` step it names, and stop. Do not write a reading from nothing. If it
+lists `needs_conversion`, say that an older log holds records this one lacks, and convert them
+before reviewing.
+
+| When | Run |
+|---|---|
+| A post goes live, or the user says they published one | `add` with the date, link, pillar, format, hook, claim and goal |
+| The user pastes numbers or reports a result | `outcome ID --observed DATE --source paste` (or `reported`) |
+| The user has a LinkedIn analytics export | `import FILE`, then `label` each post it lists as `unlabelled` |
+| `due` lists a post | Ask for its numbers and for any tier 1–3 outcome, in one question |
+
+- **Fill in what you know.** Pillar, format, hook and claim come from the draft. Ask only for what
+  is missing, and show the user what was written.
+- **Label a post when it is published.** A pillar or hook chosen after the numbers are in is chosen
+  by the numbers.
+- **Not asked, none, and zero are different.** Leave out what was not asked. Use `--none 1` when the
+  user confirms there was no tier 1 outcome, and `--impressions 0` only for a real zero.
+- **`due` covers the follow-ups.** A 7-day outcome can be recorded from day 5 to day 10, and a
+  30-day outcome from day 26 to day 37. Nothing runs in the background: the check happens when the
+  user opens Salience. A window that closed is only counted, under `missed`. Leave it missing and do
+  not raise it. Later results are still recorded, under their own date.
+
+Commands, fields and the export steps: `references/outcome-tracking.md`.
+
+## What to track
 
 **Per published item:** date, pillar, format, hook type, the claim made, the goal, and outcomes at
 7 and 30 days across all four tiers.
@@ -77,8 +122,9 @@ Rules:
 
 1. **Report correlation as correlation.** "The three posts before that inquiry were all in the
    MarTech pillar" — not "that pillar generated the inquiry."
-2. **Refuse to draw conclusions from too little data.** Two posts is not a trend. Say "not enough
-   yet" rather than inventing a pattern.
+2. **The script sets the confidence, not you.** Before saying one group did better than another, run
+   `scripts/salience-score.py` and copy its `Confidence:` line word for word. Use only the wording its
+   band allows, all the way to the recommendation. See **Confidence** below.
 3. **Prefer the boring explanation.** Cadence, timing, and audience size explain more variance than
    hook selection.
 4. **Never invent a metric.** If the number is not available, say what would be needed to know.
@@ -87,12 +133,48 @@ Rules:
 
 ---
 
+## Confidence
+
+Read `references/confidence.md` before comparing anything.
+
+- **What happened is always reported,** however few posts there are. "These three got the most
+  comments" is a count. `rank` gives it, and it never carries a confidence.
+- **A comparison is always scored.** `compare` for a look now, at most `directional`. `declare` then
+  `score` for a question worth settling.
+- **"I cannot tell why" is a complete answer** when it is true. A possible reason is offered as
+  something to test, never as the finding.
+- **Never stop at "not enough data".** Give the script's `to_settle` in plain words: how many more
+  posts, in which group. Where no script applies, name the evidence that would change the answer.
+- **Do not judge a slow result early.** A profile rewrite for an executive search is judged by
+  conversations, at the pace of searches, not by a month of views.
+
+The bands are `no-read`, `unconfirmed`, `directional` and `supported`, with `not-yet` for a declared
+question still running. If the script stops with an error, report the error. Do not estimate a band.
+
+---
+
 ## Reviews
 
+**"Nothing needs you this period" is a valid result.** When things are steady, say that first, then name
+what is being watched and what would change the answer. Do not invent a decision to fill the space. A
+report that always asks for something teaches the reader to ignore it.
+
+```
+Nothing needs you this month. Keep publishing.
+Watching: replies from search partners. Two last month, two this month.
+I would raise it if that went to zero for two months in a row.
+```
+
+**Steady means opportunities or real conversations are arriving at about the usual rate** (tiers 1 and 2).
+Level at none is not steady. Say plainly that nothing came of it this period and for how long that has been
+true. After two quarters, that is the decision to raise. See Quarterly below.
+
+This holds for every repeating report: weekly, 30-day, quarterly, and each step of a 30-day plan.
+
 ### 30-day
-What was published, outcomes by tier, what changed on the profile, what the viewer composition did,
-one thing to keep, one to stop, one to try. That is the whole review — an executive does not need a
-dashboard.
+What was published, outcomes by tier, what changed on the profile, what the viewer composition did, and
+what to keep, stop or try. Give at most one of each, and leave out any that has nothing real in it. That is
+the whole review — an executive does not need a dashboard.
 
 ### Quarterly
 Whether the strategy is producing opportunity, whether the audience is the intended one, whether the
@@ -104,6 +186,13 @@ audience is not here, or effort belongs elsewhere. A tool that always recommends
 analyzing anything.
 
 ---
+
+## Designing an experiment
+
+**Test angles, not wording.** The versions must be different bets about why the reader would care: outcome,
+pain, identity, proof, or contrast. Two rewordings of one claim cannot teach anything, however many people
+see them. Send that test back and say why. Change only the angle, and write down the bet first. Read
+`references/experiment-design.md` before setting one up.
 
 ## Wrong patterns to refuse
 
@@ -205,4 +294,5 @@ these tools waste a user's time on the wrong problem.
 
 ## References
 
-- `references/outcome-tracking.md` — schemas, the review templates, worked diagnosis
+- `references/confidence.md` — scoring commands, what each band lets you say, where the numbers come from
+- `references/outcome-tracking.md` — recording commands, the export, the review templates, worked diagnosis

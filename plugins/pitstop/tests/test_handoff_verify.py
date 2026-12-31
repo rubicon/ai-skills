@@ -687,13 +687,192 @@ class ClaimDrift(unittest.TestCase):
     def test_a_staged_rename_before_the_handoff_is_not_drift(self):
         self.repo.git("mv", "a.txt", "renamed.txt")
         self.age("renamed.txt", 7200)
+        self.age(".", 7200)
         self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_a_staged_rename_after_the_handoff_is_counted_once(self):
+        # A rename keeps the file's mtime, so only the directory it left shows when it happened.
+        self.age(".", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.git("mv", "a.txt", "renamed.txt")
+        self.assertIn("1 file changed", self.drift())
+
+    def test_a_staged_rename_into_another_directory_after_the_handoff_is_counted_once(self):
+        self.repo.write("sub/keep.txt", "k\n")
+        self.repo.git("add", "sub/keep.txt")
+        self.commit_at(time.time() - 7200, "sub")
+        for rel in ("sub/keep.txt", "sub", "."):
+            self.age(rel, 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.git("mv", "a.txt", "sub/a.txt")
+        self.assertIn("1 file changed", self.drift())
+
+    def rename_in_the_worktree_only(self):
+        # git add -N makes git report the rename in the second status column: " R new", then "old".
+        os.rename(os.path.join(self.repo.root, "sub/b.txt"), os.path.join(self.repo.root, "sub/renamed.txt"))
+        self.repo.git("add", "-N", "sub/renamed.txt")
+        status = self.repo.git("status", "--porcelain", "-z")  # Repo.git strips the leading space
+        self.assertEqual(status, "R sub/renamed.txt\0sub/b.txt\0")
+
+    def tracked_file_in_a_subdirectory(self):
+        self.repo.write("sub/b.txt", "b\n")
+        self.repo.git("add", "sub/b.txt")
+        self.commit_at(time.time() - 7200, "second file")
+        for rel in ("sub/b.txt", "sub", "."):
+            self.age(rel, 7200)
+
+    def test_an_unstaged_rename_after_the_handoff_is_counted_once(self):
+        self.tracked_file_in_a_subdirectory()
+        self.write_own_handoff(minutes_ago=60)
+        self.rename_in_the_worktree_only()
+        self.assertIn("1 file changed", self.drift())
+
+    def test_an_unstaged_rename_before_the_handoff_is_not_drift(self):
+        self.tracked_file_in_a_subdirectory()
+        self.rename_in_the_worktree_only()
+        self.age("sub", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_an_edit_to_a_copied_file_is_counted_once(self):
+        # With status.renames=copies git reports the copy as "C new", then "old", and the edited
+        # source again as an entry of its own.
+        self.tracked_file_in_a_subdirectory()
+        self.repo.git("config", "status.renames", "copies")
+        shutil.copy2(os.path.join(self.repo.root, "sub/b.txt"), os.path.join(self.repo.root, "sub/copy.txt"))
+        self.repo.write("sub/b.txt", "edited\n")
+        self.repo.git("add", "sub")
+        self.assertIn("C  sub/copy.txt\0sub/b.txt", self.repo.git("status", "--porcelain", "-z"))
+        self.write_own_handoff(minutes_ago=60)
+        self.assertIn("1 file changed", self.drift())
+
+    def test_a_file_moved_into_drafts_after_the_handoff_is_counted_once(self):
+        # Only the draft it became is park's; the tracked file that left is a change.
+        for add in (("add", "-A"), ("add", "-N", ".remember/drafts/a.md")):
+            with self.subTest(add[1]):
+                self.use_repo(ignore_remember=False)
+                self.write_own_handoff(minutes_ago=60)
+                os.makedirs(os.path.join(self.repo.root, ".remember", "drafts"))
+                os.rename(os.path.join(self.repo.root, "a.txt"),
+                          os.path.join(self.repo.root, ".remember", "drafts", "a.md"))
+                self.repo.git(*add)
+                self.assertIn(".remember/drafts/a.md\0a.txt", self.repo.git("status", "--porcelain", "-z"))
+                self.assertIn("1 file changed", self.drift())
+
+    def test_a_draft_renamed_inside_drafts_is_not_drift(self):
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/drafts/reply.md", "text\n")
+        self.repo.git("add", ".remember")
+        self.commit_at(time.time() - 7200, "draft")
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.git("mv", ".remember/drafts/reply.md", ".remember/drafts/sent.md")
+        self.assertEqual(self.drift(), "none")
+
+    def nested_repo(self):
+        """An untracked repository with one committed file, all of it older than the handoff."""
+        inner = os.path.join(self.repo.root, "inner")
+        subprocess.run(GIT + ["init", "-q", inner], check=True, capture_output=True)
+        self.repo.write("inner/notes.txt", "v1\n")
+        subprocess.run(GIT + ["add", "notes.txt"], cwd=inner, check=True)
+        subprocess.run(GIT + ["commit", "-q", "-m", "inner"], cwd=inner, check=True)
+
+    def test_a_nested_repository_untouched_since_the_handoff_is_not_drift(self):
+        self.nested_repo()
+        self.age("inner", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_a_nested_repository_created_after_the_handoff_is_counted(self):
+        self.write_own_handoff(minutes_ago=60)
+        self.nested_repo()
+        self.assertIn("1 file changed", self.drift())
+
+    def test_an_edit_inside_a_nested_repository_is_not_seen(self):
+        # A documented limit: a nested repository is a project of its own, with its own handoff.
+        self.nested_repo()
+        self.age("inner", 7200)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write("inner/notes.txt", "v2\n")
+        self.assertEqual(self.drift(), "none")
+
+    def submodule(self):
+        """A committed submodule with one file, all of it older than the handoff."""
+        source = os.path.join(self.outside_dir(), "source")
+        subprocess.run(GIT + ["init", "-q", source], check=True, capture_output=True)
+        with open(os.path.join(source, "notes.txt"), "w") as fh:
+            fh.write("v1\n")
+        subprocess.run(GIT + ["add", "notes.txt"], cwd=source, check=True)
+        subprocess.run(GIT + ["commit", "-q", "-m", "source"], cwd=source, check=True)
+        self.repo.git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", source, "sub")
+        self.commit_at(time.time() - 7200, "submodule")
+        self.age("sub", 7200)
+
+    def test_an_edit_inside_a_submodule_is_not_seen(self):
+        self.submodule()
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write("sub/notes.txt", "v2\n")
+        self.assertIn("M sub", self.repo.git("status", "--porcelain"))
+        self.assertEqual(self.drift(), "none")
+
+    def test_a_submodule_pointer_staged_in_the_parent_is_not_seen(self):
+        self.submodule()
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write("sub/notes.txt", "v2\n")
+        subprocess.run(GIT + ["commit", "-q", "-am", "inner"], cwd=os.path.join(self.repo.root, "sub"), check=True)
+        self.repo.git("add", "sub")
+        self.assertEqual(self.repo.git("status", "--porcelain"), "M  sub")
         self.assertEqual(self.drift(), "none")
 
     def test_another_sessions_handoff_is_not_drift_to_report(self):
         self.write_own_handoff(minutes_ago=60)
         self.repo.commit("b.txt", "b\n", "later")
         self.assertEqual(self.drift(SESSION_B), "none")
+
+    def claim(self, session):
+        rc, lines, err = run_flag(self.repo.root, "--claim", session)
+        self.assertEqual(rc, 0, err)
+        return dict(l.split(": ", 1) for l in lines)
+
+    def sibling_handoff(self, minutes_ago=60):
+        """Session A holds the configured path, so session B's own handoff is a sibling beside it."""
+        self.write_own_handoff(minutes_ago=minutes_ago)
+        sibling = self.claim(SESSION_B)["write"]
+        self.assertNotEqual(sibling, self.handoff)
+        then = time.time() - minutes_ago * 60
+        os.utime(sibling, (then, then))
+        return sibling
+
+    def test_a_session_whose_handoff_is_a_sibling_gets_drift_for_a_later_change(self):
+        self.sibling_handoff()
+        self.repo.write("a.txt", "changed\n")
+        d = self.drift(SESSION_B)
+        self.assertIn("1 file changed", d)
+        self.assertIn("60 min", d)
+
+    def test_a_session_whose_handoff_is_a_sibling_with_nothing_changed_has_no_drift(self):
+        self.sibling_handoff()
+        self.assertEqual(self.drift(SESSION_B), "none")
+
+    def test_a_sibling_handoff_is_still_measured_once_the_configured_path_is_free(self):
+        sibling = self.sibling_handoff()
+        os.remove(self.handoff)
+        self.repo.write("a.txt", "changed\n")
+        claimed = self.claim(SESSION_B)
+        self.assertEqual(claimed["write"], self.handoff)
+        self.assertTrue(claimed["earlier"].startswith(sibling), claimed["earlier"])
+        self.assertIn("1 file changed", claimed["drift"])
+
+    def test_earlier_names_the_handoff_drift_was_measured_from(self):
+        sibling = self.sibling_handoff()
+        self.assertEqual(self.claim(SESSION_B)["earlier"], f"{sibling} (60 min)")
+        self.assertEqual(self.claim(SESSION_A)["earlier"], f"{self.handoff} (60 min)")
+
+    def test_earlier_is_none_when_there_was_no_handoff_to_measure_from(self):
+        first = self.claim(SESSION_A)
+        self.assertEqual((first["earlier"], first["drift"]), ("none", "none"))
+        beside_another = self.claim(SESSION_B)
+        self.assertEqual((beside_another["earlier"], beside_another["drift"]), ("none", "none"))
 
     def test_outside_git_drift_is_unknown_not_none(self):
         repo = Repo(git=False)
@@ -853,23 +1032,156 @@ class ClaimDrift(unittest.TestCase):
         os.symlink(".remember/journal.md", os.path.join(self.repo.root, "journal-link"))
         self.assertIn("1 file changed", self.drift())
 
-    def test_replacing_the_handoff_file_dates_an_earlier_deletion_beside_it(self):
-        # Write and Edit tools save by writing a new file and renaming it over the old one, which
-        # updates the directory's mtime. A deletion in that directory then counts: a documented limit.
+    def deleted_beside_the_handoff(self, rel, config=None):
+        """A tracked file in the handoff's directory, deleted two hours ago and never committed, and
+        an own handoff written an hour ago."""
+        self.repo.write(rel, "n\n")
+        self.repo.git("add", "-f", rel)
+        self.commit_at(time.time() - 7200, "notes")
+        os.remove(os.path.join(self.repo.root, rel))
+        self.write_own_handoff(minutes_ago=60)
+        self.age(os.path.dirname(rel) or ".", 7200)
+        self.assertEqual(self.drift(config=config), "none", "the fixture's deletion counted already")
+
+    def save_by_rename(self, path, text):
+        # What Claude Code's Write and Edit do: a new file, renamed over the old one, which updates
+        # the directory's mtime just after the file's own.
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+        with os.fdopen(fd, "w") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+
+    def test_saving_the_handoff_by_rename_does_not_count_an_earlier_deletion_beside_it(self):
+        self.use_repo(ignore_remember=False)
+        self.deleted_beside_the_handoff(".remember/notes.md")
+        self.save_by_rename(self.handoff, f"# Handoff\nSession: {SESSION_A}\nbody\n")
+        self.assertGreaterEqual(os.stat(os.path.dirname(self.handoff)).st_mtime_ns,
+                                os.stat(self.handoff).st_mtime_ns)
+        self.assertEqual(self.drift(), "none")
+
+    def test_saving_a_root_handoff_by_rename_does_not_count_an_earlier_deletion_beside_it(self):
+        config = self.config_with_handoff_path("remember.md")
+        self.handoff = os.path.join(self.repo.root, "remember.md")
+        self.repo.write("remember.md", f"# Handoff\nSession: {SESSION_A}\n")
+        self.ignore_locally("remember.md")
+        self.write_own_handoff = lambda minutes_ago: self.age("remember.md", minutes_ago * 60)
+        self.deleted_beside_the_handoff("b.txt", config)
+        self.save_by_rename(self.handoff, f"# Handoff\nSession: {SESSION_A}\nbody\n")
+        self.assertEqual(self.drift(config=config), "none")
+
+    def test_a_deletion_beside_the_handoff_after_it_was_saved_is_counted(self):
         self.use_repo(ignore_remember=False)
         self.repo.write(".remember/notes.md", "n\n")
         self.repo.git("add", ".remember/notes.md")
         self.commit_at(time.time() - 7200, "notes")
+        self.save_by_rename(self.handoff, f"# Handoff\nSession: {SESSION_A}\n")
+        self.age(".remember/remember.md", 5)
         os.remove(os.path.join(self.repo.root, ".remember/notes.md"))
-        self.age(".remember", 7200)
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(self.handoff))
-        with os.fdopen(fd, "w") as fh:
-            fh.write(f"# Handoff\nSession: {SESSION_A}\n")
-        # The rename always follows the write; a second's gap keeps coarse-clock filesystems honest.
-        then = time.time() - 1
-        os.utime(tmp, (then, then))
-        os.replace(tmp, self.handoff)
         self.assertIn("1 file changed", self.drift())
+
+    def test_saving_the_journal_by_rename_later_counts_an_earlier_deletion_beside_it(self):
+        # A documented limit: only the save of the handoff itself is recognized.
+        self.use_repo(ignore_remember=False)
+        self.deleted_beside_the_handoff(".remember/notes.md")
+        self.save_by_rename(os.path.join(self.repo.root, ".remember/journal.md"), "## entry\n")
+        self.assertIn("1 file changed", self.drift())
+
+    def test_another_sessions_later_handoff_is_not_drift_when_remember_is_not_ignored(self):
+        self.use_repo(ignore_remember=False)
+        self.write_own_handoff(minutes_ago=60)
+        self.assertTrue(self.claim(SESSION_B)["existing"].startswith("other"))
+        self.assertEqual(self.drift(), "none")
+        self.repo.write("a.txt", "changed\n")
+        self.assertIn("1 file changed", self.drift())
+
+    def test_the_configured_handoff_is_not_drift_for_a_session_with_a_sibling(self):
+        self.use_repo(ignore_remember=False)
+        self.sibling_handoff()
+        self.write_own_handoff(minutes_ago=0)
+        self.assertEqual(self.drift(SESSION_B), "none")
+
+    def test_an_edit_to_an_unstamped_configured_handoff_is_counted_for_a_session_with_a_sibling(self):
+        # Park never writes an unstamped file, so this one is the project's own.
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/remember.md", "# Notes\n")
+        self.repo.git("add", ".remember/remember.md")
+        self.commit_at(time.time() - 7200, "notes")
+        self.age(".remember/remember.md", 7200)
+        self.sibling_handoff()
+        self.assertEqual(self.drift(SESSION_B), "none")
+        self.repo.write(".remember/remember.md", "# Notes\nedited\n")
+        self.assertIn("1 file changed", self.drift(SESSION_B))
+
+    def test_an_unstamped_file_named_like_a_sibling_is_counted(self):
+        self.use_repo(ignore_remember=False)
+        self.write_own_handoff(minutes_ago=60)
+        self.repo.write(".remember/remember-notes.md", "someone's notes\n")
+        self.assertIn("1 file changed", self.drift())
+
+    def tracked_stale_sibling(self, text):
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/remember-old.md", text)
+        self.repo.git("add", ".remember/remember-old.md")
+        self.commit_at(time.time() - 7200, "stale handoff")
+        self.age(".remember/remember-old.md", 40 * 86400)
+        self.write_own_handoff(minutes_ago=60)
+        self.assertEqual(self.drift(), "none")
+
+    def test_pruning_a_tracked_stale_handoff_is_not_drift(self):
+        self.tracked_stale_sibling("# Handoff\nSession: old\n")
+        rc, lines, err = run_flag(self.repo.root, "--prune")
+        self.assertEqual((rc, len(lines)), (0, 1), err)
+        self.assertIn("D .remember/remember-old.md", self.repo.git("status", "--porcelain"))
+        self.assertEqual(self.drift(), "none")
+        self.repo.write("a.txt", "changed\n")
+        self.assertIn("1 file changed", self.drift())
+
+    def test_deleting_an_unstamped_file_named_like_a_sibling_is_counted(self):
+        self.tracked_stale_sibling("someone's notes\n")
+        os.remove(os.path.join(self.repo.root, ".remember/remember-old.md"))
+        self.assertIn("1 file changed", self.drift())
+
+    def test_deleting_a_file_with_a_session_line_that_is_not_named_like_a_handoff_is_counted(self):
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/talks.md", "Session: keynote\n")
+        self.repo.git("add", ".remember/talks.md")
+        self.commit_at(time.time() - 7200, "talks")
+        self.write_own_handoff(minutes_ago=60)
+        os.remove(os.path.join(self.repo.root, ".remember/talks.md"))
+        self.assertIn("1 file changed", self.drift())
+
+    def test_deleting_a_sibling_that_is_not_text_is_counted(self):
+        self.use_repo(ignore_remember=False)
+        path = os.path.join(self.repo.root, ".remember/remember-old.md")
+        with open(path, "wb") as fh:
+            fh.write(b"\xff\xfe\x00\n")
+        self.repo.git("add", ".remember/remember-old.md")
+        self.commit_at(time.time() - 7200, "bytes")
+        self.write_own_handoff(minutes_ago=60)
+        os.remove(path)
+        self.assertIn("1 file changed", self.drift())
+
+    def test_deleting_a_tracked_journal_or_the_whole_drafts_directory_is_counted(self):
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/journal.md", "## entry\n")
+        self.repo.write(".remember/drafts/x.md", "x\n")
+        self.repo.write(".remember/drafts/y.md", "y\n")
+        self.repo.git("add", ".remember")
+        self.commit_at(time.time() - 7200, "park files")
+        self.write_own_handoff(minutes_ago=60)
+        os.remove(os.path.join(self.repo.root, ".remember/drafts/x.md"))
+        self.assertEqual(self.drift(), "none")
+        os.remove(os.path.join(self.repo.root, ".remember/journal.md"))
+        self.assertIn("1 file changed", self.drift())
+        shutil.rmtree(os.path.join(self.repo.root, ".remember/drafts"))
+        self.assertIn("3 files changed", self.drift())
+
+    def test_deleting_an_untracked_journal_is_not_seen(self):
+        self.use_repo(ignore_remember=False)
+        self.repo.write(".remember/journal.md", "## entry\n")
+        self.write_own_handoff(minutes_ago=60)
+        os.remove(os.path.join(self.repo.root, ".remember/journal.md"))
+        self.assertEqual(self.drift(), "none")
 
     # A ref moved onto a commit that already existed changes neither the commit count nor any file,
     # yet makes claims such as "main at <sha>" or "level with origin" stale.

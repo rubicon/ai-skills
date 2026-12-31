@@ -9,7 +9,7 @@ positioning, drafting, and role alignment it is exactly equivalent.
 | Adapter | Adds | Cost | Required for |
 |---|---|---|---|
 | `linkedin-import.md` | Your own complete career history | Free | Nothing — but it is the best onboarding path |
-| `mcp-tools.md` | Publishing, own-post statistics | Free, OAuth setup | Publishing from inside Salience |
+| `mcp-tools.md` | Publishing, and own-post statistics where the tool is vetted for it | Free, OAuth setup | Publishing from inside Salience |
 | `external-services.md` | Third-party post and engagement retrieval at volume | Paid per call | Engagement analysis at scale |
 
 ## What no adapter ever provides

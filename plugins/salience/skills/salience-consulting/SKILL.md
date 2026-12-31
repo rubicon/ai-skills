@@ -152,6 +152,9 @@ client experienced, not what was delivered. And **result strength governs langua
 hard metric is stated flatly, a proxy is "contributed to", and a directional result never acquires
 an invented magnitude.
 
+**Never write a testimonial as the client,** even as a draft for them to approve or with blanks to fill. Send
+a request with a few true bullets they can use or ignore.
+
 See `references/proof-assets.md` for the drafting gate, the three formats, the testimonial ask, and
 the confidentiality rules.
 

@@ -240,6 +240,23 @@ expect err "rejects a bundled skill with a non-SemVer version" setup_plugin_skil
 expect err "rejects a bundled skill with duplicate keys"      setup_plugin_skill_duplicate_keys
 expect err "rejects a bundled skill with no frontmatter"      setup_plugin_skill_no_frontmatter
 
+setup_command_shadows_skill() {
+  setup_plugin_skill_valid "$1"
+  mkdir -p "$1/plugins/good-plugin/commands"
+  for skill in "$1"/plugins/good-plugin/skills/*/; do
+    echo "Load the skill." > "$1/plugins/good-plugin/commands/$(basename "$skill").md"
+  done
+}
+setup_command_with_its_own_name() {
+  setup_plugin_skill_valid "$1"
+  mkdir -p "$1/plugins/good-plugin/commands"
+  echo "Do one thing." > "$1/plugins/good-plugin/commands/something-else.md"
+}
+
+echo " a command must not share a skill's name:"
+expect err "rejects a command named like a bundled skill"     setup_command_shadows_skill
+expect ok  "accepts a command with its own name"              setup_command_with_its_own_name
+
 # Mutations applied after register_packages: each removes one registration.
 drop_skill_config()    { drop_json_key "$1/release-please-config.json" "skills/good-skill" packages; }
 drop_skill_manifest()  { drop_json_key "$1/.release-please-manifest.json" "skills/good-skill"; }

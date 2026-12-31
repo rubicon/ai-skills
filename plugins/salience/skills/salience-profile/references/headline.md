@@ -4,8 +4,10 @@
 search result, comment, connection request, and notification. It is also the only field most people
 ever see.
 
-Use close to all 220 characters. A 60-character headline forfeits index surface and reads as an
-unfinished profile.
+Use close to all 220 characters. A 60-character headline leaves out words people search for and
+reads as an unfinished profile. How much the headline counts in search is not published.
+
+Platform limits and settings here are dated in `../../salience/references/platform-facts.md`.
 
 ## Base formula
 
@@ -13,8 +15,8 @@ unfinished profile.
 [What you do] | [Who you help, specifically] | [The result, with proof where it exists]
 ```
 
-Each segment does one job. Lead with value, not title — the title is already rendered directly
-above the headline, so repeating it wastes the most valuable characters on the profile.
+Each segment does one job. Lead with value, not title — the title is already in
+Experience, so repeating it wastes the most valuable characters on the profile.
 
 ## Three strategic variants
 
@@ -57,17 +59,18 @@ is the user's call, not yours.
 
 ## Keyword placement
 
-LinkedIn indexes the headline heavily, and recruiter search is largely a keyword match against a
-title vocabulary.
+LinkedIn advises standard job titles because they are what people search for. It does not publish how
+much the headline counts, or which part of it. The placement rule below is a working rule, not a
+LinkedIn one.
 
-**Position matters as much as presence.** The opening of the headline carries the most search
-weight — put the searchable role noun in roughly the **first 50 characters**, not at the end after
-a value claim. Everything past that is read by humans and does comparatively little for discovery.
+**Position matters as well as presence.** Put the searchable role noun in roughly the **first 50
+characters**, not at the end after a value claim. That is also the part that still shows when a headline
+is cut short.
 
 This is the one place where the "lead with value, not title" rule needs care: lead with value, but
 get the role noun in early. "Marketing executive for B2B SaaS | Built the demand engine at Hollis"
 puts both in the first 50. "Built the demand engine that took CAC down 34% | CMO" buries the noun
-past the indexing window and loses recruiter search for a rhetorical gain.
+where a recruiter scanning results may not see it, for a rhetorical gain.
 
 Include, naturally:
 - **The target role noun, in the words recruiters actually type** — "CMO", "VP Marketing", "Head of
@@ -98,13 +101,13 @@ Ask which the user wants. Do not silently optimize for one.
 
 | Pattern | Why it fails |
 |---|---|
-| "Open to Work" in the headline | Broadcasts availability to clients and boards; belongs in the setting, which reaches recruiters without the cost |
-| A bare title | The title is already displayed above; this wastes the field entirely |
+| "Open to Work" in the headline | Broadcasts availability to clients and boards; belongs in the setting, which can be limited to recruiters |
+| A bare title | The title is already in Experience; this wastes the field entirely |
 | Every title ever held, pipe-separated | Reads as unfocused; dilutes every keyword |
 | "Passionate", "driven", "results-oriented" | Zero signal, consumes characters, appears on millions of profiles |
 | "20+ years of experience" | Nobody searches it, and at executive level it can invite age filtering without adding information |
 | Emoji chains | Read as low-effort to the exact audience being targeted |
-| ALL CAPS | Reads as shouting; no index benefit |
+| ALL CAPS | Reads as shouting |
 
 ## Executive note
 
